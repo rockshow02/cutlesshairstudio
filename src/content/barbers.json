@@ -2,18 +2,20 @@
   {
     "name": "Soemardi(erte)",
     "role": "Professional Hair Artist",
-    "photo": "/uploads/barbers/soemardi-erte.webp",
+    "photo": "/uploads/barbers/4.png",
     "branchSlug": "bogor-bantarjati",
     "specialty": "Cornrow, Dreadlock, Coloring, Et.c",
+    "instagram": "https://instagram.com/so.erte",
     "order": 30,
     "isActive": true
   },
   {
-    "name": "Yasslaw",
+    "name": "Nanan",
     "role": "Professional Hair Stylist",
-    "photo": "/uploads/barbers/yasslaw.webp",
+    "photo": "/uploads/barbers/1.png",
     "branchSlug": "bogor-bantarjati",
     "specialty": "Hair Perm, Design Perm, Coloring",
+    "instagram": "https://instagram.com/addnan_main",
     "order": 10,
     "isActive": true
   },
@@ -23,16 +25,28 @@
     "photo": "/uploads/barbers/agus.webp",
     "branchSlug": "bogor-bantarjati",
     "specialty": "Hair Perm, Design Perm, Coloring",
+    "instagram": "https://instagram.com/supriadidogo1414",
     "order": 20,
     "isActive": true
   },
   {
-    "name": "Nauval",
+    "name": "Edy",
     "role": "Hairstylist",
-    "photo": "/uploads/barbers/29bfccb8-37cc-441f-92d0-1b7d53cf1c4b.webp",
+    "photo": "/uploads/barbers/2.png",
     "branchSlug": "cibubur",
     "specialty": "Haircut, Permink, Coloring",
+    "instagram": "https://instagram.com/goestanezar",
     "order": 31,
+    "isActive": true
+  },
+  {
+    "name": "Chaan",
+    "role": "Hairstylist",
+    "photo": "/uploads/barbers/3.png",
+    "branchSlug": "cibubur",
+    "specialty": "Haircut, Design Perm, Coloring, Hair Keratin",
+    "instagram": "https://instagram.com/mister.caan",
+    "order": 35,
     "isActive": true
   }
 ]
