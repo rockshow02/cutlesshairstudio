@@ -12,6 +12,9 @@ Cara menaikkan versi & merilis: [CONTRIBUTING.md → Rilis versi](CONTRIBUTING.m
 
 ## [Belum dirilis]
 
+### Ditambahkan
+- **Panel promo di beranda** (tepat di bawah Hero), diatur dari Pengaturan Situs → **Tampilkan panel promo di beranda** (`showKabarPromoPanel`, **default mati**; butuh Tampilkan Kabar, Promo & Acara; terpisah dari banner lama, yang tidak berubah). Isinya diambil dari item Kabar berjenis **Promo**, Terbit, yang **sedang berlangsung** (mulai ≤ sekarang < berakhir, WIB): poster tampil utuh (contain), judul, ringkasan, periode berlaku, tombol Selengkapnya ke `/kabar/<slug>/`, dan tombol WhatsApp (teks dari `waLabel`). Per cabang: cabang pilihan pengunjung → promo cabang itu + Semua cabang; belum memilih → semua promo, tombol WhatsApp membuka pemilih cabang. Maksimal 3 kartu (grid 2 kolom di desktop, ditumpuk di HP) + tautan "Lihat semua promo" ke `/kabar/`; tersembunyi total bila tidak ada promo untuk cabang itu. Ikut di HTML statis beranda (semua promo berlangsung, per kartu `data-branches`); saringan pra-paint di `<head>` kini juga menyembunyikan kartu cabang lain (membaca `localStorage['cutless:branch']`) dan membatasi 3 kartu sebelum paint, di samping saringan promo yang berakhir. Tanpa JSON-LD baru. `waLabel` kini ikut di ringkasan Kabar (`virtual:kabar`). Catatan admin: nyalakan **salah satu**, panel atau banner, agar promo tidak tampil dobel (`docs/panduan-admin.md`).
+
 ## [1.6.2] - 2026-12-03
 
 ### Diperbaiki

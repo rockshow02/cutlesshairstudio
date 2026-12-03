@@ -539,7 +539,7 @@ Satu tempat untuk pengumuman, promo bermasa-berlaku, dan acara. Menu CMS-nya **K
 - **Promo**: ada masa berlaku; wajib mengisi **Promo: berlaku sampai**.
 - **Acara**: ada jadwal; wajib mengisi **Acara: mulai**, **Acara: selesai**, dan **Acara: lokasi**.
 
-Item tampil di tiga tempat: halaman **/kabar/** (dan satu halaman per item), kotak **Promo & acara** di halaman cabang yang bersangkutan, dan (bila dinyalakan) banner di beranda. Menu **Kabar** ada di menu HP dan footer, tidak di menu atas versi desktop (tidak muat). Selama **Tampilkan Kabar, Promo & Acara** mati, semua itu tersembunyi dan /kabar/ dialihkan ke beranda.
+Item tampil di tiga tempat: halaman **/kabar/** (dan satu halaman per item), kotak **Promo & acara** di halaman cabang yang bersangkutan, dan (bila dinyalakan) **panel promo** atau banner di beranda. Menu **Kabar** ada di menu HP dan footer, tidak di menu atas versi desktop (tidak muat). Selama **Tampilkan Kabar, Promo & Acara** mati, semua itu tersembunyi dan /kabar/ dialihkan ke beranda.
 
 > Bagian ini berbeda dari **4. Membuat promo** di atas (promo lama yang tampil di beranda). Keduanya bisa dipakai bersamaan.
 
@@ -612,13 +612,29 @@ Mesin pencari membaca HTML yang dibuat saat build, jadi pembaruan untuk mereka m
 
 Tombol ada di halaman detail item yang belum berakhir. Item untuk **Semua cabang**: satu tombol dengan pemilih cabang. Item untuk **satu** cabang: satu tombol langsung ke cabang itu. Item untuk **beberapa** cabang: satu tombol per cabang (cabang yang tidak menerima booking dilewati). Klik tombol ini dihitung di halaman /statistik/ sebagai jenis *promo*.
 
+### Panel promo di beranda
+
+Panel kartu tepat di bawah bagian utama (hero) beranda, berisi **promo** (Jenis = Promo, Status = Terbit) yang **sedang berlangsung**. Tidak ada isian baru: isinya diambil dari item Kabar yang sudah ada, yaitu poster (Gambar), judul, ringkasan, periode berlaku, dan tombol WhatsApp (teks dari **Teks tombol WhatsApp**).
+
+- **Per cabang:** pengunjung yang sudah memilih cabang hanya melihat promo cabang itu dan promo **Semua cabang**. Pengunjung yang belum memilih cabang melihat semua promo yang sedang berlangsung; tombol WhatsApp-nya membuka pemilih cabang dulu.
+- **Maksimal 3 kartu**, diurutkan dari yang paling cepat berakhir. Di bawahnya ada tautan **Lihat semua promo** ke halaman /kabar/.
+- **Hanya promo yang sedang berlangsung** (tanggal mulai sudah tiba dan tanggal berakhir belum lewat, waktu WIB). Promo yang belum mulai, sudah berakhir, Acara, Kabar biasa, dan Draf tidak tampil.
+- **Tersembunyi total** (tidak ada judul atau ruang kosong) bila tidak ada promo yang sedang berlangsung untuk cabang itu. Promo yang berakhir tengah malam hilang dari layar pengunjung tanpa menunggu website dibangun ulang.
+- Poster tampil **utuh** (tidak dipotong), baik tegak maupun mendatar. Di HP kartu ditumpuk; di komputer dua kolom.
+
+**Nyalakan salah satu saja: panel ATAU banner.** Keduanya menampilkan promo yang sama di beranda, jadi bila keduanya menyala promo tampil dobel (panel di bawah hero, banner di bawahnya). Dua pengaturannya berdiri sendiri; banner lama tidak berubah.
+
 ### Menyalakan (urutan penting)
 
 1. Buat dan **terbitkan** (Status = **Terbit**) minimal satu item. Halaman /kabar/ yang kosong tetap masuk sitemap Google, jadi jangan menyalakannya sebelum ada isi.
 2. **Pengaturan Situs → Tampilkan Kabar, Promo & Acara** → nyalakan → **Save**.
-3. Opsional: nyalakan juga **Tampilkan banner Kabar di beranda**. Banner hanya muncul bila kedua pengaturan menyala; ia menaut ke satu item aktif (acara terdekat dulu, lalu promo) dan tidak disaring per cabang.
+3. Opsional, **pilih salah satu**:
+   - **Tampilkan panel promo di beranda**: panel kartu promo per cabang (lihat di atas). Hanya muncul bila Tampilkan Kabar, Promo & Acara juga menyala.
+   - **Tampilkan banner Kabar di beranda**: satu baris yang menaut ke satu item aktif (acara terdekat dulu, lalu promo), tidak disaring per cabang. Hanya muncul bila kedua pengaturan menyala.
 
-Keduanya **mati** secara bawaan. Tampil setelah website dibangun ulang (±2 menit).
+   Bila keduanya dinyalakan, promo tampil dobel di beranda.
+
+Semua pengaturan ini **mati** secara bawaan. Tampil setelah website dibangun ulang (±2 menit).
 
 ### Pesan yang mungkin muncul
 

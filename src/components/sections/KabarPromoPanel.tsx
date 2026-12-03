@@ -51,9 +51,10 @@ function PromoCard({ item, wa, book }: { item: KabarSummary; wa: ReturnType<type
   return (
     <li className={styles.card} data-has-image={image ? true : undefined}>
       {image && (
-        <a className={styles.media} href={pageUrl(kabarPath(item.slug))} tabIndex={-1} aria-hidden="true">
+        // Gambar biasa (bukan tautan tersembunyi): teks alt poster tetap terbaca pembaca layar; tautan ke detail ada di judul & tombol
+        <div className={styles.media}>
           <ResponsiveImage className={styles.poster} image={image} />
-        </a>
+        </div>
       )}
       <div className={styles.body}>
         <p className={styles.kind}>{item.kind}</p>
