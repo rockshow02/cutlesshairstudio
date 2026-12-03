@@ -16,6 +16,8 @@ export const kabarCopy = {
     ended: 'Sudah berakhir',
   },
   box: { title: 'Promo & acara' },
+  /** Panel promo di beranda (tepat di bawah Hero) */
+  promoPanel: { title: 'Promo yang sedang berlangsung', all: 'Lihat semua promo' },
   labels: {
     home: 'Beranda',
     published: 'Terbit',

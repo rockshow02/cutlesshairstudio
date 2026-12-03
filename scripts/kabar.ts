@@ -16,6 +16,7 @@ import {
   KABAR_ALL_BRANCHES,
   KABAR_PATH,
   KABAR_SLUG,
+  PROMO_PANEL_MAX,
   formatKabarDate,
   groupKabar,
   isKabarActive,
@@ -353,10 +354,10 @@ function timeAttrs(k: KabarSummary): string {
 }
 
 /** Kartu item (teks sama dengan kartu React) */
-function cardHtml(k: KabarSummary, heading: 'h2' | 'h3', now: number): string {
+function cardHtml(k: KabarSummary, heading: 'h2' | 'h3', now: number, extraAttrs = ''): string {
   const status = kabarStatusLabel(k, now);
   const period = kabarPeriodLabel(k);
-  return `<li${timeAttrs(k)}><p>${esc(k.kind)}</p><${heading}><a href="${kabarPath(k.slug)}">${esc(k.title)}</a></${heading}><p>${esc(k.summary)}</p>${period ? `<p>${esc(period)}</p>` : ''}${status ? `<p>${esc(status)}</p>` : ''}<p><time datetime="${k.publishedAt}">${formatKabarDate(k.publishedAt)}</time></p></li>`;
+  return `<li${timeAttrs(k)}${extraAttrs}><p>${esc(k.kind)}</p><${heading}><a href="${kabarPath(k.slug)}">${esc(k.title)}</a></${heading}><p>${esc(k.summary)}</p>${period ? `<p>${esc(period)}</p>` : ''}${status ? `<p>${esc(status)}</p>` : ''}<p><time datetime="${k.publishedAt}">${formatKabarDate(k.publishedAt)}</time></p></li>`;
 }
 
 /** Ringkasan statis /kabar/: judul, intro, tiga grup (grup kosong tidak ditulis), atau pesan kosong */
@@ -413,10 +414,17 @@ export function kabarBody(a: KabarArticle, branches: Pick<BranchInfo, 'slug' | '
  * [data-kabar-box] yang punya <li> dan semuanya hidden ikut diberi `hidden` (selain itu dibuka lagi: kotak yang baru
  * sebagian ter-parse). Item akan datang tetap tampil (data-kabar-start tidak dipakai). Observer dilepas saat
  * DOMContentLoaded. Tidak memuat "<" (tidak bisa menutup tag script).
+ *
+ * Panel promo beranda: setiap [data-branches] (daftar slug dipisah koma, atau "semua") disembunyikan bila cabang
+ * pilihan pengunjung (localStorage 'cutless:branch', sama dengan BranchContext) tidak ada di daftarnya; belum memilih
+ * atau localStorage tak terbaca → tidak ada penyaringan cabang. Yang masih terlihat dibatasi PROMO_PANEL_MAX kartu
+ * (berurutan; yang berakhir/beda cabang tidak dihitung). Panel yang semua kartunya hidden ikut hidden (logika kotak).
+ * Slug usang di localStorage (cabang sudah tidak ada) tidak bisa dikenali di sini; React lalu menampilkan semua promo.
  */
 export const kabarPrepaintScript = (): string =>
-  "(function(){var d=document,o;function f(){var n=Date.now(),e=d.querySelectorAll('[data-kabar-end]'),b=d.querySelectorAll('[data-kabar-box]'),i,j,l,h;" +
+  "(function(){var d=document,o,s;try{s=localStorage.getItem('cutless:branch')}catch(x){}function f(){var n=Date.now(),e=d.querySelectorAll('[data-kabar-end]'),p=d.querySelectorAll('[data-branches]'),b=d.querySelectorAll('[data-kabar-box]'),i,j,l,h,c=0,a;" +
   "for(i=0;i!==e.length;i++)if(n>=Number(e[i].getAttribute('data-kabar-end')))e[i].setAttribute('hidden','');" +
+  "for(i=0;i!==p.length;i++){if(p[i].hasAttribute('hidden'))continue;a=','+p[i].getAttribute('data-branches')+',';if(s&&a.indexOf(','+s+',')===-1&&a.indexOf(',semua,')===-1||++c>" + PROMO_PANEL_MAX + ")p[i].setAttribute('hidden','')}" +
   "for(i=0;i!==b.length;i++){l=b[i].querySelectorAll('li');for(h=0,j=0;j!==l.length;j++)if(l[j].hasAttribute('hidden'))h++;if(l.length&&h===l.length)b[i].setAttribute('hidden','');else b[i].removeAttribute('hidden')}}" +
   "f();if(d.readyState==='loading'){o=new MutationObserver(f);o.observe(d.documentElement,{childList:true,subtree:true});d.addEventListener('DOMContentLoaded',function(){o.disconnect();f()})}})()";
 
@@ -427,6 +435,17 @@ export const kabarPrepaintTag = (): string => `<script>${kabarPrepaintScript()}<
 export function branchBoxBody(items: KabarSummary[], now: number): string {
   if (!items.length) return '';
   return `<section data-kabar-box><h2>${esc(kabarCopy.box.title)}</h2><ul>${items.map((k) => cardHtml(k, 'h3', now)).join('')}</ul></section>`;
+}
+
+/**
+ * Fragmen statis panel promo beranda (disaring kabarPrepaintTag di <head>: berakhir, cabang pilihan, maks. 3 kartu); '' bila
+ * tidak ada item. `items` = hasil promoPanelItems(list, undefined, now) (semua cabang: server tidak tahu pilihan pengunjung,
+ * setiap <li> membawa data-branches). Teks kartu sama dengan komponen React KabarPromoPanel.
+ */
+export function promoPanelBody(items: KabarSummary[], now: number): string {
+  if (!items.length) return '';
+  const li = (k: KabarSummary) => cardHtml(k, 'h3', now, ` data-branches="${esc(k.branches.join(','))}"`);
+  return `<section data-kabar-box data-kabar-promo-panel><h2>${esc(kabarCopy.promoPanel.title)}</h2><ul>${items.map(li).join('')}</ul><p><a href="${KABAR_PATH}">${esc(kabarCopy.promoPanel.all)}</a></p></section>`;
 }
 
 /** Fragmen statis banner beranda (disaring kabarPrepaintTag di <head>): jenis, judul, label "Mulai …" bila akan datang; '' bila tidak ada item. `item` = hasil bannerItem */
