@@ -190,6 +190,7 @@ export const kabarSummaryOf = (a: KabarSummary): KabarSummary => ({
   ...(a.validUntil ? { validUntil: a.validUntil } : {}),
   ...(a.startsAt ? { startsAt: a.startsAt } : {}),
   ...(a.endsAt ? { endsAt: a.endsAt } : {}),
+  ...(a.waLabel ? { waLabel: a.waLabel } : {}),
 });
 
 /* ---------- JSON-LD ---------- */

@@ -25,6 +25,7 @@
   "showTips": false,
   "showKabar": true,
   "showKabarBanner": true,
+  "showKabarPromoPanel": false,
   "showServicePages": true,
   "reviewReplyMode": "Aktif",
   "showBeforeAfter": false,

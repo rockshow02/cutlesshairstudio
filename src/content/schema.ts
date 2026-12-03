@@ -340,6 +340,8 @@ export const settingsSchema = z.object({
   showKabar: z.boolean().default(false),
   /** Banner Kabar/Promo/Acara di beranda; hanya tampil bila showKabar juga aktif */
   showKabarBanner: z.boolean().default(false),
+  /** Panel promo di beranda (tepat di bawah Hero); hanya tampil bila showKabar juga aktif. Terpisah dari banner */
+  showKabarPromoPanel: z.boolean().default(false),
   /** Halaman /layanan/ & /layanan/<slug>/ (src/content/layanan/*.md), menu Layanan → /layanan/, link "Selengkapnya" */
   showServicePages: z.boolean().default(false),
   /** Balasan ulasan Google (Worker /ulasan/). Mati = ulasan tidak diambil; Uji = semua masuk antrean, tidak ada yang terkirim ke Google; Aktif = bintang 5 tanpa kata keluhan dibalas otomatis */

@@ -27,6 +27,13 @@ export const kabarVisible = (settings: { showKabar?: boolean | null }): boolean 
 export const kabarBannerVisible = (settings: { showKabar?: boolean | null; showKabarBanner?: boolean | null }): boolean =>
   kabarVisible(settings) && settings.showKabarBanner === true;
 
+/** Panel promo di beranda: butuh halaman Kabar menyala dan toggle panel sendiri (default mati, terpisah dari banner) */
+export const kabarPromoPanelVisible = (settings: { showKabar?: boolean | null; showKabarPromoPanel?: boolean | null }): boolean =>
+  kabarVisible(settings) && settings.showKabarPromoPanel === true;
+
+/** Maksimal kartu di panel promo beranda; selebihnya lewat tautan "Lihat semua promo" */
+export const PROMO_PANEL_MAX = 3;
+
 /** Aturan _redirects (Cloudflare Workers static assets) saat halaman Kabar mati */
 export function kabarRedirects(visible: boolean): string[] {
   return visible ? [] : ['/kabar    /   301', '/kabar/*  /   301'];
@@ -62,12 +69,13 @@ export interface KabarSummary {
   /** Acara: YYYY-MM-DDTHH:mm (WIB) */
   startsAt?: string;
   endsAt?: string;
+  /** Teks tombol WhatsApp (opsional); kosong = teks bawaan */
+  waLabel?: string;
 }
 
 /** Item lengkap (halaman detail): isi sudah HTML hasil render Markdown saat build */
 export interface KabarArticle extends KabarSummary {
   html: string;
-  waLabel?: string;
   locationType?: KabarLocationType;
   venueName?: string;
   venueAddress?: string;
@@ -177,6 +185,14 @@ export function filterKabar(list: KabarSummary[], opts: { branch?: string; kind?
 /** Kotak di halaman cabang: Promo/Acara aktif (termasuk akan datang) untuk cabang itu, urutan grup aktif */
 export const branchBoxItems = (list: KabarSummary[], branchSlug: string, now: number): KabarSummary[] =>
   groupKabar(kabarForBranch(list, branchSlug), now).active;
+
+/**
+ * Panel promo beranda: hanya Promo yang SEDANG BERLANGSUNG (validFrom ≤ sekarang < berakhir, WIB; yang belum mulai tidak
+ * ikut). Cabang dipilih → promo cabang itu atau 'semua'; belum dipilih (undefined) → semua cabang. Urutan grup aktif
+ * (validUntil terdekat dulu). Tidak dibatasi jumlahnya: pemanggil memotong dengan PROMO_PANEL_MAX.
+ */
+export const promoPanelItems = (list: KabarSummary[], branchSlug: string | undefined, now: number): KabarSummary[] =>
+  groupKabar(branchSlug ? kabarForBranch(list, branchSlug) : list, now).active.filter((k) => k.kind === 'Promo' && kabarStatus(k, now) === 'berlangsung');
 
 /** Banner beranda: item aktif pertama (acara terdekat dulu, lalu promo); tidak ada → undefined */
 export const bannerItem = (list: KabarSummary[], now: number): KabarSummary | undefined => groupKabar(list, now).active[0];
