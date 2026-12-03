@@ -147,6 +147,14 @@ describe('panel promo beranda di ringkasan statis (Tampilkan Kabar + Tampilkan p
     expect(html).not.toContain('<script>');
   });
 
+  it('HTML statis memuat maks. 3 promo (tampilan tanpa cabang pilihan), tanpa tanggal terbit', () => {
+    const lebih = [PROMO_BOGOR, PROMO_CIBUBUR, PROMO_SEMUA, item({ slug: 'promo-empat', kind: 'Promo', branches: ['semua'], validUntil: '2027-06-30' })];
+    const html = homeBody(bundleWithPanel(true, true), lebih, NOW);
+    expect(html.match(/<li /g)).toHaveLength(3);
+    expect(html).not.toContain('promo-empat');
+    expect(html).not.toContain('<time');
+  });
+
   it('panel tepat sesudah hero dan SEBELUM banner; banner tetap ada bila toggle-nya menyala, tidak ada bila mati', () => {
     const dua = homeBody(bundleWithPanel(true, true, true), items, NOW);
     expect(dua.indexOf('data-kabar-promo-panel')).toBeGreaterThan(dua.indexOf('</h1>'));

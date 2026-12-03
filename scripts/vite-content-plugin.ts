@@ -69,7 +69,7 @@ import {
   servicesSitemapEntries,
   type ServicePagesResult,
 } from './layanan';
-import { KABAR_PATH, bannerItem, branchBoxItems, kabarBannerVisible, kabarPromoPanelVisible, kabarRedirects, kabarVisible, parseKabarPath, promoPanelItems, type KabarRoute, type KabarSummary } from '../src/content/kabarSeo';
+import { KABAR_PATH, PROMO_PANEL_MAX, bannerItem, branchBoxItems, kabarBannerVisible, kabarPromoPanelVisible, kabarRedirects, kabarVisible, parseKabarPath, promoPanelItems, type KabarRoute, type KabarSummary } from '../src/content/kabarSeo';
 import { kabarCopy } from '../src/content/kabarCopy';
 import { site } from '../src/content/site';
 import { bootOverlayEnabled, withBootOverlay } from './bootOverlay';
@@ -587,8 +587,8 @@ export function homeBody(bundle: ContentBundle, kabar: KabarSummary[] = [], now 
     hero.kicker ? `<p>${esc(fill(hero.kicker))}</p>` : '',
     `<h1>${hero.titleLines.map(esc).join('<br />')}</h1>`,
     hero.subtitle ? `<p>${esc(hero.subtitle)}</p>` : '',
-    // Panel promo (tepat di bawah Hero): semua promo berlangsung, disaring per cabang oleh skrip pra-paint & React
-    kabarPromoPanelVisible(settings) ? promoPanelBody(promoPanelItems(kabar, undefined, now), now) : '',
+    // Panel promo (tepat di bawah Hero): maks. 3 promo berlangsung (tampilan tanpa cabang pilihan), disaring per cabang oleh skrip pra-paint & React
+    kabarPromoPanelVisible(settings) ? promoPanelBody(promoPanelItems(kabar, undefined, now).slice(0, PROMO_PANEL_MAX), now) : '',
     kabarBannerVisible(settings) ? kabarBannerBody(bannerItem(kabar, now), now) : '',
     active[0] ? `<h2>${esc(pricingCopy.heading.title)}</h2>${branchPriceList(active[0], bundle, uniform ? branchesCopy.labels.priceAllBranches : undefined)}` : '',
     shoeTeaser(bundle),

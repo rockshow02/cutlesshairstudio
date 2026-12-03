@@ -370,6 +370,11 @@ describe('head & body', () => {
       expect(html).not.toContain('<script');
     });
 
+    it('tanpa tanggal terbit (teks statis harus ⊆ teks kartu React, yang tidak menampilkannya)', () => {
+      const html = promoPanelBody(items, NOW);
+      expect(html).not.toContain('<time');
+    });
+
     it('teks judul & ringkasan di-escape', () => {
       expect(promoPanelBody([promo({ slug: 'x', title: 'A <b> & B' })], NOW)).toContain('A &lt;b&gt; &amp; B');
     });
@@ -476,7 +481,7 @@ describe('kabarPrepaintScript', () => {
     expect(banner.hidden).toBe(true);
   });
 
-  describe('panel promo: saringan cabang pilihan & maksimal 3 kartu', () => {
+  describe('panel promo: saringan cabang pilihan', () => {
     it('cabang dipilih → kartu cabang lain disembunyikan; "semua" & cabang itu tampil; li tanpa data-branches tidak tersentuh', () => {
       const lain = promoLi('cibubur');
       const sama = promoLi('bogor,cibubur');
@@ -510,18 +515,11 @@ describe('kabarPrepaintScript', () => {
       expect([a.hidden, k.hidden]).toEqual([true, true]);
     });
 
-    it('maksimal 3 kartu terlihat: yang berakhir & beda cabang tidak dihitung', () => {
+    it('kartu yang berakhir tetap disembunyikan walau cocok cabang', () => {
       const lewat = promoLi('semua', END - 1);
-      const lain = promoLi('cibubur');
-      const kartu = [promoLi('semua'), promoLi('bogor'), promoLi('semua'), promoLi('bogor'), promoLi('semua')];
-      runWithBranch('bogor', END, box(lewat, lain, ...kartu));
-      expect(kartu.map((e) => e.hidden)).toEqual([false, false, false, true, true]);
-    });
-
-    it('tanpa cabang dipilih, batas 3 kartu tetap berlaku', () => {
-      const kartu = [promoLi('semua'), promoLi('bogor'), promoLi('cibubur'), promoLi('semua')];
-      runWithBranch(undefined, END, box(...kartu));
-      expect(kartu.map((e) => e.hidden)).toEqual([false, false, false, true]);
+      const aktif = promoLi('bogor');
+      runWithBranch('bogor', END, box(lewat, aktif));
+      expect([lewat.hidden, aktif.hidden]).toEqual([true, false]);
     });
   });
 
