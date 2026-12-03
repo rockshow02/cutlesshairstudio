@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KABAR_ALL_BRANCHES, filterKabar, type KabarArticle, type KabarSummary } from '../src/content/kabarSeo';
-import { kabarCtaMessage, kabarWaButtons } from '../src/content/kabarCopy';
+import { kabarCtaMessage, kabarWaButtons, promoPanelWa } from '../src/content/kabarCopy';
 
 /** Data uji tetap (bukan isi CMS) */
 const mk = (o: Partial<KabarArticle> & Pick<KabarArticle, 'slug' | 'kind'>): KabarArticle => ({
@@ -32,6 +32,30 @@ describe('filterKabar (halaman /kabar/)', () => {
   });
   it('tanpa penyaring → semua', () => {
     expect(slugs(filterKabar(all, {}))).toEqual(slugs(all));
+  });
+});
+
+describe('tombol WhatsApp panel promo beranda', () => {
+  const branches = [
+    { slug: 'bogor-bantarjati', bookable: true },
+    { slug: 'cibubur', bookable: true },
+    { slug: 'depok', bookable: false },
+  ];
+  const promo = mk({ slug: 'p', kind: 'Promo', validUntil: '2026-12-31' });
+
+  it('"semua" → tanpa batasan: cabang pilihan dipakai, belum memilih → pemilih cabang', () => {
+    expect(promoPanelWa(promo, branches)).toEqual({});
+  });
+  it('satu cabang yang bisa booking → langsung ke cabang itu', () => {
+    expect(promoPanelWa({ ...promo, branches: ['cibubur'] }, branches)).toEqual({ branchSlug: 'cibubur' });
+    expect(promoPanelWa({ ...promo, branches: ['cibubur', 'depok'] }, branches)).toEqual({ branchSlug: 'cibubur' });
+  });
+  it('2+ cabang → pemilih cabang dibatasi cabang promo (tanpa yang tidak bisa booking)', () => {
+    expect(promoPanelWa({ ...promo, branches: ['cibubur', 'depok', 'bogor-bantarjati'] }, branches)).toEqual({ allowedSlugs: ['bogor-bantarjati', 'cibubur'] });
+  });
+  it('tidak ada cabang yang bisa booking → tanpa tombol WhatsApp', () => {
+    expect(promoPanelWa({ ...promo, branches: ['depok'] }, branches)).toBeUndefined();
+    expect(promoPanelWa({ ...promo, branches: ['tidak-ada'] }, branches)).toBeUndefined();
   });
 });
 

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { Hero } from '@/components/sections/Hero';
 import { Promo } from '@/components/sections/Promo';
+import { KabarPromoPanel } from '@/components/sections/KabarPromoPanel';
 import { KabarBanner } from '@/components/sections/KabarBanner';
 import { About } from '@/components/sections/About';
 import { Showcase } from '@/components/sections/Showcase';
@@ -40,6 +41,8 @@ export default function App() {
       <Hero />
       {/* Section di bawah layar dirender setelah hero tampil (tidak memblokir tampilan pertama) */}
       <Deferred>
+        {/* Panel promo: Promo berlangsung untuk cabang pilihan, tepat di bawah Hero; tidak dirender bila toggle mati / tidak ada promo */}
+        <KabarPromoPanel />
         {/* Banner Kabar: promo/acara aktif pertama; tidak dirender bila Kabar/banner mati atau tidak ada yang aktif */}
         <KabarBanner />
         <Promo />

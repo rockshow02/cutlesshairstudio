@@ -1,0 +1,114 @@
+/* Panel promo beranda: kartu grid 2 kolom (desktop) / tumpuk (HP); poster tampil UTUH (contain), tanpa layout shift */
+.section {
+  border-bottom: 1px solid var(--c-line-light);
+}
+
+.heading {
+  margin-bottom: var(--space-5);
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.grid > li {
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(165, 151, 137, 0.45);
+  border-radius: var(--radius);
+  background: var(--c-ink-2);
+}
+
+/* Poster utuh sesuai rasio asli (width/height di atribut <img>), tinggi dibatasi; sisa ruang berlatar gelap */
+.media {
+  display: block;
+  background: var(--c-ink);
+}
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 32rem);
+  object-fit: contain;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+}
+
+.kind {
+  align-self: flex-start;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--c-sand);
+  border-radius: 999px;
+  color: var(--c-sand-light);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.title {
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.title a {
+  color: inherit;
+}
+
+.summary {
+  color: var(--c-bone-dim);
+}
+
+.period {
+  font-size: var(--fs-sm);
+  color: var(--c-sand-light);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+/* HP (360 px): tombol penuh lebar ditumpuk, target sentuh ≥ 44 px */
+.actions > a {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+
+.all {
+  margin-top: var(--space-5);
+}
+.all a {
+  color: var(--c-sand-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Satu promo: poster kiri, teks kanan */
+  .grid[data-count='1'] .card[data-has-image] {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .actions > a {
+    flex: 0 1 auto;
+  }
+}
