@@ -1630,8 +1630,10 @@ content:
     view:
       primary: title
       fields: [title, category, status, publishedAt]
-      sort: publishedAt
-      order: desc
+      sort: [publishedAt]
+      default:
+        sort: publishedAt
+        order: desc
     fields:
       - name: title
         label: Judul
@@ -1800,8 +1802,10 @@ content:
     view:
       primary: title
       fields: [title, kind, status, publishedAt]
-      sort: publishedAt
-      order: desc
+      sort: [publishedAt]
+      default:
+        sort: publishedAt
+        order: desc
     fields:
       - name: title
         label: Judul
@@ -1963,7 +1967,7 @@ content:
     view:
       primary: title
       fields: [title, status]
-      sort: title
+      sort: [title]
     fields:
       - name: title
         label: Judul halaman
