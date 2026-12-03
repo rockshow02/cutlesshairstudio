@@ -12,6 +12,11 @@ Cara menaikkan versi & merilis: [CONTRIBUTING.md → Rilis versi](CONTRIBUTING.m
 
 ## [Belum dirilis]
 
+## [1.6.2] - 2026-12-03
+
+### Diperbaiki
+- **Menu Configuration di Pages CMS tidak lagi berstatus "Invalid".** Pages CMS 3.0.1 (rilis 2 Des 2026) memvalidasi `.pages.yml` dengan skema ketat: `view.sort` harus berupa array. Tiga koleksi (`tips`, `kabar`, `layanan`) masih memakai string (`sort: publishedAt` / `sort: title`), sehingga validator menolaknya (`'sort' must be an array of strings`). Kini `sort: [publishedAt]` / `sort: [title]`. Urutan awal `tips` dan `kabar` (terbaru dulu) dipindah ke `view.default` (`sort: publishedAt`, `order: desc`) karena kunci `order` di luar `default` tidak dikenal dan hanya diabaikan. Dibuktikan dengan skema asli Pages CMS 3.0.1 (`validateConfigurationSource`): sebelum 9 error + 2 peringatan, sesudah 0. Tidak ada perubahan di situs maupun `src/content`.
+
 ## [1.6.1] - 2026-11-10
 
 ### Diperbaiki
@@ -143,7 +148,8 @@ Launch https://cutlesshairstudio.com.
 - Halaman `/cuci-sepatu/` untuk partner cuci sepatu (layanan, harga, daftar menu PDF, galeri) dan teaser di beranda.
 - Validasi konten saat build (skema & aturan siap tayang), kompres gambar otomatis, SEO dasar (title/meta, JSON-LD, sitemap), staging terpisah, CI (typecheck, lint, tes, e2e).
 
-[Belum dirilis]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.1...staging
+[Belum dirilis]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.2...staging
+[1.6.2]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.4.2...v1.5.0
