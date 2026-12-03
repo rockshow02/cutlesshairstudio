@@ -1686,14 +1686,16 @@ content:
         options:
           # @barber-options-start (diisi otomatis dari barbers.json oleh scripts/sync-pages-config.mjs)
           values:
-            - name: "Yasslaw"
-              label: "Yasslaw"
+            - name: "Nanan"
+              label: "Nanan"
             - name: "Agus"
               label: "Agus"
             - name: "Soemardi(erte)"
               label: "Soemardi(erte)"
-            - name: "Nauval"
-              label: "Nauval"
+            - name: "Edy"
+              label: "Edy"
+            - name: "Chaan"
+              label: "Chaan"
           # @barber-options-end
       - name: publishedAt
         label: Tanggal terbit
