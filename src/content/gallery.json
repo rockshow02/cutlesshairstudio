@@ -1,6 +1,6 @@
 [
   {
-    "image": "/uploads/gallery/1.jpg",
+    "image": "/uploads/gallery/1.webp",
     "altText": "Modern Mullet",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -9,7 +9,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/2.jpg",
+    "image": "/uploads/gallery/2.webp",
     "altText": "High Fade",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -18,7 +18,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/3.jpg",
+    "image": "/uploads/gallery/3.webp",
     "altText": "Design Perm",
     "styleCategory": "Perming",
     "focalPoint": "atas",
@@ -27,7 +27,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/4.jpg",
+    "image": "/uploads/gallery/4.webp",
     "altText": "Quiff",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -36,7 +36,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/5.jpg",
+    "image": "/uploads/gallery/5.webp",
     "altText": "Tapper Fade",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -45,7 +45,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/6.jpg",
+    "image": "/uploads/gallery/6.webp",
     "altText": "Comma hair",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -54,7 +54,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/7.jpg",
+    "image": "/uploads/gallery/7.webp",
     "altText": "Blow Out Tapper",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -63,7 +63,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/8.jpg",
+    "image": "/uploads/gallery/8.webp",
     "altText": "Blow out Tapper",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -72,7 +72,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/9.jpg",
+    "image": "/uploads/gallery/9.webp",
     "altText": "Mullet",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -81,7 +81,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/10.jpg",
+    "image": "/uploads/gallery/10.webp",
     "altText": "Hair Wrap",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -90,7 +90,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/11.jpg",
+    "image": "/uploads/gallery/11.webp",
     "altText": "Peek A Boo Hair Color",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -99,7 +99,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/12.jpg",
+    "image": "/uploads/gallery/12.webp",
     "altText": "Wolf Cut",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -108,7 +108,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/13.jpg",
+    "image": "/uploads/gallery/13.webp",
     "altText": "Coloring Fashion",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -117,7 +117,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/14.jpg",
+    "image": "/uploads/gallery/14.webp",
     "altText": "Cornrow Braids",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -126,7 +126,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/15.jpg",
+    "image": "/uploads/gallery/15.webp",
     "altText": "Warrior tapper",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -135,7 +135,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/16.jpg",
+    "image": "/uploads/gallery/16.webp",
     "altText": "Dreadlocks",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -144,7 +144,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/17.jpg",
+    "image": "/uploads/gallery/17.webp",
     "altText": "Dreadlocks",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -153,7 +153,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/18.jpg",
+    "image": "/uploads/gallery/18.webp",
     "altText": "DreadLocks",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -162,7 +162,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/19.jpg",
+    "image": "/uploads/gallery/19.webp",
     "altText": "Cornrow braids",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -171,7 +171,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/20.jpg",
+    "image": "/uploads/gallery/20.webp",
     "altText": "Cornrow Braids",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -180,7 +180,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/21.jpg",
+    "image": "/uploads/gallery/21.webp",
     "altText": "Coloring Fashion",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -189,7 +189,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/22.jpg",
+    "image": "/uploads/gallery/22.webp",
     "altText": "Coloring Highlight",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -198,7 +198,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/24.jpg",
+    "image": "/uploads/gallery/24.webp",
     "altText": "Side Swap",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -207,7 +207,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/23.jpg",
+    "image": "/uploads/gallery/23.webp",
     "altText": "Side Swap",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -216,7 +216,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/25.jpg",
+    "image": "/uploads/gallery/25.webp",
     "altText": "BlowOut",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -225,7 +225,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/26.jpg",
+    "image": "/uploads/gallery/26.webp",
     "altText": "Hair Design",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -234,7 +234,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/27.jpg",
+    "image": "/uploads/gallery/27.webp",
     "altText": "Coloring Fashion",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -243,7 +243,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/28.jpg",
+    "image": "/uploads/gallery/28.webp",
     "altText": "DreadLocks",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -252,7 +252,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/29.jpg",
+    "image": "/uploads/gallery/29.webp",
     "altText": "Curly Perm",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -261,7 +261,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/30.jpg",
+    "image": "/uploads/gallery/30.webp",
     "altText": "Curly Perm",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
@@ -270,7 +270,7 @@
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/31.jpg",
+    "image": "/uploads/gallery/31.webp",
     "altText": "Skin Fade",
     "styleCategory": "Lainnya",
     "focalPoint": "atas",
