@@ -247,6 +247,8 @@ export const galleryItemSchema = z.object({
   caption: optionalText(120),
   /** Nama barber persis seperti di barbers.json (dicek crossCheck); kosong = label tanpa "by ..." */
   barber: optionalText(60),
+  /** Tampilkan label "nama gaya + barber" (kartu, lightbox, pita Lokasi); mati bila tulisannya sudah ada di dalam gambar */
+  showLabel: z.boolean().default(true),
   /** Bagian foto yang dipertahankan saat dipotong (object-position vertikal) */
   focalPoint: z.enum(GALLERY_FOCAL_POINTS, { error: 'titik fokus harus atas, tengah, atau bawah' }).default('atas'),
   /** Ikut berjalan di kolom foto section Lokasi */

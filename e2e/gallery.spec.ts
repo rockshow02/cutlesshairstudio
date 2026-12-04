@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { E2E_GALLERY } from './fixtures/content';
+import { E2E_GALLERY, E2E_GALLERY_NO_LABEL } from './fixtures/content';
 import { clsOf, expectNoHorizontalScroll, test } from './helpers';
 
 /**
@@ -33,7 +33,7 @@ async function openGallery(page: Page) {
 
 test('label: "Gaya by Barber" bila barber diisi, hanya nama gaya bila kosong, gaya rambut bila nama gaya kosong; alt foto tetap dari altText', async ({ page }) => {
   await openGallery(page);
-  await expect(gallery(page).locator('ul > li')).toHaveCount(E2E_GALLERY.length);
+  await expect(gallery(page).locator('ul > li')).toHaveCount(E2E_GALLERY.length + E2E_GALLERY_NO_LABEL.length);
   for (const name of [NAMES.withBarber, NAMES.styleOnly, NAMES.longName, NAMES.noCaption]) await expect(tile(page, name)).toBeVisible();
   // Teks yang terlihat = nama aksesibel (tidak ada teks tersembunyi tambahan, tidak terbaca dua kali)
   expect(await tile(page, NAMES.withBarber).innerText()).toBe(`${withBarber.caption}\nby ${withBarber.barber}`);
@@ -43,14 +43,14 @@ test('label: "Gaya by Barber" bila barber diisi, hanya nama gaya bila kosong, ga
   await expect(tile(page, NAMES.withBarber).locator('img')).toHaveAttribute('alt', 'Foto galeri uji 1');
   // Ikon panah dekoratif
   await expect(tile(page, NAMES.withBarber).locator('[aria-hidden="true"] svg')).toHaveCount(1);
-  await expect(gallery(page).locator('button')).toHaveCount(E2E_GALLERY.length);
+  await expect(gallery(page).locator('button')).toHaveCount(E2E_GALLERY.length + E2E_GALLERY_NO_LABEL.length);
 });
 
 for (const { w, cols } of WIDTHS) {
   test(`${w} px: ${cols} kolom, kartu seragam 4:5, label di dalam kartu (nama panjang dipotong), tanpa scroll horizontal, CLS < 0,005`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });
     await openGallery(page);
-    const m = await gallery(page).locator('ul > li > button').evaluateAll((els) =>
+    const m = await gallery(page).locator('ul > li > button[data-label="on"]').evaluateAll((els) =>
       els.map((e) => {
         const r = e.getBoundingClientRect();
         const label = e.querySelector('span[id]')!.getBoundingClientRect();
@@ -108,3 +108,78 @@ test('panah di kanan atas berubah ke warna aksen saat hover (desktop) dan fokus 
   const outline = await tile(page, NAMES.withBarber).evaluate((e) => getComputedStyle(e).outlineStyle);
   expect(outline).not.toBe('none');
 });
+
+/* ---------- showLabel: false (tulisan gaya/barber sudah ada di gambar) ---------- */
+
+const [noLabelNamed] = E2E_GALLERY_NO_LABEL;
+const NO_LABEL_NAMES = { named: `${noLabelNamed.caption} by ${noLabelNamed.barber}`, plain: `Foto galeri uji ${E2E_GALLERY.length + 2}` };
+const SHOTS = '.playwright-cli';
+
+test('showLabel mati: tanpa kotak label, tombol tetap bernama (gaya + barber, atau deskripsi foto), tidak terbaca dua kali; panah & kartu berlabel tidak berubah', async ({ page }) => {
+  await openGallery(page);
+  for (const name of Object.values(NO_LABEL_NAMES)) {
+    const t = tile(page, name);
+    await expect(t).toBeVisible();
+    await expect(t).toHaveAttribute('data-label', 'off');
+    await expect(t.locator('span[id]')).toHaveCount(0);
+    expect(await t.innerText(), 'tidak ada teks visual').toBe('');
+    // Nama dari satu aria-label (bukan labelledby + teks), jadi tidak diulang oleh pembaca layar
+    await expect(t).toHaveAttribute('aria-label', name);
+    await expect(t).not.toHaveAttribute('aria-labelledby', /.+/);
+    await expect(t.locator('span[aria-hidden="true"] svg')).toHaveCount(1);
+    await expect(t).toHaveAttribute('aria-haspopup', 'dialog');
+  }
+  // Nama gaya & barber tidak tampil sebagai teks di mana pun di kartu itu
+  await expect(gallery(page).getByText(noLabelNamed.caption, { exact: true })).toHaveCount(0);
+  // Kartu berlabel tetap sama
+  for (const name of [NAMES.withBarber, NAMES.styleOnly, NAMES.longName, NAMES.noCaption]) await expect(tile(page, name)).toHaveAttribute('data-label', 'on');
+  expect(await tile(page, NAMES.withBarber).innerText()).toBe(`${withBarber.caption}\nby ${withBarber.barber}`);
+});
+
+test('lightbox kartu showLabel mati: tanpa keterangan gaya/barber; alt foto tetap; kartu berlabel tetap berketerangan', async ({ page }) => {
+  await openGallery(page);
+  await tile(page, NO_LABEL_NAMES.named).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('figcaption')).toHaveCount(0);
+  await expect(dialog.locator('img')).toHaveAttribute('alt', `Foto galeri uji ${E2E_GALLERY.length + 1}`);
+  await expect(dialog).not.toContainText(noLabelNamed.caption);
+  await expect(dialog).not.toContainText('by ');
+  await page.keyboard.press('Escape');
+  await expect(tile(page, NO_LABEL_NAMES.named)).toBeFocused();
+  await tile(page, NO_LABEL_NAMES.plain).click();
+  await expect(page.getByRole('dialog').locator('figcaption')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await tile(page, NAMES.withBarber).click();
+  await expect(page.getByRole('dialog').locator('figcaption')).toHaveText(`${withBarber.caption} by ${withBarber.barber}`);
+  await page.keyboard.press('Escape');
+});
+
+test('pita foto section Lokasi: label hanya untuk foto showLabel menyala', async ({ page }) => {
+  await openGallery(page);
+  const marquee = page.locator('#lokasi').getByRole('group', { name: /foto/i });
+  await marquee.scrollIntoViewIfNeeded();
+  const figures = marquee.locator('figure');
+  await expect(figures).toHaveCount(E2E_GALLERY.length + E2E_GALLERY_NO_LABEL.length);
+  const captions = await marquee.locator('figcaption').allTextContents();
+  expect(captions.sort()).toEqual([withBarber.caption, styleOnly.caption, longName.caption, noCaption.styleCategory].sort());
+  await expect(marquee).not.toContainText(noLabelNamed.caption);
+});
+
+for (const { w } of WIDTHS) {
+  test(`${w} px: kartu campuran berlabel & tanpa label seragam 4:5, tanpa scroll horizontal, CLS < 0,005`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await openGallery(page);
+    const dims = await gallery(page).locator('ul > li > button').evaluateAll((els) => els.map((e) => ({ w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height })));
+    expect(dims).toHaveLength(E2E_GALLERY.length + E2E_GALLERY_NO_LABEL.length);
+    for (const d of dims) expect(d.w / d.h, 'rasio 4:5').toBeCloseTo(0.8, 2);
+    expect(new Set(dims.map((d) => Math.round(d.w))).size).toBe(1);
+    await expectNoHorizontalScroll(page);
+    expect(await clsOf(page)).toBeLessThan(0.005);
+    if (testInfo.project.name === 'hp') {
+      await gallery(page).locator('ul').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${SHOTS}/galeri-saklar-label-${w}.png` });
+    }
+  });
+}

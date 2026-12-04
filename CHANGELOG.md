@@ -12,6 +12,9 @@ Cara menaikkan versi & merilis: [CONTRIBUTING.md → Rilis versi](CONTRIBUTING.m
 
 ## [Belum dirilis]
 
+### Ditambahkan
+- **Galeri: saklar per foto "Tampilkan label (gaya & barber)"** (field `showLabel` pada item galeri, **default menyala**; data lama tanpa field itu berperilaku sama seperti sebelumnya, `gallery.json` tidak diubah; bukan toggle situs). Dimatikan untuk foto yang tulisan gaya/barbernya sudah ada di dalam gambar: kartu tanpa kotak label (panah kanan atas dan klik/lightbox tetap), lightbox tanpa keterangan nama gaya/"by barber" (alt foto tidak berubah), dan pita foto di section Lokasi tanpa label kecil untuk foto itu. Tombol kartu tetap punya nama untuk pembaca layar lewat `aria-label` ("<nama gaya> by <barber>", atau deskripsi foto bila keduanya kosong), sehingga tidak terbaca dua kali. Zod dan `.pages.yml` selaras. Tes: `tests/gallery.test.ts`, `e2e/gallery.spec.ts`. Panduan: `docs/panduan-admin.md` → 3.
+
 ### Diubah
 - **Section Testimoni di beranda: maksimal 5 ulasan pilihan, tombol ke /review/.** Carousel Swiper yang sudah ada kini menampilkan paling banyak 5 testimoni aktif menurut kolom Urutan (konstanta `TESTIMONIALS_MAX` di `src/content/testimonials.ts`, pola `PROMO_PANEL_MAX`); breakpoint dan animasi tidak berubah. Tombol "Lihat semua ulasan" menjadi tautan internal ke `/review/` (tab yang sama) bila Tampilkan halaman Review aktif DAN ID widget terisi; selain itu tetap ke link Google di Pengaturan Situs (tab baru), dan tidak pernah menaut ke /review/ saat halaman itu mati. Tanpa toggle baru (memakai `showTestimonials`, default mati). Ringkasan rating tidak diubah; `testimonials.json` tidak diubah. Deskripsi kolom CMS Testimoni diperbarui (hanya 5 pertama menurut Urutan tampil; salin ulasan asli apa adanya; campuran bintang yang jujur). Tes baru: `tests/testimonials-home.test.ts`, `e2e/testimoni.spec.ts` (+ varian build e2e `testimoni`, :8790). Panduan: `docs/panduan-admin.md` → 7.
 

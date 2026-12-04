@@ -623,6 +623,7 @@ export function buildGallery(entries: GalleryEntry[], copy: GalleryCopy, showBef
       image,
       caption: text(g.caption),
       barber: text(g.barber),
+      showLabel: g.showLabel !== false,
       layout: layoutFromRatio(image.width, image.height),
       styleCategory: g.styleCategory,
       // Kartu kolom foto berjalan: ±150–240 px, pakai versi 600 px bila ada
