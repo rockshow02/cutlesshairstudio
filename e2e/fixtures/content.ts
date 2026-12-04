@@ -445,7 +445,7 @@ export function applyE2EFixtures(file: string, data: unknown, variant?: string):
   if (file === 'hero.json') return { ...(data as Json), primaryCtaLabel: E2E_HERO_CTA };
   if (file === 'settings.json') {
     // Toggle & nama usaha tetap (tata letak beranda & selector tidak ikut berubah saat admin mengubahnya di CMS)
-    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showTestimonials: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif' };
+    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif' };
   }
   // Promo bertanggal (tampil/tidak tergantung jam) → tidak ada di build uji. Pengumuman tanpa tanggal hanya di varian
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.
@@ -476,6 +476,10 @@ export const E2E_KABAR_POSTER = '/uploads/kabar/poster-tegak-uji.webp';
  * 2020 = sudah berakhir, 2099 = aktif / akan datang (tidak pernah relatif terhadap hari ini).
  * - `promoCibubur`: berlangsung, hanya Cibubur (satu tombol WhatsApp ke nomor Cibubur)
  * - `promoCibubur`: dengan poster TEGAK 4:5 (E2E_KABAR_POSTER); `promoDua`: berlangsung, Bogor + Cibubur (dua tombol)
+ * - `promoCibubur2` (sampai 2099-02-28, hanya Cibubur) & `promoSemua` (sampai 2099-03-31, semua cabang, teks tombol "Klaim Promo Uji"):
+ *   berlangsung; bersama promoDua & promoCibubur ada 4 promo berlangsung (panel beranda memotong jadi 3; HTML statis memuat 3 pertama,
+ *   termasuk kartu khusus Cibubur untuk menguji saringan pra-paint). Jam browser 1 April 2099 → sisa 3 (Dua, AkanDatang yang baru
+ *   mulai, Cibubur); 1 Juli 2099 → 2 (AkanDatang, Cibubur)
  * - `promoAkanDatang`: semua cabang, mulai 2099-01-01 ("Mulai …")
  * - `acaraCabang`: Di cabang Bogor, 20 Desember 2099 (acara terdekat → urutan pertama & banner beranda)
  * - `acaraTempatLain`: Tempat lain, semua cabang (pemilih cabang), pengisi acara (performer), tautan pendaftaran https
@@ -488,6 +492,8 @@ export const E2E_KABAR = {
   kabarGambar: { slug: 'kabar-uji-bergambar', title: 'Kabar Uji Bergambar', summary: 'Ringkasan kabar uji bergambar.', kind: 'Kabar', branches: ['semua'], publishedAt: '2026-10-02', image: E2E_KABAR_IMAGE, imageAlt: 'Foto kabar uji' },
   promoCibubur: { slug: 'promo-uji-cibubur', title: 'Promo Uji Cibubur', summary: 'Ringkasan promo uji khusus Cibubur.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-03', validUntil: '2099-12-31', image: E2E_KABAR_POSTER, imageAlt: 'Poster promo uji (tegak)' },
   promoDua: { slug: 'promo-uji-dua-cabang', title: 'Promo Uji Dua Cabang', summary: 'Ringkasan promo uji dua cabang.', kind: 'Promo', branches: ['bogor-bantarjati', 'cibubur'], publishedAt: '2026-10-04', validFrom: '2026-10-01', validUntil: '2099-06-30' },
+  promoCibubur2: { slug: 'promo-uji-khusus-cibubur-dua', title: 'Promo Uji Khusus Cibubur Dua', summary: 'Ringkasan promo uji khusus Cibubur dua.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-10', validUntil: '2099-02-28' },
+  promoSemua: { slug: 'promo-uji-semua-cabang', title: 'Promo Uji Semua Cabang', summary: 'Ringkasan promo uji semua cabang.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-09', validUntil: '2099-03-31', waLabel: 'Klaim Promo Uji' },
   promoAkanDatang: { slug: 'promo-uji-akan-datang', title: 'Promo Uji Akan Datang', summary: 'Ringkasan promo uji akan datang.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-05', validFrom: '2099-01-01', validUntil: '2099-12-31' },
   promoLewat: { slug: 'promo-uji-lewat', title: 'Promo Uji Lewat', summary: 'Ringkasan promo uji yang sudah lewat.', kind: 'Promo', branches: ['semua'], publishedAt: '2019-12-01', validUntil: '2020-01-01' },
   acaraCabang: { slug: 'acara-uji-di-cabang', title: 'Acara Uji Di Cabang', summary: 'Ringkasan acara uji di cabang Bogor.', kind: 'Acara', branches: ['bogor-bantarjati'], publishedAt: '2026-10-06', startsAt: '2099-12-20T10:00', endsAt: '2099-12-20T15:00', locationType: 'Di cabang' },

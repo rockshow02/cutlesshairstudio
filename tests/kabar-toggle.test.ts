@@ -29,6 +29,8 @@ const PROMO_LEWAT = item({ slug: 'promo-lewat', kind: 'Promo', branches: ['cibub
 const KABAR_CIBUBUR = item({ slug: 'kabar-cibubur', kind: 'Kabar', branches: ['cibubur'] });
 
 const bundleWith = (showKabar: boolean, showKabarBanner = false) => contentFixture({ settings: { ...contentFixture().settings, showKabar, showKabarBanner } });
+const bundleWithPanel = (showKabar: boolean, showKabarPromoPanel: boolean, showKabarBanner = false) =>
+  contentFixture({ settings: { ...contentFixture().settings, showKabar, showKabarBanner, showKabarPromoPanel } });
 const cibubur = contentFixture().branches.find((b) => b.slug === 'cibubur')!;
 
 describe('Kabar mati (default)', () => {
@@ -114,6 +116,55 @@ describe('kotak "Promo & acara" di ringkasan statis halaman cabang', () => {
     const html = branchBody(cibubur, bundle, [], [PROMO_CIBUBUR], NOW);
     expect(html).toContain('data-kabar-box');
     expect(html).not.toContain('<script>');
+  });
+});
+
+describe('panel promo beranda di ringkasan statis (Tampilkan Kabar + Tampilkan panel promo)', () => {
+  const PROMO_AKAN = item({ slug: 'promo-akan', kind: 'Promo', branches: ['cibubur'], validFrom: '2026-12-01', validUntil: '2026-12-31' });
+  const items = [PROMO_BOGOR, PROMO_CIBUBUR, PROMO_SEMUA, PROMO_LEWAT, PROMO_AKAN, KABAR_CIBUBUR];
+
+  it('default mati; Kabar mati atau panel mati → tidak ada markup panel sama sekali', () => {
+    expect(contentFixture().settings.showKabarPromoPanel).toBe(false);
+    for (const bundle of [bundleWithPanel(false, true), bundleWithPanel(true, false), bundleWithPanel(false, false)]) {
+      const html = homeBody(bundle, items, NOW);
+      expect(html).not.toContain('data-kabar');
+      expect(html).toBe(homeBody(bundle));
+    }
+  });
+
+  it('panel aktif tetapi tidak ada promo yang sedang berlangsung → tidak ada apa-apa (berakhir, belum mulai, & Kabar tidak dihitung)', () => {
+    const bundle = bundleWithPanel(true, true);
+    expect(homeBody(bundle, [PROMO_LEWAT, PROMO_AKAN, KABAR_CIBUBUR], NOW)).toBe(homeBody(bundle));
+  });
+
+  it('panel aktif: semua promo yang sedang berlangsung (semua cabang, data-branches per kartu), tanpa yang berakhir / belum mulai', () => {
+    const html = homeBody(bundleWithPanel(true, true), items, NOW);
+    expect(html.match(/data-kabar-promo-panel/g)).toHaveLength(1);
+    for (const slug of ['promo-bogor', 'promo-cibubur', 'promo-semua']) expect(html).toContain(`href="/kabar/${slug}/"`);
+    for (const slug of ['promo-lewat', 'promo-akan', 'kabar-cibubur']) expect(html).not.toContain(slug);
+    expect(html).toContain('data-branches="cibubur"');
+    expect(html).toContain('data-branches="semua"');
+    expect(html).not.toContain('<script>');
+  });
+
+  it('HTML statis memuat maks. 3 promo (tampilan tanpa cabang pilihan), tanpa tanggal terbit', () => {
+    const lebih = [PROMO_BOGOR, PROMO_CIBUBUR, PROMO_SEMUA, item({ slug: 'promo-empat', kind: 'Promo', branches: ['semua'], validUntil: '2027-06-30' })];
+    const html = homeBody(bundleWithPanel(true, true), lebih, NOW);
+    expect(html.match(/<li /g)).toHaveLength(3);
+    expect(html).not.toContain('promo-empat');
+    expect(html).not.toContain('<time');
+  });
+
+  it('panel tepat sesudah hero dan SEBELUM banner; banner tetap ada bila toggle-nya menyala, tidak ada bila mati', () => {
+    const dua = homeBody(bundleWithPanel(true, true, true), items, NOW);
+    expect(dua.indexOf('data-kabar-promo-panel')).toBeGreaterThan(dua.indexOf('</h1>'));
+    expect(dua.indexOf('data-kabar-promo-panel')).toBeLessThan(dua.indexOf('data-kabar-banner'));
+    const panelSaja = homeBody(bundleWithPanel(true, true, false), items, NOW);
+    expect(panelSaja).not.toContain('data-kabar-banner');
+  });
+
+  it('banner saja tidak memunculkan panel (toggle independen)', () => {
+    expect(homeBody(bundleWith(true, true), items, NOW)).not.toContain('data-kabar-promo-panel');
   });
 });
 

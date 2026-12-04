@@ -214,9 +214,9 @@ describe('.pages.yml sejalan dengan skema Zod', () => {
     expect(names(field('branches')).sort()).toEqual([...slugs, KABAR_ALL_BRANCHES].sort());
   });
 
-  it('Pengaturan Situs: showKabar & showKabarBanner default mati di form CMS', () => {
+  it('Pengaturan Situs: showKabar, showKabarBanner & showKabarPromoPanel default mati di form CMS', () => {
     const settings = (parse(readFileSync('.pages.yml', 'utf8')) as { content: { path: string; fields: CmsField[] }[] }).content.find((c) => c.path === 'src/content/settings.json')!;
-    for (const name of ['showKabar', 'showKabarBanner']) expect(settings.fields.find((f) => f.name === name), name).toMatchObject({ type: 'boolean', default: false });
+    for (const name of ['showKabar', 'showKabarBanner', 'showKabarPromoPanel']) expect(settings.fields.find((f) => f.name === name), name).toMatchObject({ type: 'boolean', default: false });
   });
 
   it('tiruan form Pages CMS mendeteksi isian yang tidak bisa disimpan', () => {

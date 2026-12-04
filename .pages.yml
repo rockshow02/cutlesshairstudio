@@ -2487,6 +2487,11 @@ content:
         type: boolean
         default: false
         description: "Hanya berlaku bila Tampilkan Kabar, Promo & Acara aktif. Banner di beranda menaut ke item aktif pertama."
+      - name: showKabarPromoPanel
+        label: Tampilkan panel promo di beranda
+        type: boolean
+        default: false
+        description: "Hanya berlaku bila Tampilkan Kabar, Promo & Acara aktif. Panel di bawah bagian utama beranda berisi promo yang sedang berlangsung (sesuai cabang yang dipilih pengunjung), maksimal 3 kartu. Cukup nyalakan salah satu: panel ATAU banner, agar promo tidak tampil dobel. Tersembunyi sendiri bila tidak ada promo aktif."
       - name: showServicePages
         label: Tampilkan halaman layanan
         type: boolean

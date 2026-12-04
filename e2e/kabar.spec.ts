@@ -21,7 +21,7 @@ const PUBLISHED = Object.values(K).filter((k) => k !== K.draf);
 /** Semua item 2099 sudah berakhir; build (dan HTML statis) dibuat dengan jam sekarang */
 const AFTER_ALL = new Date('2100-01-01T00:00:00+07:00');
 
-const ACTIVE = [K.acaraCabang, K.acaraTempatLain, K.promoDua, K.promoAkanDatang, K.promoCibubur];
+const ACTIVE = [K.acaraCabang, K.acaraTempatLain, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur];
 const NEWS = [K.kabarGambar, K.kabar];
 const ENDED = [K.acaraLewat, K.promoLewat];
 const GROUPS = { active: 'Sedang berlangsung & akan datang', news: 'Kabar terbaru', ended: 'Sudah berakhir' };
@@ -64,9 +64,11 @@ test('Tampilkan Kabar mati: /kabar* 301 ke beranda, tanpa menu, sitemap, llms.tx
   expect(await (await request.get('/llms.txt')).text()).not.toMatch(/kabar/i);
   for (const b of Object.values(E2E_BRANCHES)) expect(await (await request.get(`/cabang/${b.slug}/`)).text(), b.slug).not.toContain('data-kabar');
   expect(await (await request.get('/')).text()).not.toContain('data-kabar');
+  expect(await (await request.get('/')).text()).not.toContain('promo-panel');
 
   await open(page, '/', '');
   await expect(bannerOf(page)).toHaveCount(0);
+  await expect(page.locator('#promo-panel')).toHaveCount(0);
   await expect(page.locator('footer').getByRole('link', { name: 'Kabar', exact: true })).toHaveCount(0);
   if (isMobile) {
     // Wadah yang sama dengan tes toggle-aktif; harus terbuka dulu supaya pemeriksaan tidak lolos hampa
@@ -125,9 +127,9 @@ test('/kabar/: saring cabang & jenis', async ({ page }) => {
   const select = page.locator('main select');
   await select.selectOption(E2E_BRANCHES.cibubur.slug);
   // Cibubur: item Bogor saja (acara di cabang Bogor, acara lewat Bogor) tersembunyi; "semua" & Cibubur tetap
-  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraTempatLain, K.promoDua, K.promoAkanDatang, K.promoCibubur, ...NEWS, K.promoLewat]));
+  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraTempatLain, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur, ...NEWS, K.promoLewat]));
   await select.selectOption(E2E_BRANCHES.bogor.slug);
-  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoDua, K.promoAkanDatang, ...NEWS, ...ENDED]));
+  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoSemua, K.promoDua, K.promoAkanDatang, ...NEWS, ...ENDED]));
 
   await select.selectOption('');
   const kinds = page.getByRole('group', { name: 'Jenis' });
@@ -137,7 +139,7 @@ test('/kabar/: saring cabang & jenis', async ({ page }) => {
   // Grup tanpa item terlihat ikut tersembunyi
   await expect(group(page, GROUPS.news)).toBeHidden();
   await kinds.getByRole('button', { name: 'Promo', exact: true }).click();
-  expect(await visibleTitles(page, 'main')).toEqual(titles([K.promoDua, K.promoAkanDatang, K.promoCibubur, K.promoLewat]));
+  expect(await visibleTitles(page, 'main')).toEqual(titles([K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur, K.promoLewat]));
   await kinds.getByRole('button', { name: 'Semua', exact: true }).click();
   expect(await visibleTitles(page, 'main')).toEqual(titles([...ACTIVE, ...NEWS, ...ENDED]));
 });
@@ -240,12 +242,12 @@ test('detail yang sudah berakhir: 200, label berakhir, tanpa tombol WhatsApp', a
 test('kotak "Promo & acara" di halaman cabang: aktif & akan datang untuk cabang itu atau semua, tanpa yang berakhir', async ({ page }) => {
   await open(page, `/cabang/${E2E_BRANCHES.cibubur.slug}/`);
   await expect(boxOf(page)).toBeVisible();
-  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraTempatLain, K.promoDua, K.promoAkanDatang, K.promoCibubur]));
+  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraTempatLain, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur]));
   await expect(boxOf(page).getByRole('listitem').filter({ hasText: K.promoAkanDatang.title })).toContainText('Mulai 1 Januari 2099');
   await expect(boxOf(page).getByRole('link', { name: new RegExp(K.promoCibubur.title) })).toHaveAttribute('href', detail(K.promoCibubur));
 
   await open(page, `/cabang/${E2E_BRANCHES.bogor.slug}/`);
-  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoDua, K.promoAkanDatang]));
+  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoSemua, K.promoDua, K.promoAkanDatang]));
   await expect(boxOf(page)).not.toContainText(K.promoCibubur.title);
   await expect(boxOf(page)).not.toContainText(K.draf.title);
   await expect(page.locator('main')).toHaveCount(1);
@@ -261,6 +263,183 @@ test('banner beranda menaut ke item aktif terdekat (acara)', async ({ page }) =>
   await expect(page.locator('main')).toHaveCount(1);
   await banner.getByRole('link').click();
   await expect(page).toHaveURL(new RegExp(`${detail(K.acaraCabang)}$`));
+});
+
+/* ---------- Panel promo beranda (Tampilkan panel promo, varian uniform) ---------- */
+
+const panelOf = (page: Page) => page.getByRole('region', { name: 'Promo yang sedang berlangsung', exact: true });
+const panelTitles = (page: Page) => panelOf(page).locator('li h3').allTextContents();
+const chooseBranch = (page: Page, slug: string) => page.addInitScript((v) => localStorage.setItem('cutless:branch', v), slug);
+/** Promo "semua cabang" yang berakhir Feb/Mar 2099 sudah lewat; promoAkanDatang (mulai 1 Jan 2099) sudah berlangsung */
+const APRIL_2099 = new Date('2099-04-01T00:00:00+07:00');
+/** promoDua (sampai 30 Jun 2099) juga sudah lewat */
+const JULY_2099 = new Date('2099-07-01T00:00:00+07:00');
+const { cibubur, bogor } = E2E_BRANCHES;
+
+test('panel promo: tepat di bawah Hero (sebelum banner), maks. 3 kartu terurut, belum memilih cabang = semua cabang, tautan "Lihat semua promo"', async ({ page }) => {
+  await open(page, '/');
+  await expect(panelOf(page)).toBeVisible();
+  // 4 promo berlangsung (Cibubur2, Semua, Dua, Cibubur): kartu ke-4 dipotong; AkanDatang belum mulai; Acara & Kabar bukan Promo
+  expect(await panelTitles(page)).toEqual(titles([K.promoCibubur2, K.promoSemua, K.promoDua]));
+  for (const k of [K.promoCibubur, K.promoAkanDatang, K.promoLewat, K.acaraCabang, K.kabar, K.draf]) await expect(panelOf(page)).not.toContainText(k.title);
+  await expect(panelOf(page).getByRole('link', { name: 'Lihat semua promo' })).toHaveAttribute('href', '/kabar/');
+  const pos = await page.evaluate(() => {
+    const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+    return { heroBottom: r('#top').bottom, panelTop: r('#promo-panel').top, panelBottom: r('#promo-panel').bottom, bannerTop: r('aside[aria-label="Kabar, Promo & Acara"]').top };
+  });
+  expect(pos.panelTop).toBeGreaterThanOrEqual(pos.heroBottom - 1);
+  expect(pos.panelBottom).toBeLessThanOrEqual(pos.bannerTop + 1);
+  await expect(page.locator('main')).toHaveCount(1);
+  await expectNoScrollX(page);
+});
+
+test('kartu panel: ringkasan, periode, tautan detail, tombol WhatsApp (teks dari waLabel bila ada); tanpa cabang → pemilih cabang', async ({ page }) => {
+  await open(page, '/');
+  const card = (k: Item) => panelOf(page).getByRole('listitem').filter({ has: page.getByRole('heading', { name: k.title, exact: true }) });
+  await expect(card(K.promoSemua)).toContainText(K.promoSemua.summary);
+  await expect(card(K.promoSemua)).toContainText('Berlaku sampai 31 Maret 2099');
+  await expect(card(K.promoDua)).toContainText('Berlaku 1 Oktober 2026 – 30 Juni 2099');
+  await expect(card(K.promoSemua).getByRole('link', { name: 'Selengkapnya' })).toHaveAttribute('href', detail(K.promoSemua));
+  await expect(card(K.promoSemua).getByRole('heading', { name: K.promoSemua.title }).getByRole('link')).toHaveAttribute('href', detail(K.promoSemua));
+  await expect(card(K.promoSemua).getByRole('link', { name: 'Klaim Promo Uji' })).toBeVisible();
+  await expect(card(K.promoDua).getByRole('link', { name: 'Booking via WhatsApp' })).toBeVisible();
+  // Belum memilih cabang → klik tombol WhatsApp membuka pemilih cabang
+  await card(K.promoSemua).getByRole('link', { name: 'Klaim Promo Uji' }).click();
+  await expect(page.getByRole('dialog', { name: 'Pilih cabang' })).toBeVisible();
+});
+
+test('cabang dipilih: tombol WhatsApp langsung ke cabang itu (label waLabel, judul & cabang di pesan)', async ({ page }) => {
+  await chooseBranch(page, cibubur.slug);
+  await open(page, '/');
+  const btn = panelOf(page).getByRole('link', { name: 'Klaim Promo Uji' });
+  await expect(btn).toHaveAttribute('target', '_blank');
+  const wa = parseWa((await btn.getAttribute('href'))!);
+  expect(wa.number).toBe(cibubur.whatsappNumber);
+  expect(wa.text).toBe(`Halo Kak! Saya tertarik dengan "${K.promoSemua.title}" di Cutless Hair Studio cabang ${cibubur.name}.`);
+});
+
+test('mengganti cabang lewat pemilih: panel berubah tanpa memuat ulang halaman', async ({ page, context }) => {
+  await page.clock.setFixedTime(APRIL_2099);
+  await open(page, '/');
+  expect(await panelTitles(page)).toEqual(titles([K.promoDua, K.promoAkanDatang, K.promoCibubur]));
+  const popup = context.waitForEvent('page');
+  await panelOf(page).getByRole('listitem').filter({ has: page.getByRole('heading', { name: K.promoDua.title, exact: true }) }).getByRole('link', { name: 'Booking via WhatsApp' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Pilih cabang' });
+  // Promo Dua hanya Bogor + Cibubur: pemilih dibatasi cabang itu
+  await dialog.getByRole('button', { name: new RegExp(bogor.city) }).first().click();
+  await dialog.getByRole('button', { name: new RegExp(`^${bogor.name}`) }).last().click();
+  await (await popup).close();
+  await expect(dialog).toHaveCount(0);
+  expect(await panelTitles(page)).toEqual(titles([K.promoDua, K.promoAkanDatang]));
+});
+
+test('per cabang (jam 1 April 2099): Bogor tanpa promo khusus Cibubur; Cibubur memuatnya dengan poster tegak UTUH, tombol langsung ke Cibubur', async ({ page }) => {
+  await page.clock.setFixedTime(APRIL_2099);
+  await chooseBranch(page, bogor.slug);
+  await open(page, '/');
+  expect(await panelTitles(page)).toEqual(titles([K.promoDua, K.promoAkanDatang]));
+  await expect(panelOf(page)).not.toContainText(K.promoCibubur.title);
+
+  const cib = await page.context().newPage();
+  await cib.clock.setFixedTime(APRIL_2099);
+  await chooseBranch(cib, cibubur.slug);
+  await open(cib, '/');
+  expect(await panelTitles(cib)).toEqual(titles([K.promoDua, K.promoAkanDatang, K.promoCibubur]));
+  const card = panelOf(cib).getByRole('listitem').filter({ has: cib.getByRole('heading', { name: K.promoCibubur.title, exact: true }) });
+  const wa = parseWa((await card.getByRole('link', { name: 'Booking via WhatsApp' }).getAttribute('href'))!);
+  expect(wa.number).toBe(cibubur.whatsappNumber);
+  const img = card.getByRole('img', { name: K.promoCibubur.imageAlt });
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  await expect(img).toHaveAttribute('width', '800');
+  await expect(img).toHaveAttribute('height', '1000');
+  const m = await img.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { fit: getComputedStyle(e).objectFit, w: r.width, h: r.height, card: e.closest('li')!.getBoundingClientRect().width, vh: innerHeight, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+  });
+  expect(m.fit).toBe('contain');
+  expect(m.w).toBeLessThanOrEqual(m.card + 0.5);
+  expect(m.h).toBeLessThanOrEqual(Math.min(m.vh * 0.7, 32 * m.rem) + 1);
+  // Pita magenta (atas) & cyan (bawah) hanya terlihat bila poster tidak dipotong
+  await img.scrollIntoViewIfNeeded();
+  await img.evaluate((e: HTMLImageElement) => e.decode());
+  const shot = await img.screenshot();
+  expect(await colorShare(cib, shot, [255, 0, 255])).toBeGreaterThan(0.02);
+  expect(await colorShare(cib, shot, [0, 255, 255])).toBeGreaterThan(0.02);
+  await expectNoScrollX(cib);
+  expect(await clsOf(cib)).toBeLessThan(0.005);
+});
+
+test('jumlah kartu: 2 (jam April 2099 untuk Bogor), 1 (jam Juli 2099 untuk Bogor), 0 (jam 2100 → panel tidak ada sama sekali)', async ({ page }) => {
+  await page.clock.setFixedTime(APRIL_2099);
+  await chooseBranch(page, bogor.slug);
+  await open(page, '/');
+  await expect(panelOf(page).locator('li')).toHaveCount(2);
+
+  const juli = await page.context().newPage();
+  await juli.clock.setFixedTime(JULY_2099);
+  await chooseBranch(juli, bogor.slug);
+  await open(juli, '/');
+  expect(await panelTitles(juli)).toEqual(titles([K.promoAkanDatang]));
+
+  const habis = await page.context().newPage();
+  await habis.clock.setFixedTime(AFTER_ALL);
+  expect(await (await habis.request.get(`${UNIFORM_URL}/`)).text()).toContain('data-kabar-promo-panel');
+  await open(habis, '/');
+  await expect(habis.locator('#promo-panel, [data-kabar-promo-panel]')).toHaveCount(0);
+});
+
+test('tata letak: desktop = grid 2 kolom; HP 360 px = ditumpuk, tombol ≥ 44 px, tanpa scroll horizontal', async ({ page, isMobile }) => {
+  await open(page, '/');
+  const rects = await panelOf(page).locator('li').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, top: r.top, w: r.width })));
+  expect(rects).toHaveLength(3);
+  if (isMobile) {
+    expect(new Set(rects.map((r) => Math.round(r.left))).size).toBe(1);
+    expect(rects[1].top).toBeGreaterThan(rects[0].top);
+    for (const a of await panelOf(page).locator('li a[class*="btn"]').all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  } else {
+    expect(Math.abs(rects[0].top - rects[1].top)).toBeLessThan(1);
+    expect(rects[1].left).toBeGreaterThan(rects[0].left + rects[0].w - 1);
+    expect(rects[2].top).toBeGreaterThan(rects[0].top);
+  }
+  await expectNoScrollX(page);
+});
+
+test('pra-paint: kartu khusus Cibubur tidak pernah terlihat saat Bogor dipilih (HTML statis memuatnya), maks. 3 kartu sejak frame pertama', async ({ page }) => {
+  // Kontrol positif: HTML statis memang memuat kartu khusus Cibubur (kalau tidak, tes ini hampa)
+  expect(await (await page.request.get(`${UNIFORM_URL}/`)).text()).toContain('data-branches="cibubur"');
+  await chooseBranch(page, bogor.slug);
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cibOnly: number; __maxVisible: number; __frames: number };
+    w.__cibOnly = 0;
+    w.__maxVisible = 0;
+    w.__frames = 0;
+    let frame = 0;
+    const check = () => {
+      frame++;
+      const sheets = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+      if (sheets.length && sheets.every((l) => l.sheet)) {
+        w.__frames++;
+        const li = [...document.querySelectorAll<HTMLElement>('[data-kabar-promo-panel] li')];
+        const vis = li.filter((e) => e.checkVisibility());
+        w.__cibOnly += vis.filter((e) => e.getAttribute('data-branches') === 'cibubur').length;
+        w.__maxVisible = Math.max(w.__maxVisible, vis.length);
+      }
+      if (frame < 120) requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+  await page.goto(`${UNIFORM_URL}/`, { waitUntil: 'load' });
+  await expect(page.locator('.prerender')).toHaveCount(0, { timeout: 20_000 });
+  await page.waitForTimeout(1000);
+  const r = await page.evaluate(() => {
+    const w = window as unknown as { __cibOnly: number; __maxVisible: number; __frames: number };
+    return { __cibOnly: w.__cibOnly, __maxVisible: w.__maxVisible, __frames: w.__frames };
+  });
+  expect(r.__frames).toBeGreaterThan(0);
+  expect(r.__cibOnly, 'kartu khusus Cibubur terlihat padahal Bogor dipilih').toBe(0);
+  expect(r.__maxVisible).toBeLessThanOrEqual(3);
+  expect(r.__maxVisible).toBeGreaterThan(0);
 });
 
 /* ---------- Kedaluwarsa di browser (jam pengunjung) ---------- */
@@ -304,7 +483,7 @@ async function recordKabarVisibility(page: Page) {
     const w = window as unknown as { __kabarSeen: string[]; __kabarFrames: number };
     w.__kabarSeen = [];
     w.__kabarFrames = 0;
-    const sel = '[data-kabar-box], [data-kabar-banner], #promo-acara, aside[aria-label="Kabar, Promo & Acara"]';
+    const sel = '[data-kabar-box], [data-kabar-banner], #promo-acara, #promo-panel, aside[aria-label="Kabar, Promo & Acara"]';
     let frame = 0;
     const check = () => {
       frame++;

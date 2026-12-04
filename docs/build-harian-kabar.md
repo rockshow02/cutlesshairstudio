@@ -7,14 +7,14 @@ Panduan untuk pemilik. Fitur ini **tidak wajib**. Bila tidak disetel, tidak ada 
 Promo dan acara di bagian **Kabar, Promo & Acara** punya tanggal berakhir. Ada dua lapisan:
 
 1. **Browser pengunjung (sudah jalan, tanpa setelan, Rp0).** Begitu tanggal berakhir lewat (jam WIB), kotak di
-   halaman cabang dan banner langsung hilang di layar pengunjung, tanpa menunggu build apa pun.
+   halaman cabang, panel promo di beranda, dan banner langsung hilang di layar pengunjung, tanpa menunggu build apa pun.
 2. **Build harian (pelengkap, opsional).** Mesin pencari dan AI membaca HTML statis, data terstruktur (JSON-LD),
    `sitemap.xml`, dan `llms.txt` tanpa menjalankan JavaScript. Isi ini dibuat saat build. Dengan build harian,
    isinya diperbarui paling lama 24 jam setelah promo berakhir. Untuk kebutuhan ini, 24 jam sudah cukup.
 
 Jujur soal batasnya: bila build harian **tidak** disetel, HTML statis (yang dilihat Google) dari promo yang sudah
 berakhir tetap seperti semula sampai ada build berikutnya. Build berikutnya terjadi setiap kali Anda menekan **Save**
-di CMS atau ada rilis baru. Pengunjung tetap tidak melihat promo kedaluwarsa karena browser menyembunyikannya. Catatan: kotak cabang dan banner disaring sebelum tampil, tetapi daftar /kabar/ dan halaman detail statis tidak disaring ulang di antara dua build (React memperbaikinya begitu halaman dimuat; build harian atau Save apa pun menyegarkan HTML statisnya).
+di CMS atau ada rilis baru. Pengunjung tetap tidak melihat promo kedaluwarsa karena browser menyembunyikannya. Catatan: kotak cabang, panel promo beranda, dan banner disaring sebelum tampil, tetapi daftar /kabar/ dan halaman detail statis tidak disaring ulang di antara dua build (React memperbaikinya begitu halaman dimuat; build harian atau Save apa pun menyegarkan HTML statisnya).
 
 ## Cara kerja singkat
 

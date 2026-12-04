@@ -3,8 +3,8 @@
  * Data uji saja (file ditulis di sini), tidak membaca src/content/kabar/ maupun data CMS.
  */
 import { describe, expect, it } from 'vitest';
-import { branchBoxBody, kabarBannerBody, kabarBody, kabarDataTag, kabarHead, kabarIndexBody, kabarIndexHead, kabarJsonLd, kabarLlmsLines, kabarPrepaintScript, kabarPrepaintTag, kabarSitemapEntries, kabarSummaryOf, processKabar, readKabarFiles, type KabarFile } from '../scripts/kabar';
-import { kabarEndedAtMs, type KabarArticle } from '../src/content/kabarSeo';
+import { branchBoxBody, kabarBannerBody, kabarBody, kabarDataTag, kabarHead, kabarIndexBody, kabarIndexHead, kabarJsonLd, kabarLlmsLines, kabarPrepaintScript, kabarPrepaintTag, kabarSitemapEntries, kabarSummaryOf, processKabar, promoPanelBody, readKabarFiles, type KabarFile } from '../scripts/kabar';
+import { kabarEndedAtMs, type KabarArticle, type KabarSummary } from '../src/content/kabarSeo';
 import { contentFixture } from './helpers/contentFixture';
 import { requiredEventProps } from './helpers/eventJsonLd';
 
@@ -346,6 +346,40 @@ describe('head & body', () => {
     expect(kabarBannerBody(promo, Date.parse('2026-12-05T10:00:00+07:00'))).not.toContain('Mulai');
   });
 
+  describe('promoPanelBody', () => {
+    const promo = (o: Partial<KabarSummary> & Pick<KabarSummary, 'slug' | 'title'>): KabarSummary => ({ kind: 'Promo', summary: 'Ringkasan promo.', branches: ['semua'], publishedAt: '2026-11-01', validFrom: '2026-11-01', validUntil: '2026-12-31', ...o });
+    const items = [promo({ slug: 'promo-a', title: 'Promo A' }), promo({ slug: 'promo-b', title: 'Promo B', branches: ['bogor', 'cibubur'], validUntil: '2026-11-30' })];
+
+    it('tanpa item = ""', () => {
+      expect(promoPanelBody([], NOW)).toBe('');
+    });
+
+    it('kotak data-kabar-box + data-kabar-promo-panel, satu <li> per promo dengan data-branches, atribut pra-paint, periode, tautan detail & "Lihat semua promo"', () => {
+      const html = promoPanelBody(items, NOW);
+      expect(html).toContain('data-kabar-box');
+      expect(html).toContain('data-kabar-promo-panel');
+      expect(html.match(/<li /g)).toHaveLength(2);
+      expect(html).toContain('data-branches="semua"');
+      expect(html).toContain('data-branches="bogor,cibubur"');
+      expect(html).toContain(`data-kabar-end="${Date.parse('2027-01-01T00:00:00+07:00')}"`);
+      expect(html).toContain('href="/kabar/promo-a/"');
+      expect(html).toContain('Berlaku 1 November 2026 – 31 Desember 2026');
+      expect(html).toContain('Ringkasan promo.');
+      expect(html).toContain('<a href="/kabar/">Lihat semua promo</a>');
+      expect(html.endsWith('</section>')).toBe(true);
+      expect(html).not.toContain('<script');
+    });
+
+    it('tanpa tanggal terbit (teks statis harus ⊆ teks kartu React, yang tidak menampilkannya)', () => {
+      const html = promoPanelBody(items, NOW);
+      expect(html).not.toContain('<time');
+    });
+
+    it('teks judul & ringkasan di-escape', () => {
+      expect(promoPanelBody([promo({ slug: 'x', title: 'A <b> & B' })], NOW)).toContain('A &lt;b&gt; &amp; B');
+    });
+  });
+
   it('kabarDataTag: JSON aman', () => {
     const tag = kabarDataTag(publish(KABAR, 'x </script> y'));
     expect(tag).toContain('id="kabar-item"');
@@ -381,6 +415,13 @@ describe('kabarPrepaintScript', () => {
     const doc = new El('#document', {}, nodes);
     new Function('document', 'Date', kabarPrepaintScript())(doc, { now: () => now });
   };
+  /** Seperti run, dengan localStorage tiruan ('cutless:branch' = cabang pilihan; undefined = belum memilih) */
+  const runWithBranch = (stored: string | undefined, now: number, ...nodes: El[]) => {
+    const doc = new El('#document', {}, nodes);
+    const localStorage = { getItem: (k: string) => (k === 'cutless:branch' ? (stored ?? null) : null) };
+    new Function('document', 'Date', 'localStorage', kabarPrepaintScript())(doc, { now: () => now }, localStorage);
+  };
+  const promoLi = (branches: string, end = END + 1000) => new El('li', { 'data-kabar-end': end, 'data-branches': branches });
 
   it('item lewat disembunyikan, aktif & akan datang tetap tampil; kotak campuran tetap', () => {
     const lewat = li(END - 1000);
@@ -440,11 +481,53 @@ describe('kabarPrepaintScript', () => {
     expect(banner.hidden).toBe(true);
   });
 
+  describe('panel promo: saringan cabang pilihan', () => {
+    it('cabang dipilih → kartu cabang lain disembunyikan; "semua" & cabang itu tampil; li tanpa data-branches tidak tersentuh', () => {
+      const lain = promoLi('cibubur');
+      const sama = promoLi('bogor,cibubur');
+      const semua = promoLi('semua');
+      const kotakCabang = li(END + 1000);
+      const panel = box(lain, sama, semua);
+      runWithBranch('bogor', END, panel, box(kotakCabang));
+      expect([lain.hidden, sama.hidden, semua.hidden, panel.hidden, kotakCabang.hidden]).toEqual([true, false, false, false, false]);
+    });
+
+    it('slug yang mengandung slug lain tidak cocok (cibubur ≠ cibubur-2)', () => {
+      const dua = promoLi('cibubur-2');
+      runWithBranch('cibubur', END, box(dua));
+      expect(dua.hidden).toBe(true);
+    });
+
+    it('belum memilih cabang atau localStorage tidak tersedia → tidak ada yang disembunyikan karena cabang', () => {
+      const a = promoLi('cibubur');
+      const b = promoLi('bogor');
+      runWithBranch(undefined, END, box(a, b));
+      expect([a.hidden, b.hidden]).toEqual([false, false]);
+      const c = promoLi('cibubur');
+      run(END, box(c));
+      expect(c.hidden).toBe(false);
+    });
+
+    it('semua kartu bukan cabang itu → kotak ikut disembunyikan (tersembunyi total)', () => {
+      const a = promoLi('cibubur');
+      const k = box(a);
+      runWithBranch('bogor', END, k);
+      expect([a.hidden, k.hidden]).toEqual([true, true]);
+    });
+
+    it('kartu yang berakhir tetap disembunyikan walau cocok cabang', () => {
+      const lewat = promoLi('semua', END - 1);
+      const aktif = promoLi('bogor');
+      runWithBranch('bogor', END, box(lewat, aktif));
+      expect([lewat.hidden, aktif.hidden]).toEqual([true, false]);
+    });
+  });
+
   it('kecil & aman: tanpa eval, innerHTML, Function, atau "<" (tidak bisa menutup tag script)', () => {
     const js = kabarPrepaintScript();
     expect(js).toContain('data-kabar-end');
     expect(js).not.toMatch(/eval|innerHTML|Function|</);
-    expect(js.length).toBeLessThan(800);
+    expect(js.length).toBeLessThan(1400);
     expect(kabarPrepaintTag()).toBe(`<script>${js}</script>`);
   });
 });
