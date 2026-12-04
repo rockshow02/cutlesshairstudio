@@ -27,6 +27,9 @@
   "showKabarBanner": false,
   "showKabarPromoPanel": true,
   "showServicePages": true,
+  "showReviewPage": false,
+  "reviewWidgetId": "25733790",
+  "reviewWidgetBranch": "cibubur",
   "reviewReplyMode": "Aktif",
   "showBeforeAfter": false,
   "enablePreloader": true
