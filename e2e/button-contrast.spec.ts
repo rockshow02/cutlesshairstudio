@@ -155,10 +155,14 @@ const PAGES = [
   `${UNIFORM_URL}/tips/`,
   `${UNIFORM_URL}/tips/kategori/grooming/`,
   ARTICLE,
+  // Halaman Review: skrip widget SociableKIT diblokir (di bawah) → pesan cadangan + tombol Google ikut diukur
+  `${UNIFORM_URL}/review/`,
 ];
 
 for (const url of PAGES) {
   test(`semua tombol situs ≥ 4,5:1 (normal & terpilih; hover di desktop): ${url.replace(UNIFORM_URL, '[uniform]')}`, async ({ page, isMobile }) => {
+    // Tidak pernah ke jaringan asli: widget SociableKIT (hanya dimuat di /review/) diblokir
+    await page.route('https://widgets.sociablekit.com/**', (route) => route.abort());
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('main')).toBeVisible({ timeout: 20_000 });
     await renderAll(page);

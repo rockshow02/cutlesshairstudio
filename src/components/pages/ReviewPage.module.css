@@ -1,0 +1,82 @@
+/* ---------- Halaman /review/: ruang untuk navbar fixed di atas ---------- */
+.page {
+  padding-top: calc(var(--header-offset) + var(--nav-safe-top) + var(--space-8));
+}
+
+.article {
+  max-width: 44rem;
+}
+
+.title {
+  font-size: clamp(2rem, 1.2rem + 4vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.lead {
+  margin-top: var(--space-4);
+  color: var(--c-bone-dim);
+  line-height: 1.7;
+}
+
+.cta {
+  margin-top: var(--space-5);
+}
+
+/*
+ * Area widget: nada gelap situs (--c-ink) agar menyatu dengan kartu widget yang diatur gelap di dashboard SociableKIT.
+ * Tinggi minimum dipesan sejak HTML statis (CLS < 0,005): minimal satu layar penuh, sehingga bagian di bawah widget
+ * (footer) belum terlihat ketika widget tiba dan memanjang ke bawah. Isi widget tidak diubah dari sini.
+ */
+.widget {
+  position: relative;
+  margin-top: var(--space-7);
+  min-height: max(32rem, 100svh);
+  background: var(--c-ink);
+  border-radius: var(--radius-lg);
+}
+
+.embed {
+  position: relative;
+  z-index: 1;
+}
+
+/* Petunjuk di dalam kotak pesanan tinggi; tidak memengaruhi tata letak (absolut) dan hilang saat widget terisi */
+.hint {
+  position: absolute;
+  inset: var(--space-6) var(--space-4) auto;
+  color: var(--c-bone-dim);
+  text-align: center;
+}
+.embed:not(:empty) + .hint {
+  display: none;
+}
+
+.note {
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  color: var(--c-bone-dim);
+}
+.plainLink {
+  display: inline-block;
+  margin: 0 var(--space-4) var(--space-5);
+  color: var(--c-bone);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.plainLink:focus-visible {
+  outline: 2px solid var(--c-bone);
+  outline-offset: 3px;
+}
+
+/* Skrip gagal/diblokir: kotak dipendekkan, pesan + tautan Google */
+.widget[data-state='failed'] {
+  min-height: 0;
+}
+.fallback {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-5) var(--space-4);
+  color: var(--c-bone-dim);
+}

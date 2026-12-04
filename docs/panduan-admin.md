@@ -660,6 +660,53 @@ Perbaiki kolomnya, **Save** lagi. Website lama tetap tayang selama itu (aman).
 
 ---
 
+## 6d. Halaman Review (/review/): ulasan Google lewat widget SociableKIT
+
+Halaman **/review/** menampilkan ulasan Google lewat widget dari **SociableKIT** (layanan pihak ketiga). Ulasan **tidak disalin** ke website ini dan tidak diambil dari Google Business Profile oleh website: widget dimuat langsung dari SociableKIT, hanya di halaman ini, dan hanya setelah pengunjung menggulir sampai ke widget. Menu **Ulasan** ada di menu HP dan footer (tidak di menu atas versi desktop, tidak muat).
+
+> Halaman ini **berbeda** dari section **Testimoni** di beranda (ulasan pilihan yang Anda ketik sendiri) dan dari halaman admin **/ulasan/** (antrean balasan ulasan, hanya untuk pemilik). Keduanya tidak berubah.
+
+### Paket gratis SociableKIT (yang berlaku sekarang)
+
+- **1 sumber**: widget saat ini hanya menampilkan ulasan cabang **Cibubur**. Halaman menyebut cabangnya, supaya pengunjung tidak mengira ini mewakili semua cabang.
+- Hingga **100 ulasan**.
+- Batas **2.000 tayangan per bulan**. Satu tayangan = satu kali widget dimuat. Karena itu widget baru dimuat saat pengunjung menggulir ke widget, bukan saat halaman dibuka.
+- **Sinkron manual**: ulasan baru di Google baru tampil di widget setelah Anda menekan sinkron di dashboard SociableKIT. Website tidak bisa melakukannya.
+- Tulisan **"Powered by SociableKIT"** tetap tampil di widget dan tidak boleh disembunyikan.
+- Perlu lebih dari satu sumber/cabang, lebih banyak ulasan, atau lebih banyak tayangan? Lihat paket berbayar di dashboard SociableKIT (rincian dan harganya mereka yang menentukan). Setelah upgrade, **salin ulang kode embed** dan cocokkan **ID widget** di bawah; bila ID berubah, isi ID yang baru.
+
+### Mengambil ID widget
+
+1. Masuk ke dashboard SociableKIT, buka widget **Google Reviews** Anda, lalu ambil **kode embed** (tombol seperti *Embed on website*; nama menu bisa berbeda).
+2. Kodenya berbentuk:
+   `<div class="sk-ww-google-reviews" data-embed-id="25733790"></div><script src="https://widgets.sociablekit.com/google-reviews/widget.js" defer></script>`
+3. Yang dibutuhkan **hanya angka** setelah `data-embed-id=` (pada contoh: `25733790`). Bagian lain dari kode **tidak** disalin ke CMS: alamat skrip sudah tetap di dalam website dan tidak bisa diganti dari CMS.
+
+### Menyalakan (urutan penting)
+
+1. **Pengaturan Situs → ID widget Review (SociableKIT)** → isi angkanya (hanya angka, 5–12 digit). Bila salah, CMS menolak dengan pesan *ID widget hanya berisi angka*.
+2. **Cabang sumber widget Review** → pilih cabang yang **sama** dengan sumber widget di SociableKIT (sekarang: Cibubur). Halaman lalu berjudul *Ulasan Google Cutless Hair Studio Cibubur*. Dikosongkan = halaman tidak menyebut cabang; **pilih yang benar**, jangan asal.
+3. Pastikan **Link halaman ulasan** (Pengaturan Situs → Angka statistik) berisi link Google Maps cabang yang sama: itu tujuan tombol *Lihat semua ulasan di Google*. Kosong = tombolnya tidak tampil.
+4. **Tampilkan halaman Review** → nyalakan → **Save**. Tampil setelah website dibangun ulang (±3–5 menit).
+
+Mati (bawaan) = halaman tidak ada, **/review/** dialihkan ke beranda, tidak ada di menu, footer, dan sitemap, serta skrip SociableKIT tidak pernah dimuat di halaman mana pun.
+
+### Pesan yang mungkin muncul
+
+- *ID widget hanya berisi angka (5–12 digit)*: yang disalin ke kolom bukan angkanya saja (mis. seluruh kode atau alamat). Salin angka setelah `data-embed-id=` saja.
+- *Tampilkan halaman Review aktif tetapi ID widget SociableKIT kosong*: isi **ID widget Review** atau matikan toggle. Build produksi gagal selama ini belum diperbaiki (website lama tetap tayang).
+- *cabang "…" tidak ada di branches.json*: cabang sumber yang dipilih sudah dihapus dari **Pengaturan Cabang**; pilih ulang.
+
+### Bila widget tidak muncul
+
+Halaman menampilkan pesan *Ulasan belum bisa ditampilkan di sini saat ini* beserta tombol ke Google bila skrip SociableKIT tidak bisa dimuat (diblokir ekstensi/jaringan, atau layanan sedang gangguan). Kemungkinan lain: kuota **2.000 tayangan** bulan itu sudah habis, atau widget di dashboard SociableKIT dinonaktifkan. Cek dashboard SociableKIT lebih dulu.
+
+### Kebijakan Privasi
+
+Saat halaman Review aktif dan ID widget terisi, **Kebijakan Privasi** otomatis memuat satu butir tambahan: halaman /review/ memuat widget dari SociableKIT (layanan pihak ketiga), sehingga data teknis kunjungan dapat diterima SociableKIT. Bila halaman dimatikan, butir itu hilang sendiri.
+
+---
+
 ## 7. Testimoni
 
 1. Klik **Testimoni** → **Add an entry**.
@@ -688,6 +735,7 @@ Klik **Pengaturan Situs**. Menu ini hanya berisi data merek. Alamat dan jam buka
 | Tampilkan section Testimoni / Produk / Before-After | Menyalakan atau menyembunyikan section itu (beserta menunya) | |
 | Tampilkan Tips & Trik | Halaman /tips/, menu Tips, & bagian Tips Terbaru di beranda (lihat [6a](#6a-tips--trik-artikel-di-tips)) | |
 | Tampilkan halaman layanan | Halaman /layanan/, menu Layanan → /layanan/, & link Selengkapnya di Daftar Harga dan Kartu Layanan (lihat [6b](#6b-halaman-layanan-layanan)) | |
+| Tampilkan halaman Review, ID widget Review (SociableKIT), Cabang sumber widget Review | Halaman /review/ (widget ulasan Google), menu Ulasan di menu HP & footer. Mati bawaan; lihat [6d](#6d-halaman-review-review-ulasan-google-lewat-widget-sociablekit) | ID: hanya angka, 5–12 digit |
 | Tampilkan animasi pembuka | Logo Cutless beranimasi saat website pertama kali dibuka (sekali per kunjungan), dan logo yang sama menutup halaman selama website dimuat. Matikan bila tidak diinginkan | |
 | Video animasi pembuka (opsional) | Video pendek pengganti animasi logo: MP4/WebM tanpa suara, ±1,5 detik. Kosongkan untuk memakai animasi logo | maks. 500 KB |
 

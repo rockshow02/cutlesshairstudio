@@ -24,6 +24,8 @@
  *    & /kabar/<slug>/ (atau 301 ke beranda bila dimatikan), entri sitemap & llms.txt, kotak "Promo & acara" di ringkasan
  *    statis halaman cabang dan banner di ringkasan statis beranda (keduanya + saringan pra-paint inline). Status
  *    (aktif/berakhir) dihitung dari satu `now` per build.
+ * 11. Halaman Review (/review/, src/content/reviewPage.ts): ringkasan statis dari Pengaturan Situs, entri sitemap & llms.txt
+ *    hanya saat aktif; mati → folder dihapus & 301 ke beranda. Skrip widget SociableKIT TIDAK pernah ada di HTML build.
  */
 import { cp, readdir, readFile, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -71,6 +73,7 @@ import {
 } from './layanan';
 import { KABAR_PATH, PROMO_PANEL_MAX, bannerItem, branchBoxItems, kabarBannerVisible, kabarPromoPanelVisible, kabarRedirects, kabarVisible, parseKabarPath, promoPanelItems, type KabarRoute, type KabarSummary } from '../src/content/kabarSeo';
 import { kabarCopy } from '../src/content/kabarCopy';
+import { REVIEW_PAGE_PATH, reviewBranchName, reviewCopy, reviewPageRedirects, reviewPageVisible, reviewWidgetActive, reviewWidgetIdOf } from '../src/content/reviewPage';
 import { site } from '../src/content/site';
 import { bootOverlayEnabled, withBootOverlay } from './bootOverlay';
 import { branchBoxBody, kabarBannerBody, kabarBody, kabarDataTag, kabarHead, kabarIndexBody, kabarIndexHead, kabarLlmsLines, kabarPrepaintTag, kabarSitemapEntries, kabarSummaryOf, processKabar, promoPanelBody, readKabarFiles, type KabarResult } from './kabar';
@@ -439,6 +442,7 @@ function privacyFill(html: string, bundle: ContentBundle): string {
     branches: bundle.branches.filter((b) => b.status !== 'Segera Dibuka').map((b) => b.name),
     whatsapp: formatPhoneDisplay(mainWhatsappNumber),
     email: email ?? '',
+    reviewWidget: reviewWidgetActive(bundle.settings),
   });
   const body = [
     '<div class="prerender">',
@@ -454,6 +458,36 @@ function privacyFill(html: string, bundle: ContentBundle): string {
     .replaceAll('%PRIVACY_TITLE%', esc(privacyTitle(siteName)))
     .replaceAll('%PRIVACY_DESCRIPTION%', esc(privacyDescription(siteName)))
     .replace('<!--cutless:privacy-body-->', body);
+}
+
+/**
+ * Isi statis /review/ (diganti React saat dimuat; teks sama dengan ReviewPage). Tanpa skrip pihak ketiga & tanpa data
+ * widget: hanya judul, pengantar, cabang sumber (bila diisi), tautan Google (bila diisi), dan <noscript> bila ada widget.
+ */
+export function reviewBody(bundle: ContentBundle): string {
+  const { siteName, stats } = bundle.settings;
+  const branch = reviewBranchName(bundle.settings, bundle.branches);
+  const url = stats.reviewsUrl ? esc(stats.reviewsUrl) : '';
+  const link = url ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${esc(reviewCopy.linkLabel)}</a>` : '';
+  return [
+    '<main id="main" class="prerender">',
+    `<h1>${esc(reviewCopy.title(siteName, branch))}</h1>`,
+    `<p>${esc(reviewCopy.intro(siteName, branch))}</p>`,
+    branch ? `<p>${esc(reviewCopy.scope(branch))}</p>` : '',
+    link ? `<p>${link}</p>` : '',
+    reviewWidgetIdOf(bundle.settings) ? `<noscript><p>${esc(reviewCopy.noscript)}</p>${link ? `<p>${link}</p>` : ''}</noscript>` : '',
+    '</main>',
+  ].join('');
+}
+
+/** Head & isi statis /review/ */
+function reviewFill(html: string, bundle: ContentBundle): string {
+  const { siteName } = bundle.settings;
+  const branch = reviewBranchName(bundle.settings, bundle.branches);
+  return html
+    .replaceAll('%REVIEW_TITLE%', esc(reviewCopy.metaTitle(siteName, branch)))
+    .replaceAll('%REVIEW_DESCRIPTION%', esc(reviewCopy.metaDescription(siteName, branch)))
+    .replace('<!--cutless:review-body-->', reviewBody(bundle));
 }
 
 function branchHead(b: BranchEntry, bundle: ContentBundle, services: ServicePageSummary[] = []): string {
@@ -654,6 +688,7 @@ export function llmsTxt(bundle: ContentBundle, tips: TipSummary[] = [], services
   for (const b of shownBranches(bundle)) lines.push(`- [${siteName} ${b.name}](${siteUrl}/cabang/${b.slug}/)`);
   if (shoe) lines.push(`- [Cuci sepatu ${bundle.shoeCare.name} di Cutless ${shoe.name}](${siteUrl}${SHOE_CARE_PATH})`);
   if (productsVisible(bundle.settings)) lines.push(`- [Produk](${siteUrl}${PRODUCTS_PATH})`);
+  if (reviewPageVisible(bundle.settings)) lines.push(`- [${reviewCopy.title(siteName, reviewBranchName(bundle.settings, bundle.branches))}](${siteUrl}${REVIEW_PAGE_PATH})`);
   const shownServices = servicePagesVisible(bundle.settings) ? services : [];
   if (shownServices.length) lines.push(`- [Semua layanan](${siteUrl}${SERVICES_PATH})`);
   const shownTips = tipsVisible(bundle.settings) ? tips : [];
@@ -718,6 +753,7 @@ function fillHtml(html: string, bundle: ContentBundle | undefined, meta: ImageMe
     .replace('<!--cutless:hero-preload-->', heroPreload(bundle.hero, meta));
   // Halaman /cuci-sepatu/: title, meta, Open Graph & ringkasan dari Partner Cuci Sepatu
   if (out.includes('%PRIVACY_TITLE%')) return privacyFill(out, bundle);
+  if (out.includes('%REVIEW_TITLE%')) return reviewFill(out, bundle);
   return out.includes('%SHOE_TITLE%') ? shoeCareFill(out, bundle) : out;
 }
 
@@ -731,6 +767,8 @@ function sitePages(bundle: ContentBundle, tips: TipSummary[], services: ServiceP
     PRIVACY_PATH,
     ...bundle.branches.map((b) => `/cabang/${b.slug}/`),
     ...(productsVisible(bundle.settings) ? [PRODUCTS_PATH] : []),
+    // Halaman Review hanya saat aktif (mati → 301 ke beranda); isi widget tidak ikut (dimuat browser dari SociableKIT)
+    ...(reviewPageVisible(bundle.settings) ? [REVIEW_PAGE_PATH] : []),
     // Halaman Cuci Sepatu hanya saat aktif (mati → 301 ke beranda)
     ...(shoeCareVisible(bundle.shoeCare, bundle.branches) ? [SHOE_CARE_PATH] : []),
     // Tips & Trik hanya saat aktif & ada artikel terbit; lastmod artikel = tanggal diperbarui/terbit
@@ -771,6 +809,7 @@ function toggledPages(bundle: ContentBundle): { dir: string; rules: string[]; no
     { dir: 'produk', rules: productsRedirects(productsVisible(bundle.settings)), note: 'Halaman Produk mati (Pages CMS → Pengaturan Situs → Tampilkan Produk)' },
     { dir: 'tips', rules: tipsRedirects(tipsVisible(bundle.settings)), note: 'Halaman Tips & Trik mati (Pages CMS → Pengaturan Situs → Tampilkan Tips & Trik)' },
     { dir: 'layanan', rules: servicePagesRedirects(servicePagesVisible(bundle.settings)), note: 'Halaman layanan mati (Pages CMS → Pengaturan Situs → Tampilkan halaman layanan)' },
+    { dir: 'review', rules: reviewPageRedirects(reviewPageVisible(bundle.settings)), note: 'Halaman Review mati (Pages CMS → Pengaturan Situs → Tampilkan halaman Review)' },
     { dir: 'kabar', rules: kabarRedirects(kabarVisible(bundle.settings)), note: 'Halaman Kabar mati (Pages CMS → Pengaturan Situs → Tampilkan Kabar)' },
   ];
 }

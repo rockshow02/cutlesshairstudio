@@ -156,6 +156,7 @@ function normalizeSettings(s: SettingsEntry): SettingsEntry {
     showKabar: Boolean(s.showKabar),
     showKabarBanner: Boolean(s.showKabarBanner),
     showKabarPromoPanel: Boolean(s.showKabarPromoPanel),
+    showReviewPage: Boolean(s.showReviewPage),
     showServicePages: Boolean(s.showServicePages),
     showBeforeAfter: Boolean(s.showBeforeAfter),
     enablePreloader: s.enablePreloader !== false,

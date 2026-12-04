@@ -23,6 +23,7 @@
     "e2e:server": "npm run build:e2e && npm run e2e:db && wrangler dev --env staging --port 8787 --test-scheduled --persist-to .wrangler/e2e --var ALLOWED_ORIGINS:http://localhost:8787 --var ACCESS_TEAM_DOMAIN:http://127.0.0.1:8799 --var ACCESS_AUD:e2e-statistik --var E2E_CLOCK:1",
     "e2e:server:uniform": "vite build --mode e2e-uniform --outDir dist-e2e-uniform && vite preview --mode e2e-uniform --outDir dist-e2e-uniform --port 8788 --strictPort",
     "preview:worker": "npm run dev:worker",
+    "e2e:server:review-kosong": "vite build --mode e2e-review-kosong --outDir dist-e2e-review-kosong && vite preview --mode e2e-review-kosong --outDir dist-e2e-review-kosong --port 8789 --strictPort",
     "e2e": "playwright test"
   },
   "dependencies": {

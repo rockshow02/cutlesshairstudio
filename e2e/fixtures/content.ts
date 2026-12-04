@@ -136,6 +136,23 @@ export const E2E_SHOE_CARE = {
   menuUrl: 'https://drive.google.com/file/d/uji-daftar-menu/view',
 } as const;
 
+/**
+ * Halaman Review uji (widget SociableKIT di-stub e2e dengan page.route; tidak pernah ke jaringan asli). Tiga keadaan:
+ * build bawaan = toggle MATI; varian "uniform" = aktif + ID widget + cabang sumber; varian "review-kosong" = aktif, ID kosong.
+ * ID di sini hanya data uji, bukan ID widget asli.
+ */
+export const E2E_REVIEW = {
+  widgetId: '31415926',
+  branchSlug: 'cibubur',
+  googleUrl: 'https://www.google.com/maps/place/e2e-ulasan-uji',
+  scriptUrl: 'https://widgets.sociablekit.com/google-reviews/widget.js',
+};
+function reviewPageSettings(variant?: string): Json {
+  if (variant === 'uniform') return { showReviewPage: true, reviewWidgetId: E2E_REVIEW.widgetId, reviewWidgetBranch: E2E_REVIEW.branchSlug };
+  if (variant === 'review-kosong') return { showReviewPage: true, reviewWidgetId: '', reviewWidgetBranch: '' };
+  return { showReviewPage: false, reviewWidgetId: '', reviewWidgetBranch: '' };
+}
+
 /** Cuci Sepatu uji. variant "uniform": tanpa Logo hero (judul hero = nama partner sebagai teks) */
 function shoeCareFixture(variant?: string): Json {
   const photo = existingPhoto();
@@ -456,7 +473,7 @@ export function applyE2EFixtures(file: string, data: unknown, variant?: string):
   if (file === 'hero.json') return { ...(data as Json), primaryCtaLabel: E2E_HERO_CTA };
   if (file === 'settings.json') {
     // Toggle & nama usaha tetap (tata letak beranda & selector tidak ikut berubah saat admin mengubahnya di CMS)
-    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif' };
+    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif', ...reviewPageSettings(variant), stats: { ...((data as Json).stats as Json), reviewsUrl: E2E_REVIEW.googleUrl } };
   }
   // Promo bertanggal (tampil/tidak tergantung jam) → tidak ada di build uji. Pengumuman tanpa tanggal hanya di varian
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.
