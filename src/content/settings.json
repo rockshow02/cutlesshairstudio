@@ -20,7 +20,7 @@
     "showReviewCount": false,
     "reviewsUrl": "https://maps.app.goo.gl/7aYPRv1HzyUxaGP37"
   },
-  "showTestimonials": false,
+  "showTestimonials": true,
   "showProducts": false,
   "showTips": false,
   "showKabar": true,
