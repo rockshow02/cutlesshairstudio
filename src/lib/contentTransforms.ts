@@ -80,6 +80,7 @@ import type {
 } from '@/content/schema';
 import { srcSetOf } from './responsiveImage';
 import { PRICE_CATEGORIES, priceCategoryAnchor } from '@/content/priceCategories';
+import { TESTIMONIALS_MAX } from '@/content/testimonials';
 import { availableAt, priceAt, samePricesEverywhere } from '@/content/branchPricing';
 import { SERVICES_PATH, sortFacilities } from '@/content/servicePages';
 import { reviewBranchName, reviewPageVisible, reviewWidgetIdOf } from '@/content/reviewPage';
@@ -698,7 +699,7 @@ function relativeTime(date: string | null | undefined, now = Date.now()): string
 
 export function buildTestimonials(entries: TestimonialEntry[], copy: TestimonialsCopy, s: SettingsEntry): TestimonialsContent {
   const stats = s.stats;
-  const items: Testimonial[] = activeSorted(entries).map((t, index) => ({
+  const items: Testimonial[] = activeSorted(entries).slice(0, TESTIMONIALS_MAX).map((t, index) => ({
     id: makeId(t.author, index),
     author: t.author,
     avatarColor: AVATAR_COLORS[index % AVATAR_COLORS.length],

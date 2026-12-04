@@ -5,6 +5,8 @@ import 'swiper/css/pagination';
 import { getTestimonials } from '@/lib/content';
 import { useContent } from '@/lib/useContent';
 import { useSite } from '@/lib/SiteContext';
+import { pageUrl } from '@/lib/navigation';
+import { testimonialsCta } from '@/content/testimonials';
 import type { RatingSummary, Testimonial } from '@/types';
 import { Section } from '@/components/ui/Section';
 import { SectionState } from '@/components/ui/SectionState';
@@ -23,6 +25,7 @@ export function Testimonials() {
   const { site } = useSite();
   // Section bisa dimatikan dari Pengaturan Situs (mis. belum ada ulasan asli)
   if (!site.features.testimonials) return null;
+  const cta = testimonialsCta({ reviewPage: site.features.reviewPage, widgetId: site.review.widgetId, googleUrl: site.review.googleUrl });
   const hasSummary = (d: { summary: RatingSummary }) => Boolean(d.summary.ratingDisplay || d.summary.reviewCountLabel);
 
   return (
@@ -59,9 +62,9 @@ export function Testimonials() {
                 </SwiperSlide>
               ))}
             </Swiper>
-            {data.summary.url && (
+            {cta && (
               <div className={styles.cta}>
-                <Button href={data.summary.url} external variant="ghost" icon="google">
+                <Button href={cta.external ? cta.href : pageUrl(cta.href)} external={cta.external} variant="ghost" icon="google">
                   {data.summary.ctaLabel}
                 </Button>
               </div>

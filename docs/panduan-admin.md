@@ -709,11 +709,26 @@ Saat halaman Review aktif dan ID widget terisi, **Kebijakan Privasi** otomatis m
 
 ## 7. Testimoni
 
-1. Klik **Testimoni** → **Add an entry**.
-2. Isi **Nama pemberi ulasan**, **Bintang (1–5)**, **Isi ulasan** (salin apa adanya dari Google/Instagram), **Tanggal ulasan**, **Sumber**.
-3. **Save**.
+Beranda menampilkan **maksimal 5 ulasan pilihan** dalam carousel geser. Ulasan selebihnya tidak ditampilkan di beranda; pembaca yang ingin lebih banyak memakai tombol **Lihat semua ulasan** di bawah carousel.
 
-Section Testimoni baru tampil setelah **Pengaturan Situs → Tampilkan section Testimoni** dinyalakan. Pakai ulasan asli saja.
+### Memilih dan mengisi 5 ulasan
+
+1. Buka ulasan cabang Anda di Google Maps. Pilih **maksimal 5** ulasan sungguhan. Usahakan campuran yang **jujur** (tidak hanya bintang 5): ulasan yang beragam lebih dipercaya, dan **jangan mengarang atau memperbaiki** isinya.
+2. Klik **Testimoni** → **Add an entry**.
+3. Isi **Nama pemberi ulasan** (seperti di Google), **Bintang (1–5)**, **Isi ulasan** (salin apa adanya, maks. 500 karakter), **Tanggal ulasan**, **Sumber**.
+4. Isi **Urutan** (angka kecil tampil lebih dulu: 10, 20, 30, …). **Hanya 5 pertama menurut Urutan yang tampil**; entri keenam dan seterusnya tersimpan tetapi tidak tampil. Untuk menggantinya, matikan **Tampilkan di website** pada entri lama atau ubah Urutannya.
+5. **Save**.
+
+### Menyalakan dan tombol "Lihat semua ulasan"
+
+Section Testimoni baru tampil setelah **Pengaturan Situs → Tampilkan section Testimoni** dinyalakan (bawaan mati). Tampil setelah website dibangun ulang (±3–5 menit). Pakai ulasan asli saja.
+
+Tujuan tombol di bawah carousel mengikuti halaman Review ([6d](#6d-halaman-review-review-ulasan-google-lewat-widget-sociablekit)):
+
+- **Tampilkan halaman Review menyala dan ID widget terisi** → tombol menuju halaman **/review/** (di tab yang sama).
+- **Selain itu** → tombol menuju **Link halaman ulasan** di Pengaturan Situs (link Google Maps, tab baru). Bila link itu juga kosong, tombol tidak tampil.
+
+Tombol tidak pernah menuju /review/ saat halaman itu mati. Ringkasan rating di atas carousel tidak berubah.
 
 ---
 

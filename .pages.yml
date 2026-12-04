@@ -1588,6 +1588,7 @@ content:
     path: src/content/testimonials.json
     format: json
     list: true
+    description: "Di beranda hanya 5 testimoni pertama (menurut Urutan, yang \"Tampilkan di website\" menyala) yang tampil; sisanya tersimpan tetapi tidak tampil. Tombol Lihat semua ulasan di bawahnya menuju halaman /review/ bila halaman itu aktif, selain itu ke link Google di Pengaturan Situs."
     fields:
       - name: author
         label: Nama pemberi ulasan
@@ -1608,7 +1609,7 @@ content:
         label: Isi ulasan
         type: text
         required: true
-        description: "Salin dari ulasan asli. Jangan mengarang ulasan. Maksimal 500 karakter."
+        description: "Salin dari ulasan asli apa adanya. Jangan mengarang, memperbaiki, atau memilih hanya yang bintang 5: campuran bintang yang jujur lebih dipercaya. Maksimal 500 karakter."
         options:
           maxlength: 500
       - name: date
@@ -1626,6 +1627,7 @@ content:
         label: Urutan
         type: number
         default: 0
+        description: "Angka kecil tampil lebih dulu. Hanya 5 pertama menurut Urutan yang tampil di beranda."
         options:
           min: 0
       - name: isActive
@@ -2484,7 +2486,7 @@ content:
         label: Tampilkan section Testimoni
         type: boolean
         default: false
-        description: "Nyalakan setelah ada ulasan asli di menu Testimoni."
+        description: "Nyalakan setelah ada ulasan asli di menu Testimoni. Beranda menampilkan maksimal 5 ulasan (menurut Urutan) dalam carousel; tombol di bawahnya ke halaman /review/ bila Tampilkan halaman Review aktif dan ID widget terisi, selain itu ke link Google."
       - name: showProducts
         label: Tampilkan Produk
         type: boolean
