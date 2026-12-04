@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "author": "Yoga",
+    "rating": 5,
+    "text": "Capster andalan bang Erte. Tempat nyaman. Parkir luas. Pelayanan juga mantap. Thanks!",
+    "date": "2026-12-04",
+    "source": "Google",
+    "order": 1,
+    "isActive": true
+  },
+  {
+    "author": "Adli Fauzi",
+    "rating": 5,
+    "text": "Gokilll, ramah, potong sesuai",
+    "date": "2026-12-03",
+    "source": "Google",
+    "order": 1,
+    "isActive": true
+  },
+  {
+    "author": "Ibnu Hambali",
+    "rating": 5,
+    "text": "Bintang tanpa tulisan.",
+    "date": "2026-12-03",
+    "source": "Google",
+    "order": 3,
+    "isActive": true
+  },
+  {
+    "author": "Adithia S",
+    "rating": 5,
+    "text": "Oke lah",
+    "date": "2026-12-02",
+    "source": "Google",
+    "order": 4,
+    "isActive": true
+  },
+  {
+    "author": "Dream Land",
+    "rating": 5,
+    "text": "Good",
+    "date": "2026-12-01",
+    "source": "Google",
+    "order": 0,
+    "isActive": true
+  }
+]
