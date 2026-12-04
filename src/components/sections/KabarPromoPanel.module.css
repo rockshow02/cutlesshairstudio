@@ -104,9 +104,16 @@
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* Satu promo: poster kiri, teks kanan */
+  /* Satu promo: kartu selebar kontainer; poster kiri (dipusatkan vertikal, tanpa ruang kosong di bawah), teks kanan */
+  .grid[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .grid[data-count='1'] .card[data-has-image] {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .grid[data-count='1'] .media {
+    display: grid;
+    align-content: center;
   }
   .actions > a {
     flex: 0 1 auto;
