@@ -47,7 +47,9 @@ export function KabarPromoPanel() {
         list(items, branches, book, setTrack, false)
       )}
       <p className={styles.all}>
-        <a href={pageUrl(KABAR_PATH)}>{kabarCopy.promoPanel.all}</a>
+        <Button href={pageUrl(KABAR_PATH)} variant="ghost" size="sm" iconEnd="arrow">
+          {kabarCopy.promoPanel.all}
+        </Button>
       </p>
     </Section>
   );
@@ -83,6 +85,10 @@ function PromoCard({ item, wa, book, slide }: { item: KabarSummary; wa: ReturnTy
       {image && (
         // Gambar biasa (bukan tautan tersembunyi): teks alt poster tetap terbaca pembaca layar; tautan ke detail ada di judul & tombol
         <div className={styles.media}>
+          {/* Latar buram dari file yang sama (src/srcSet/sizes identik → satu unduhan), dekoratif: tersembunyi dari pembaca layar */}
+          <div className={styles.backdrop} aria-hidden="true">
+            <ResponsiveImage image={image} alt="" />
+          </div>
           <ResponsiveImage className={styles.poster} image={image} />
         </div>
       )}
