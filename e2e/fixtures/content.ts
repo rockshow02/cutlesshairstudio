@@ -148,10 +148,35 @@ export const E2E_REVIEW = {
   scriptUrl: 'https://widgets.sociablekit.com/google-reviews/widget.js',
 };
 function reviewPageSettings(variant?: string): Json {
-  if (variant === 'uniform') return { showReviewPage: true, reviewWidgetId: E2E_REVIEW.widgetId, reviewWidgetBranch: E2E_REVIEW.branchSlug };
+  if (variant === 'uniform' || variant === 'testimoni') return { showReviewPage: true, reviewWidgetId: E2E_REVIEW.widgetId, reviewWidgetBranch: E2E_REVIEW.branchSlug };
   if (variant === 'review-kosong') return { showReviewPage: true, reviewWidgetId: '', reviewWidgetBranch: '' };
   return { showReviewPage: false, reviewWidgetId: '', reviewWidgetBranch: '' };
 }
+
+/**
+ * Testimoni uji (data uji, BUKAN ulasan asli). Hanya varian "testimoni" (halaman /review/ aktif + ID widget → tombol ke
+ * /review/) dan "review-kosong" (ID kosong → tombol ke link Google) menyalakan section Testimoni; varian lain tidak.
+ * Urutan di berkas sengaja diacak; yang tampil = 5 aktif pertama menurut Urutan (E2E_TESTIMONIALS.shown).
+ */
+const testimonial = (author: string, rating: number, order: number, isActive = true) => ({ author, rating, text: `Ulasan uji dari ${author}. Teks ini hanya data uji e2e.`, source: 'Google', order, isActive });
+export const E2E_TESTIMONIALS = {
+  shown: ['Pengulas Uji Satu', 'Pengulas Uji Dua', 'Pengulas Uji Tiga', 'Pengulas Uji Empat', 'Pengulas Uji Lima'],
+  /** Aktif tetapi di luar 5 pertama */
+  overflow: ['Pengulas Uji Enam', 'Pengulas Uji Tujuh'],
+  /** Urutan terkecil tetapi dimatikan */
+  inactive: 'Pengulas Uji Nonaktif',
+};
+const testimonialsFixture = (): Json[] => [
+  testimonial('Pengulas Uji Tujuh', 5, 70),
+  testimonial('Pengulas Uji Dua', 4, 20),
+  testimonial('Pengulas Uji Satu', 5, 10),
+  testimonial('Pengulas Uji Enam', 3, 60),
+  testimonial('Pengulas Uji Empat', 5, 40),
+  testimonial('Pengulas Uji Nonaktif', 5, 5, false),
+  testimonial('Pengulas Uji Tiga', 3, 30),
+  testimonial('Pengulas Uji Lima', 4, 50),
+];
+const showsTestimonials = (variant?: string) => variant === 'testimoni' || variant === 'review-kosong';
 
 /** Cuci Sepatu uji. variant "uniform": tanpa Logo hero (judul hero = nama partner sebagai teks) */
 function shoeCareFixture(variant?: string): Json {
@@ -470,10 +495,11 @@ export function applyE2EFixtures(file: string, data: unknown, variant?: string):
       ],
     };
   }
+  if (file === 'testimonials.json' && showsTestimonials(variant)) return testimonialsFixture();
   if (file === 'hero.json') return { ...(data as Json), primaryCtaLabel: E2E_HERO_CTA };
   if (file === 'settings.json') {
     // Toggle & nama usaha tetap (tata letak beranda & selector tidak ikut berubah saat admin mengubahnya di CMS)
-    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif', ...reviewPageSettings(variant), stats: { ...((data as Json).stats as Json), reviewsUrl: E2E_REVIEW.googleUrl } };
+    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: showsTestimonials(variant), showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif', ...reviewPageSettings(variant), stats: { ...((data as Json).stats as Json), reviewsUrl: E2E_REVIEW.googleUrl, ...(showsTestimonials(variant) ? { showRating: false, showReviewCount: false } : {}) } };
   }
   // Promo bertanggal (tampil/tidak tergantung jam) → tidak ada di build uji. Pengumuman tanpa tanggal hanya di varian
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.

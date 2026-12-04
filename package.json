@@ -24,6 +24,7 @@
     "e2e:server:uniform": "vite build --mode e2e-uniform --outDir dist-e2e-uniform && vite preview --mode e2e-uniform --outDir dist-e2e-uniform --port 8788 --strictPort",
     "preview:worker": "npm run dev:worker",
     "e2e:server:review-kosong": "vite build --mode e2e-review-kosong --outDir dist-e2e-review-kosong && vite preview --mode e2e-review-kosong --outDir dist-e2e-review-kosong --port 8789 --strictPort",
+    "e2e:server:testimoni": "vite build --mode e2e-testimoni --outDir dist-e2e-testimoni && vite preview --mode e2e-testimoni --outDir dist-e2e-testimoni --port 8790 --strictPort",
     "e2e": "playwright test"
   },
   "dependencies": {
