@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { getGallery } from '@/lib/content';
 import { useContent } from '@/lib/useContent';
 import { useSite } from '@/lib/SiteContext';
 import { asset } from '@/lib/asset';
 import { fillTemplate } from '@/lib/whatsapp';
+import { galleryLabel } from '@/content/gallery';
 import type { BeforeAfter as BeforeAfterItem, GalleryItem, SocialLink } from '@/types';
 import { Section } from '@/components/ui/Section';
 import { SectionState } from '@/components/ui/SectionState';
@@ -47,18 +48,13 @@ export function Gallery() {
             />
 
             {data.items.length > 0 && (
-              <div className={styles.gridWrap}>
-                <ul className={styles.grid}>
-                  {data.items.map((item, i) => (
-                    <li key={item.id} className={styles[item.layout]}>
-                      <button type="button" className={styles.tile} onClick={() => setOpenIndex(i)} aria-haspopup="dialog">
-                        <ResponsiveImage image={item.image} className={styles.tileImg} />
-                        <span className="visually-hidden">{item.caption ?? item.image.alt}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ul className={styles.grid}>
+                {data.items.map((item, i) => (
+                  <li key={item.id}>
+                    <GalleryTile item={item} onOpen={() => setOpenIndex(i)} />
+                  </li>
+                ))}
+              </ul>
             )}
 
             {data.beforeAfter.map((ba) => (
@@ -90,6 +86,24 @@ export function Gallery() {
         )}
       </SectionState>
     </Section>
+  );
+}
+
+/* ---------- Kartu foto (satu <button>: nama aksesibelnya = label yang terlihat, mis. "Mullet by Agus") ---------- */
+function GalleryTile({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) {
+  const labelId = useId();
+  const { title, by } = galleryLabel(item);
+  return (
+    <button type="button" className={styles.tile} data-focus={item.focus} onClick={onOpen} aria-haspopup="dialog" aria-labelledby={labelId}>
+      <ResponsiveImage image={item.image} className={styles.tileImg} />
+      <span id={labelId} className={styles.label}>
+        <span className={styles.labelTitle}>{title}</span>{' '}
+        {by && <span className={styles.labelBy}>{by}</span>}
+      </span>
+      <span className={styles.arrow} aria-hidden="true">
+        <Icon name="arrow" size={14} strokeWidth={2} />
+      </span>
+    </button>
   );
 }
 
@@ -176,7 +190,13 @@ function Lightbox({ items, index, onIndexChange, onClose }: LightboxProps) {
         </div>
         <figure className={styles.lbFigure}>
           <img src={asset(item.fullSrc ?? item.image.src)} alt={item.image.alt} width={item.image.width} height={item.image.height} />
-          {item.caption && <figcaption>{item.caption}</figcaption>}
+          {(item.caption || item.barber) && (
+            <figcaption>
+              {item.caption}
+              {item.caption && item.barber && ' '}
+              {item.barber && <span className={styles.lbBy}>{galleryLabel(item).by}</span>}
+            </figcaption>
+          )}
         </figure>
         {total > 1 && (
           <div className={styles.lbNav}>

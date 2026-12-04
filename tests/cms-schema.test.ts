@@ -252,6 +252,13 @@ describe('.pages.yml sejalan dengan skema Zod', () => {
     // Kolom foto berjalan: titik fokus & toggle
     expect(validateCmsContent(gallery, [{ ...fresh, focalPoint: 'bawah', showInMarquee: false }])).toEqual([]);
     expect(validateCmsContent(gallery, [{ ...fresh, focalPoint: 'kiri' }])[0]).toMatch(/focalPoint: bukan pilihan/);
+    // Barber (opsional): pilihan = nama dari barbers.json lewat blok @barber-options; kosong/tanpa field diterima, nama lain ditolak
+    const barberField = (gallery.fields as { name: string; options?: { values?: { name: string }[] } }[]).find((f) => f.name === 'barber')!;
+    const barberChoices = barberField.options!.values!.map((v) => v.name);
+    expect(barberChoices.length).toBeGreaterThan(0);
+    expect(validateCmsContent(gallery, [{ ...fresh, barber: barberChoices[0] }])).toEqual([]);
+    expect(validateCmsContent(gallery, [{ ...fresh, barber: '' }])).toEqual([]);
+    expect(validateCmsContent(gallery, [{ ...fresh, barber: 'Barber Tidak Ada' }])[0]).toMatch(/barber: bukan pilihan/);
     expect(validateCmsContent(gallery, [{ ...fresh, showInMarquee: 'ya' }])[0]).toMatch(/showInMarquee: harus true\/false/);
   });
 

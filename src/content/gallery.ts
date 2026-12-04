@@ -1,4 +1,4 @@
-import type { GalleryCopy } from '@/types';
+import type { GalleryCopy, GalleryItem } from '@/types';
 
 /**
  * Teks section Galeri + blok before/after (statis).
@@ -21,3 +21,8 @@ export const galleryCopy: GalleryCopy = {
     },
   ],
 };
+
+/** Label kartu galeri: baris 1 = nama gaya (caption; kosong → gaya rambut), baris 2 = "by <barber>" bila diisi */
+export function galleryLabel(item: Pick<GalleryItem, 'caption' | 'styleCategory' | 'barber'>): { title: string; by?: string } {
+  return { title: item.caption ?? item.styleCategory ?? '', by: item.barber ? `by ${item.barber}` : undefined };
+}

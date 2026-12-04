@@ -249,6 +249,17 @@ const E2E_SERVICES = [
   { name: 'Woman Haircut', description: 'Potong rambut wanita uji.', icon: 'scissors', pricingCategory: 'Woman Haircut & Treatment' },
 ];
 
+/**
+ * Foto galeri uji (alt "Foto galeri uji N" menurut urutan): 1 nama gaya + barber; 2 nama gaya saja; 3 nama gaya sangat panjang
+ * + barber (uji ellipsis); 4 tanpa nama gaya (label = gaya rambut "Fade") & tanpa barber. Nama barber = E2E_BARBERS.
+ */
+export const E2E_GALLERY = [
+  { caption: 'Mullet Uji', barber: 'Barber Uji Satu', styleCategory: 'Crop' },
+  { caption: 'Fade Uji', styleCategory: 'Fade' },
+  { caption: 'Nama gaya uji yang sengaja dibuat sangat panjang sekali agar harus dipotong dengan ellipsis oleh kartu', barber: 'Barber Uji Dua', styleCategory: 'Lainnya' },
+  { styleCategory: 'Fade' },
+] as const;
+
 /** Pengumuman uji (varian uniform): khusus Cibubur lebih dulu, lalu untuk semua cabang */
 export const E2E_ANNOUNCEMENTS = [
   { message: 'Pengumuman uji khusus Cibubur.', type: 'Info', branchSlugs: ['cibubur'] },
@@ -451,7 +462,7 @@ export function applyE2EFixtures(file: string, data: unknown, variant?: string):
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.
   if (file === 'promos.json') return [];
   if (file === 'announcements.json') return variant === 'uniform' ? E2E_ANNOUNCEMENTS.map((a) => ({ ...a, isActive: true })) : [];
-  if (file === 'gallery.json') return [1, 2, 3, 4].map((n) => ({ image: existingPhoto(), altText: `Foto galeri uji ${n}`, caption: `Galeri uji ${n}`, styleCategory: 'Lainnya', focalPoint: 'atas', showInMarquee: true, isActive: true, order: n * 10 }));
+  if (file === 'gallery.json') return E2E_GALLERY.map((g, i) => ({ image: existingPhoto(), altText: `Foto galeri uji ${i + 1}`, ...g, focalPoint: 'atas', showInMarquee: true, isActive: true, order: (i + 1) * 10 }));
   if (file === 'services.json') return E2E_SERVICES.map((c, i) => ({ ...c, isActive: true, order: (i + 1) * 10 }));
   if (file === 'products.json') return E2E_PRODUCTS.map((p, i) => ({ ...p, image: existingPhoto(), inStock: true, isActive: true, order: (i + 1) * 10 }));
   if (file === 'pricing.json') return (variant === 'uniform' ? uniformPricing() : [...E2E_PRICING]).map((p, i) => ({ isActive: true, ...p, order: (i + 1) * 10 }));

@@ -1,7 +1,8 @@
 /** Galeri: foto untuk kolom foto berjalan (section Lokasi): toggle, titik fokus, srcset versi kecil. */
 import { describe, expect, it } from 'vitest';
-import { galleryCopy } from '../src/content/gallery';
-import { galleryItemSchema } from '../src/content/schema';
+import { galleryCopy, galleryLabel } from '../src/content/gallery';
+import { barberSchema, crossCheck, galleryItemSchema } from '../src/content/schema';
+import { contentFixture } from './helpers/contentFixture';
 import { buildGallery } from '../src/lib/contentTransforms';
 import type { GalleryEntry } from '../src/content/schema';
 
@@ -31,5 +32,49 @@ describe('galeri untuk kolom foto berjalan', () => {
     const [first] = buildGallery(raw, galleryCopy, false).items;
     expect(first.thumb.alt).toBe(raw.find((g) => g.isActive !== false)!.altText);
     expect(first.image.srcSet).toBeUndefined(); // section Galeri tetap memakai gambar besar
+  });
+});
+
+describe('barber & label kartu galeri', () => {
+  const base = { image: '/uploads/gallery/a.webp', altText: 'Fade' };
+  const barber = (name: string, isActive = true) => barberSchema.parse({ name, photo: '/uploads/barbers/a.webp', branchSlug: 'bogor-bantarjati', isActive });
+  const check = (gallery: unknown[], barbers = [barber('Agus')]) =>
+    crossCheck({ ...contentFixture(), barbers, gallery: gallery.map((g) => galleryItemSchema.parse(g)) }).errors.filter((e) => e.file === 'gallery.json');
+
+  it('skema: barber opsional (kosong atau tanpa field diterima), dipangkas, maks. 60 karakter', () => {
+    expect(galleryItemSchema.parse(base).barber).toBeUndefined();
+    expect(galleryItemSchema.parse({ ...base, barber: '' }).barber).toBe('');
+    expect(galleryItemSchema.parse({ ...base, barber: '  Agus ' }).barber).toBe('Agus');
+    expect(galleryItemSchema.safeParse({ ...base, barber: 'x'.repeat(61) }).success).toBe(false);
+  });
+
+  it('crossCheck: barber yang ada di barbers.json diterima; kosong diterima', () => {
+    expect(check([{ ...base, barber: 'Agus' }, { ...base, barber: '' }, base])).toEqual([]);
+  });
+
+  it('crossCheck: barber tidak dikenal ditolak dengan pesan Indonesia yang menyebut pilihan', () => {
+    const [issue, ...rest] = check([{ ...base, barber: 'Budi' }]);
+    expect(rest).toEqual([]);
+    expect(issue.message).toBe('barber "Budi" tidak ada di barbers.json (pilihan: Agus)');
+    expect(issue.where).toContain('entri #1');
+  });
+
+  it('crossCheck: nama harus persis sama (huruf besar/kecil dibedakan)', () => {
+    expect(check([{ ...base, barber: 'agus' }])).toHaveLength(1);
+  });
+
+  it('crossCheck: barber nonaktif tetap diterima (sama dengan penulis Tips & Trik)', () => {
+    expect(check([{ ...base, barber: 'Agus' }], [barber('Agus', false)])).toEqual([]);
+  });
+
+  it('buildGallery meneruskan barber (kosong → undefined)', () => {
+    const entries = [galleryItemSchema.parse({ ...base, barber: 'Agus', order: 10 }), galleryItemSchema.parse({ ...base, barber: '', order: 20 }), galleryItemSchema.parse({ ...base, order: 30 })] as GalleryEntry[];
+    expect(buildGallery(entries, galleryCopy, false).items.map((i) => i.barber)).toEqual(['Agus', undefined, undefined]);
+  });
+
+  it('galleryLabel: baris 1 = nama gaya (kosong → gaya rambut), baris 2 = "by <barber>" bila ada', () => {
+    expect(galleryLabel({ caption: 'Mullet', styleCategory: 'Crop', barber: 'Agus' })).toEqual({ title: 'Mullet', by: 'by Agus' });
+    expect(galleryLabel({ caption: 'Mullet', styleCategory: 'Crop' })).toEqual({ title: 'Mullet', by: undefined });
+    expect(galleryLabel({ styleCategory: 'Fade' })).toEqual({ title: 'Fade', by: undefined });
   });
 });
