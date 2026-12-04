@@ -4,7 +4,7 @@
 # Setiap "Simpan" = 1 commit ke branch yang dipilih → Cloudflare build & deploy otomatis (±1–2 menit).
 #
 # Skema field harus sama dengan src/content/schema.ts (validasi Zod saat build).
-# Pilihan cabang (blok "@branch-options") disinkronkan otomatis dari src/content/branches.json, pilihan penulis
+# Pilihan cabang (blok "@branch-options") disinkronkan otomatis dari src/content/branches.json, pilihan penulis Tips & Trik dan Barber galeri
 # (blok "@barber-options") dari barbers.json, pilihan layanan (blok "@service-options") dari services.json, dan
 # pilihan item Daftar Harga (blok "@pricing-options") dari pricing.json oleh GitHub Actions (npm run sync-cms).
 # Jangan diedit manual.
@@ -1060,7 +1060,7 @@ content:
         label: Foto
         type: image
         required: true
-        description: "Minimal 1600 px di sisi terpanjang. Foto tegak tampil tinggi, foto lebar tampil lebar (otomatis). Kompres di bawah 1 MB sebelum upload. Dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
+        description: "Minimal 1600 px di sisi terpanjang. Semua foto tampil di kartu tegak seragam (rasio 4:5); bagian yang terpotong diatur lewat Titik fokus. Kompres di bawah 1 MB sebelum upload. Dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
         options:
           media: gallery
           extensions: [jpg, jpeg, png, webp]
@@ -1078,11 +1078,29 @@ content:
         options:
           values: [Fade, Pompadour, Crop, Coloring, Perming, Lainnya]
       - name: caption
-        label: Keterangan singkat
+        label: Nama gaya
         type: string
-        description: "Opsional, tampil saat foto diperbesar dan sebagai label di kolom foto berjalan (section Lokasi). Kosong = label memakai Gaya rambut. Maksimal 120 karakter."
+        description: "Opsional. Nama gaya rambut, mis. \"Mullet\". Tampil tebal di label kartu galeri, saat foto diperbesar, dan di kolom foto berjalan (section Lokasi). Kosong = label memakai Gaya rambut. Maksimal 120 karakter."
         options:
           maxlength: 120
+      - name: barber
+        label: Barber
+        type: select
+        description: "Opsional. Barber yang mengerjakan gaya ini; tampil sebagai \"by <nama>\" di bawah Nama gaya. Kosong = tanpa \"by ...\". Pilihan diambil dari menu Barber."
+        options:
+          # @barber-options-start (diisi otomatis dari barbers.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "Nanan"
+              label: "Nanan"
+            - name: "Agus"
+              label: "Agus"
+            - name: "Soemardi(erte)"
+              label: "Soemardi(erte)"
+            - name: "Edy"
+              label: "Edy"
+            - name: "Chaan"
+              label: "Chaan"
+          # @barber-options-end
       - name: focalPoint
         label: Titik fokus
         type: select

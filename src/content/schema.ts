@@ -242,7 +242,10 @@ export const galleryItemSchema = z.object({
   image: imagePath,
   altText: z.string().trim().min(1, 'deskripsi foto wajib diisi').max(150),
   styleCategory: z.enum(GALLERY_STYLES, { error: `gaya rambut harus salah satu: ${GALLERY_STYLES.join(', ')}` }).default('Lainnya'),
+  /** Nama gaya (mis. "Mullet"): baris pertama label kartu galeri; kosong = memakai gaya rambut */
   caption: optionalText(120),
+  /** Nama barber persis seperti di barbers.json (dicek crossCheck); kosong = label tanpa "by ..." */
+  barber: optionalText(60),
   /** Bagian foto yang dipertahankan saat dipotong (object-position vertikal) */
   focalPoint: z.enum(GALLERY_FOCAL_POINTS, { error: 'titik fokus harus atas, tengah, atau bawah' }).default('atas'),
   /** Ikut berjalan di kolom foto section Lokasi */
@@ -1041,6 +1044,13 @@ export function crossCheck(c: ContentBundle): { errors: ContentIssue[]; launch: 
     (p.branchSlugs ?? []).forEach((slug) => {
       if (!known.has(slug)) errors.push({ file: 'pricing.json', where: `${labelOf(p, i)} → tersedia di cabang`, message: unknown(slug) });
     });
+  });
+  // Barber di galeri: harus ada di barbers.json (barber nonaktif tetap diterima, sama dengan penulis Tips & Trik)
+  const barberNames = new Set(c.barbers.map((b) => b.name));
+  c.gallery.forEach((g, i) => {
+    if (g.barber && !barberNames.has(g.barber)) {
+      errors.push({ file: 'gallery.json', where: labelOf(g, i), message: `barber "${g.barber}" tidak ada di barbers.json (pilihan: ${[...barberNames].join(', ')})` });
+    }
   });
   if (!known.has(c.shoeCare.branchSlug)) errors.push({ file: 'shoeCare.json', where: 'cabang', message: unknown(c.shoeCare.branchSlug) });
   (['promos', 'announcements'] as const).forEach((key) =>
