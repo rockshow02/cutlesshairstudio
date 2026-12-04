@@ -17,7 +17,13 @@ export const kabarCopy = {
   },
   box: { title: 'Promo & acara' },
   /** Panel promo di beranda (tepat di bawah Hero) */
-  promoPanel: { title: 'Promo yang sedang berlangsung', all: 'Lihat semua promo' },
+  promoPanel: {
+    title: 'Promo yang sedang berlangsung',
+    all: 'Lihat semua promo',
+    carouselLabel: 'Daftar promo',
+    slidesLabel: 'Slide promo',
+    slideLabel: (n: number, total: number) => `${n} dari ${total}`,
+  },
   labels: {
     home: 'Beranda',
     published: 'Terbit',

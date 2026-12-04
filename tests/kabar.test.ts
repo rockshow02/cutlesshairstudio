@@ -23,6 +23,7 @@ import {
   kabarVisible,
   mapsUrl,
   parseKabarPath,
+  PROMO_PANEL_MAX,
   promoPanelItems,
   type KabarSummary,
 } from '../src/content/kabarSeo';
@@ -224,6 +225,12 @@ describe('panel promo beranda', () => {
     expect(slugs(promoPanelItems(all, 'bandung', now))).toEqual(['b', 'a', 'open']);
     expect(slugs(promoPanelItems(all, 'jakarta', now))).toEqual(['a', 'open']);
     expect(promoPanelItems(all, 'jakarta', now).every((k) => k.kind === 'Promo')).toBe(true);
+  });
+
+  it('batas panel 5 slide: lebih dari 5 promo dipotong 5 pertama (validUntil terdekat dulu)', () => {
+    expect(PROMO_PANEL_MAX).toBe(5);
+    const six = ['1', '2', '3', '4', '5', '6'].map((n) => mk({ slug: `p${n}`, kind: 'Promo', validUntil: `2026-12-${20 + Number(n)}` }));
+    expect(slugs(promoPanelItems(six, undefined, now).slice(0, PROMO_PANEL_MAX))).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
   });
 
   it('cabang tanpa promo aktif → daftar kosong (panel tersembunyi total)', () => {

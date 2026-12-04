@@ -587,7 +587,7 @@ export function homeBody(bundle: ContentBundle, kabar: KabarSummary[] = [], now 
     hero.kicker ? `<p>${esc(fill(hero.kicker))}</p>` : '',
     `<h1>${hero.titleLines.map(esc).join('<br />')}</h1>`,
     hero.subtitle ? `<p>${esc(hero.subtitle)}</p>` : '',
-    // Panel promo (tepat di bawah Hero): maks. 3 promo berlangsung (tampilan tanpa cabang pilihan), disaring per cabang oleh skrip pra-paint & React
+    // Panel promo (tepat di bawah Hero): maks. PROMO_PANEL_MAX (5) promo berlangsung = slide carousel (tampilan tanpa cabang pilihan), disaring per cabang oleh skrip pra-paint & React
     kabarPromoPanelVisible(settings) ? promoPanelBody(promoPanelItems(kabar, undefined, now).slice(0, PROMO_PANEL_MAX), now) : '',
     kabarBannerVisible(settings) ? kabarBannerBody(bannerItem(kabar, now), now) : '',
     active[0] ? `<h2>${esc(pricingCopy.heading.title)}</h2>${branchPriceList(active[0], bundle, uniform ? branchesCopy.labels.priceAllBranches : undefined)}` : '',

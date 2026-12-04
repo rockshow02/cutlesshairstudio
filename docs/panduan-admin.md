@@ -617,10 +617,10 @@ Tombol ada di halaman detail item yang belum berakhir. Item untuk **Semua cabang
 Panel kartu tepat di bawah bagian utama (hero) beranda, berisi **promo** (Jenis = Promo, Status = Terbit) yang **sedang berlangsung**. Tidak ada isian baru: isinya diambil dari item Kabar yang sudah ada, yaitu poster (Gambar), judul, ringkasan, periode berlaku, dan tombol WhatsApp (teks dari **Teks tombol WhatsApp**).
 
 - **Per cabang:** pengunjung yang sudah memilih cabang hanya melihat promo cabang itu dan promo **Semua cabang**. Pengunjung yang belum memilih cabang melihat semua promo yang sedang berlangsung; tombol WhatsApp-nya membuka pemilih cabang dulu.
-- **Maksimal 3 kartu**, diurutkan dari yang paling cepat berakhir. Di bawahnya ada tautan **Lihat semua promo** ke halaman /kabar/.
+- **Maksimal 5 promo**, diurutkan dari yang paling cepat berakhir. Satu promo tampil sebagai satu kartu. Dua promo atau lebih tampil sebagai **slide yang bisa digeser** (satu per tampilan; panah di komputer, geser jari di HP, titik penunjuk di bawahnya), tanpa pindah otomatis. Di bawahnya ada tautan **Lihat semua promo** ke halaman /kabar/.
 - **Hanya promo yang sedang berlangsung** (tanggal mulai sudah tiba dan tanggal berakhir belum lewat, waktu WIB). Promo yang belum mulai, sudah berakhir, Acara, Kabar biasa, dan Draf tidak tampil.
 - **Tersembunyi total** (tidak ada judul atau ruang kosong) bila tidak ada promo yang sedang berlangsung untuk cabang itu. Promo yang berakhir tengah malam hilang dari layar pengunjung tanpa menunggu website dibangun ulang.
-- Poster tampil **utuh** (tidak dipotong), baik tegak maupun mendatar. Di HP kartu ditumpuk; di komputer dua kolom.
+- Poster tampil **utuh** (tidak dipotong), baik tegak maupun mendatar. Di HP poster di atas teks; di komputer poster di kiri dan teks di kanan.
 
 **Nyalakan salah satu saja: panel ATAU banner.** Keduanya menampilkan promo yang sama di beranda, jadi bila keduanya menyala promo tampil dobel (panel di bawah hero, banner di bawahnya). Dua pengaturannya berdiri sendiri; banner lama tidak berubah.
 
