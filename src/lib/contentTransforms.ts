@@ -82,6 +82,7 @@ import { srcSetOf } from './responsiveImage';
 import { PRICE_CATEGORIES, priceCategoryAnchor } from '@/content/priceCategories';
 import { availableAt, priceAt, samePricesEverywhere } from '@/content/branchPricing';
 import { SERVICES_PATH, sortFacilities } from '@/content/servicePages';
+import { reviewBranchName, reviewPageVisible, reviewWidgetIdOf } from '@/content/reviewPage';
 import { kabarBannerVisible, kabarPromoPanelVisible, kabarVisible } from '@/content/kabarSeo';
 import { activeFaqItems } from '@/content/faqSeo';
 import { activeVideoItems } from '@/content/instagram';
@@ -418,6 +419,7 @@ export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[
     kabar: kabarVisible(s),
     kabarBanner: kabarBannerVisible(s),
     kabarPromoPanel: kabarPromoPanelVisible(s),
+    reviewPage: reviewPageVisible(s),
     servicePages: Boolean(extra.servicePages),
   };
   return {
@@ -433,7 +435,8 @@ export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[
           !(item.href?.startsWith('/produk') && !features.products) &&
           !(item.href === SHOE_CARE_PAGE && !features.shoeCare) &&
           !(item.href?.startsWith('/tips') && !features.tips) &&
-          !(item.href?.startsWith('/kabar') && !features.kabar),
+          !(item.href?.startsWith('/kabar') && !features.kabar) &&
+          !(item.href?.startsWith('/review') && !features.reviewPage),
       )
       // Menu "Layanan" (section #layanan) → halaman /layanan/ bila aktif: jumlah menu desktop tidak bertambah
       .map((item) => (item.sectionId === 'layanan' && features.servicePages ? { label: item.label, href: SERVICES_PATH } : item)),
@@ -455,6 +458,7 @@ export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[
       url: `${s.siteUrl}/`,
     },
     email: text(s.email) ?? '',
+    review: { widgetId: reviewWidgetIdOf(s), branchName: reviewBranchName(s, branches), googleUrl: text(s.stats?.reviewsUrl) },
     footer: { ...base.footer, description: fillTemplate(text(s.footerTagline) ?? base.footer.description, vars) },
   };
 }

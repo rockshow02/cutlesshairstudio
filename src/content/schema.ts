@@ -15,6 +15,7 @@ import { PRICE_CATEGORIES } from './priceCategories';
 import { itemsAt } from './branchPricing';
 import { INSTAGRAM_POST_URL, instagramUrlProblem, normalizeInstagramUrl } from './instagram';
 import { POSTAL_CODE } from './postalAddress';
+import { REVIEW_WIDGET_ID_MESSAGE, REVIEW_WIDGET_ID_PATTERN, reviewPageVisible, reviewWidgetIdOf } from './reviewPage';
 import { KABAR_ALL_BRANCHES, KABAR_KINDS, KABAR_LOCATION_TYPES, KABAR_SLUG, KABAR_STATUSES } from './kabarSeo';
 import { RESERVED_TIP_SLUGS, TIP_CATEGORIES, TIP_SLUG, TIP_STATUSES } from './tipsSeo';
 import { findUnknownPlaceholders, REPLY_MAX_LENGTH, REPLY_PLACEHOLDERS, SENTENCE_MAX_LENGTH, TEMPLATE_MAX_LENGTH, worstCaseLength } from './reviewReplies';
@@ -347,6 +348,12 @@ export const settingsSchema = z.object({
   showKabarPromoPanel: z.boolean().default(false),
   /** Halaman /layanan/ & /layanan/<slug>/ (src/content/layanan/*.md), menu Layanan → /layanan/, link "Selengkapnya" */
   showServicePages: z.boolean().default(false),
+  /** Halaman /review/ (widget Google Reviews dari SociableKIT, dimuat lazy di halaman itu saja) */
+  showReviewPage: z.boolean().default(false),
+  /** ID widget SociableKIT (data-embed-id di kode embed). Kosong = halaman hanya berisi tautan ke Google, tanpa skrip */
+  reviewWidgetId: z.union([z.string().trim().regex(REVIEW_WIDGET_ID_PATTERN, REVIEW_WIDGET_ID_MESSAGE), z.literal('')]).nullish(),
+  /** Slug cabang sumber widget (diperiksa crossCheck); kosong = halaman tidak menyebut cabang */
+  reviewWidgetBranch: z.string().trim().max(60, 'maksimal 60 karakter').nullish(),
   /** Balasan ulasan Google (Worker /ulasan/). Mati = ulasan tidak diambil; Uji = semua masuk antrean, tidak ada yang terkirim ke Google; Aktif = bintang 5 tanpa kata keluhan dibalas otomatis */
   reviewReplyMode: z.enum(['Mati', 'Uji', 'Aktif'], { error: 'mode balasan ulasan harus salah satu: Mati, Uji, Aktif' }).default('Mati'),
   showBeforeAfter: z.boolean().default(false),
@@ -1052,6 +1059,10 @@ export function crossCheck(c: ContentBundle): { errors: ContentIssue[]; launch: 
       errors.push({ file: 'gallery.json', where: labelOf(g, i), message: `barber "${g.barber}" tidak ada di barbers.json (pilihan: ${[...barberNames].join(', ')})` });
     }
   });
+  // Cabang sumber widget halaman /review/ (opsional)
+  if (c.settings.reviewWidgetBranch && !known.has(c.settings.reviewWidgetBranch)) {
+    errors.push({ file: 'settings.json', where: 'Cabang sumber widget Review', message: unknown(c.settings.reviewWidgetBranch) });
+  }
   if (!known.has(c.shoeCare.branchSlug)) errors.push({ file: 'shoeCare.json', where: 'cabang', message: unknown(c.shoeCare.branchSlug) });
   (['promos', 'announcements'] as const).forEach((key) =>
     c[key].forEach((entry, i) =>
@@ -1110,6 +1121,9 @@ export function crossCheck(c: ContentBundle): { errors: ContentIssue[]; launch: 
   }
   if (c.settings.showProducts && shown(c.products).length === 0) {
     launch.push({ file: 'settings.json', where: 'Tampilkan produk', message: 'aktif tetapi belum ada produk; isi Produk dulu atau matikan' });
+  }
+  if (reviewPageVisible(c.settings) && !reviewWidgetIdOf(c.settings)) {
+    launch.push({ file: 'settings.json', where: 'Tampilkan halaman Review', message: 'aktif tetapi ID widget SociableKIT kosong; isi "ID widget Review" atau matikan' });
   }
   // Data demo yang TAYANG: peringatan di staging, menggagalkan build produksi (mode ketat)
   const DEMO = 'data demo masih tayang: hapus atau matikan "Data demo", lalu isi konten asli (lihat panduan admin → Data demo)';

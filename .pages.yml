@@ -2515,6 +2515,30 @@ content:
         type: boolean
         default: false
         description: "Nyalakan setelah ada halaman berstatus Terbit di menu Halaman Layanan. Aktif = halaman /layanan/, menu Layanan ke /layanan/, & link Selengkapnya di Daftar Harga dan Kartu Layanan. Mati = semua itu disembunyikan (/layanan/ dialihkan ke beranda)."
+      - name: showReviewPage
+        label: Tampilkan halaman Review
+        type: boolean
+        default: false
+        description: "Nyalakan setelah \"ID widget Review\" di bawah terisi. Aktif = halaman /review/ (ulasan Google lewat widget SociableKIT, dimuat hanya saat pengunjung menggulir ke widget) dan menu Ulasan di menu HP & footer. Mati = halaman dan skrip widget tidak ada sama sekali (/review/ dialihkan ke beranda)."
+      - name: reviewWidgetId
+        label: ID widget Review (SociableKIT)
+        type: string
+        description: "Angka di data-embed-id pada kode embed SociableKIT, mis. 25733790 (lihat panduan admin → Halaman Review). Hanya angka; alamat skrip tidak bisa diubah dari sini. Kosong = halaman hanya berisi tautan ke Google, tanpa widget."
+        pattern:
+          regex: "^(\\d{5,12})?$"
+          message: ID widget hanya berisi angka (5–12 digit), mis. 25733790
+      - name: reviewWidgetBranch
+        label: Cabang sumber widget Review
+        type: select
+        description: "Opsional. Cabang yang ulasannya tampil di widget (sumber widget di SociableKIT); halaman menuliskannya sebagai \"Ulasan Google ... <cabang>\". Kosong = halaman tidak menyebut cabang. Pilih cabang yang SAMA dengan sumber widget."
+        options:
+          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "bogor-bantarjati"
+              label: "Bogor Bantarjati"
+            - name: "cibubur"
+              label: "Cibubur"
+          # @branch-options-end
       - name: reviewReplyMode
         label: Mode balasan ulasan Google
         type: select

@@ -13,6 +13,7 @@ export function PrivacyPage() {
     branches: branches.filter((b) => b.status !== 'Segera Dibuka').map((b) => b.name),
     whatsapp: site.whatsapp.displayNumber,
     email: site.email,
+    reviewWidget: site.features.reviewPage && site.review.widgetId !== '',
   });
   return (
     <Section id="kebijakan-privasi" tone="dark" labelledBy="privasi-judul" className={styles.page}>

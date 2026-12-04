@@ -11,6 +11,8 @@ import { defineConfig } from '@playwright/test';
  * Proyek "hp" = 360 px (layar sentuh), "desktop" = 1280 px.
  * Server kedua (:8788, npm run e2e:server:uniform): build E2E varian "uniform" (Daftar Harga sama di semua cabang,
  * Cuci Sepatu tanpa Logo hero), dipakai e2e/branch-pricing.spec.ts & e2e/shoe-care.spec.ts lewat UNIFORM_URL.
+ * Server ketiga (:8789, npm run e2e:server:review-kosong): varian "review-kosong" (halaman /review/ aktif tanpa ID widget),
+ * dipakai e2e/review-page.spec.ts.
  */
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:8787';
 
@@ -44,5 +46,7 @@ export default defineConfig({
     : [
         { command: 'npm run e2e:server', url: 'http://localhost:8787/', reuseExistingServer: !process.env.CI, timeout: 300_000 },
         { command: 'npm run e2e:server:uniform', url: 'http://localhost:8788/', reuseExistingServer: !process.env.CI, timeout: 300_000 },
+        // Varian "review-kosong": halaman /review/ aktif tanpa ID widget (e2e/review-page.spec.ts)
+        { command: 'npm run e2e:server:review-kosong', url: 'http://localhost:8789/', reuseExistingServer: !process.env.CI, timeout: 300_000 },
       ],
 });
