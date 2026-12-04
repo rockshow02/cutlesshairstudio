@@ -475,7 +475,7 @@ export const E2E_KABAR_POSTER = '/uploads/kabar/poster-tegak-uji.webp';
  * (Tampilkan Kabar & Tampilkan banner aktif); build bawaan: mati → /kabar/ 301 ke beranda. Tanggal tetap:
  * 2020 = sudah berakhir, 2099 = aktif / akan datang (tidak pernah relatif terhadap hari ini).
  * - `promoCibubur`: berlangsung, hanya Cibubur (satu tombol WhatsApp ke nomor Cibubur)
- * - `promoCibubur`: dengan poster TEGAK 4:5 (E2E_KABAR_POSTER); `promoDua`: berlangsung, Bogor + Cibubur (dua tombol)
+ * - `promoCibubur`: dengan poster TEGAK 4:5 (E2E_KABAR_POSTER); `promoCibubur2`: foto MENDATAR 16:9 (E2E_KABAR_IMAGE); `promoDua`: berlangsung, Bogor + Cibubur (dua tombol)
  * - `promoCibubur2` (sampai 2099-02-28, hanya Cibubur) & `promoSemua` (sampai 2099-03-31, semua cabang, teks tombol "Klaim Promo Uji"):
  *   berlangsung; bersama promoDua & promoCibubur ada 5 promo berlangsung dengan promoLima (panel beranda memuat maks. 5 slide; HTML statis memuat 5 pertama,
  *   termasuk kartu khusus Cibubur untuk menguji saringan pra-paint). Jam browser 1 April 2099 → sisa 3 (Dua, AkanDatang yang baru
@@ -494,7 +494,7 @@ export const E2E_KABAR = {
   kabarGambar: { slug: 'kabar-uji-bergambar', title: 'Kabar Uji Bergambar', summary: 'Ringkasan kabar uji bergambar.', kind: 'Kabar', branches: ['semua'], publishedAt: '2026-10-02', image: E2E_KABAR_IMAGE, imageAlt: 'Foto kabar uji' },
   promoCibubur: { slug: 'promo-uji-cibubur', title: 'Promo Uji Cibubur', summary: 'Ringkasan promo uji khusus Cibubur.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-03', validUntil: '2099-12-31', image: E2E_KABAR_POSTER, imageAlt: 'Poster promo uji (tegak)' },
   promoDua: { slug: 'promo-uji-dua-cabang', title: 'Promo Uji Dua Cabang', summary: 'Ringkasan promo uji dua cabang.', kind: 'Promo', branches: ['bogor-bantarjati', 'cibubur'], publishedAt: '2026-10-04', validFrom: '2026-10-01', validUntil: '2099-06-30' },
-  promoCibubur2: { slug: 'promo-uji-khusus-cibubur-dua', title: 'Promo Uji Khusus Cibubur Dua', summary: 'Ringkasan promo uji khusus Cibubur dua.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-10', validUntil: '2099-02-28' },
+  promoCibubur2: { slug: 'promo-uji-khusus-cibubur-dua', title: 'Promo Uji Khusus Cibubur Dua', summary: 'Ringkasan promo uji khusus Cibubur dua.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-10', validUntil: '2099-02-28', image: E2E_KABAR_IMAGE, imageAlt: 'Foto promo uji (mendatar)' },
   promoSemua: { slug: 'promo-uji-semua-cabang', title: 'Promo Uji Semua Cabang', summary: 'Ringkasan promo uji semua cabang.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-09', validUntil: '2099-03-31', waLabel: 'Klaim Promo Uji' },
   promoLima: { slug: 'promo-uji-lima', title: 'Promo Uji Lima', summary: 'Ringkasan promo uji lima.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-11', validUntil: '2099-01-15' },
   promoAkanDatang: { slug: 'promo-uji-akan-datang', title: 'Promo Uji Akan Datang', summary: 'Ringkasan promo uji akan datang.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-05', validFrom: '2099-01-01', validUntil: '2099-12-31' },
