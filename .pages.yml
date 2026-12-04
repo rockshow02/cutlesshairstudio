@@ -1101,6 +1101,11 @@ content:
             - name: "Chaan"
               label: "Chaan"
           # @barber-options-end
+      - name: showLabel
+        label: Tampilkan label (gaya & barber)
+        type: boolean
+        default: true
+        description: "Matikan bila tulisan gaya dan nama barber sudah ada di dalam gambar, supaya tidak dobel. Deskripsi foto tetap wajib diisi."
       - name: focalPoint
         label: Titik fokus
         type: select

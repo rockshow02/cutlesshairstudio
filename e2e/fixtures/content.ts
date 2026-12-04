@@ -302,6 +302,16 @@ export const E2E_GALLERY = [
   { styleCategory: 'Fade' },
 ] as const;
 
+/**
+ * Foto galeri uji dengan showLabel: false (tulisan gaya/barber dianggap sudah ada di gambar), ditambahkan SESUDAH
+ * E2E_GALLERY: [0] punya nama gaya + barber (nama aksesibel "<gaya> by <barber>"), [1] tanpa keduanya (nama aksesibel =
+ * deskripsi foto "Foto galeri uji 6").
+ */
+export const E2E_GALLERY_NO_LABEL = [
+  { caption: 'Tulisan Dalam Gambar Uji', barber: 'Barber Uji Satu', styleCategory: 'Crop' },
+  { styleCategory: 'Fade' },
+] as const;
+
 /** Pengumuman uji (varian uniform): khusus Cibubur lebih dulu, lalu untuk semua cabang */
 export const E2E_ANNOUNCEMENTS = [
   { message: 'Pengumuman uji khusus Cibubur.', type: 'Info', branchSlugs: ['cibubur'] },
@@ -505,7 +515,7 @@ export function applyE2EFixtures(file: string, data: unknown, variant?: string):
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.
   if (file === 'promos.json') return [];
   if (file === 'announcements.json') return variant === 'uniform' ? E2E_ANNOUNCEMENTS.map((a) => ({ ...a, isActive: true })) : [];
-  if (file === 'gallery.json') return E2E_GALLERY.map((g, i) => ({ image: existingPhoto(), altText: `Foto galeri uji ${i + 1}`, ...g, focalPoint: 'atas', showInMarquee: true, isActive: true, order: (i + 1) * 10 }));
+  if (file === 'gallery.json') return [...E2E_GALLERY.map((g) => ({ ...g, showLabel: true })), ...E2E_GALLERY_NO_LABEL.map((g) => ({ ...g, showLabel: false }))].map((g, i) => ({ image: existingPhoto(), altText: `Foto galeri uji ${i + 1}`, ...g, focalPoint: 'atas', showInMarquee: true, isActive: true, order: (i + 1) * 10 }));
   if (file === 'services.json') return E2E_SERVICES.map((c, i) => ({ ...c, isActive: true, order: (i + 1) * 10 }));
   if (file === 'products.json') return E2E_PRODUCTS.map((p, i) => ({ ...p, image: existingPhoto(), inStock: true, isActive: true, order: (i + 1) * 10 }));
   if (file === 'pricing.json') return (variant === 'uniform' ? uniformPricing() : [...E2E_PRICING]).map((p, i) => ({ isActive: true, ...p, order: (i + 1) * 10 }));

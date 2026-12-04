@@ -1,6 +1,6 @@
 /** Galeri: foto untuk kolom foto berjalan (section Lokasi): toggle, titik fokus, srcset versi kecil. */
 import { describe, expect, it } from 'vitest';
-import { galleryCopy, galleryLabel } from '../src/content/gallery';
+import { galleryAccessibleName, galleryCopy, galleryLabel } from '../src/content/gallery';
 import { barberSchema, crossCheck, galleryItemSchema } from '../src/content/schema';
 import { contentFixture } from './helpers/contentFixture';
 import { buildGallery } from '../src/lib/contentTransforms';
@@ -76,5 +76,53 @@ describe('barber & label kartu galeri', () => {
     expect(galleryLabel({ caption: 'Mullet', styleCategory: 'Crop', barber: 'Agus' })).toEqual({ title: 'Mullet', by: 'by Agus' });
     expect(galleryLabel({ caption: 'Mullet', styleCategory: 'Crop' })).toEqual({ title: 'Mullet', by: undefined });
     expect(galleryLabel({ styleCategory: 'Fade' })).toEqual({ title: 'Fade', by: undefined });
+  });
+});
+
+describe('showLabel (tampilkan label gaya & barber)', () => {
+  const base = { image: '/uploads/gallery/foto-1.webp', altText: 'Deskripsi foto' };
+
+  it('default true bila field tidak ada (data lama); false & true diterima', () => {
+    expect(galleryItemSchema.parse(base).showLabel).toBe(true);
+    expect(galleryItemSchema.parse({ ...base, showLabel: false }).showLabel).toBe(false);
+    expect(galleryItemSchema.parse({ ...base, showLabel: true }).showLabel).toBe(true);
+  });
+
+  it('tipe salah ditolak', () => {
+    for (const bad of ['false', 'ya', 0, 1, null]) expect(galleryItemSchema.safeParse({ ...base, showLabel: bad }).success, String(bad)).toBe(false);
+  });
+
+  it('field lain tetap boleh diisi saat showLabel mati; deskripsi foto tetap wajib', () => {
+    const ok = galleryItemSchema.parse({ ...base, showLabel: false, caption: 'Mullet', barber: 'Agus', styleCategory: 'Crop' });
+    expect(ok).toMatchObject({ caption: 'Mullet', barber: 'Agus', styleCategory: 'Crop', showLabel: false });
+    expect(galleryItemSchema.safeParse({ image: base.image, altText: '', showLabel: false }).success).toBe(false);
+  });
+
+  it('buildGallery: data lama tanpa field → showLabel true; false dipertahankan; data lain tidak berubah', () => {
+    const entries = [
+      { ...raw[0], showLabel: undefined },
+      { ...raw[1], showLabel: false, caption: 'Mullet', barber: 'Agus' },
+    ] as unknown as GalleryEntry[];
+    const { items } = buildGallery(entries, galleryCopy, false);
+    expect(items.map((i) => i.showLabel)).toEqual([true, false]);
+    expect(items[1]).toMatchObject({ caption: 'Mullet', barber: 'Agus', showInMarquee: true });
+  });
+
+  it('galleryAccessibleName: gaya + by barber; gaya saja; barber tanpa nama gaya memakai gaya rambut; tanpa keduanya = deskripsi foto', () => {
+    const image = { alt: 'Deskripsi foto' };
+    expect(galleryAccessibleName({ caption: 'Mullet', barber: 'Agus', styleCategory: 'Crop', image })).toBe('Mullet by Agus');
+    expect(galleryAccessibleName({ caption: 'Mullet', styleCategory: 'Crop', image })).toBe('Mullet');
+    expect(galleryAccessibleName({ barber: 'Agus', styleCategory: 'Fade', image })).toBe('Fade by Agus');
+    expect(galleryAccessibleName({ styleCategory: 'Lainnya', image })).toBe('Deskripsi foto');
+    expect(galleryAccessibleName({ caption: 'Mullet', barber: 'Agus', styleCategory: 'Crop', image })).not.toBe('');
+  });
+
+  it('Pages CMS: showLabel boolean default menyala dengan label & deskripsi sesuai permintaan', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { parse } = await import('yaml');
+    const cfg = parse(readFileSync('.pages.yml', 'utf8')) as { content: { path: string; fields: { name: string; label?: string; type: string; default?: unknown; description?: string }[] }[] };
+    const f = cfg.content.find((c) => c.path === 'src/content/gallery.json')!.fields.find((x) => x.name === 'showLabel')!;
+    expect(f).toMatchObject({ type: 'boolean', default: true, label: 'Tampilkan label (gaya & barber)' });
+    expect(f.description).toBe('Matikan bila tulisan gaya dan nama barber sudah ada di dalam gambar, supaya tidak dobel. Deskripsi foto tetap wajib diisi.');
   });
 });

@@ -22,6 +22,16 @@ export const galleryCopy: GalleryCopy = {
   ],
 };
 
+/**
+ * Nama aksesibel tombol kartu bila label visual disembunyikan (showLabel mati): "<nama gaya> by <barber>" bila nama gaya
+ * atau barber diisi; kalau tidak, deskripsi foto. Satu string utuh (dipakai sebagai aria-label), jadi tidak terbaca dua kali.
+ */
+export function galleryAccessibleName(item: Pick<GalleryItem, 'caption' | 'styleCategory' | 'barber'> & { image: { alt: string } }): string {
+  if (!item.caption && !item.barber) return item.image.alt;
+  const { title, by } = galleryLabel(item);
+  return [title, by].filter(Boolean).join(' ');
+}
+
 /** Label kartu galeri: baris 1 = nama gaya (caption; kosong → gaya rambut), baris 2 = "by <barber>" bila diisi */
 export function galleryLabel(item: Pick<GalleryItem, 'caption' | 'styleCategory' | 'barber'>): { title: string; by?: string } {
   return { title: item.caption ?? item.styleCategory ?? '', by: item.barber ? `by ${item.barber}` : undefined };

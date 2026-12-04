@@ -4,7 +4,7 @@ import { useContent } from '@/lib/useContent';
 import { useSite } from '@/lib/SiteContext';
 import { asset } from '@/lib/asset';
 import { fillTemplate } from '@/lib/whatsapp';
-import { galleryLabel } from '@/content/gallery';
+import { galleryAccessibleName, galleryLabel } from '@/content/gallery';
 import type { BeforeAfter as BeforeAfterItem, GalleryItem, SocialLink } from '@/types';
 import { Section } from '@/components/ui/Section';
 import { SectionState } from '@/components/ui/SectionState';
@@ -93,13 +93,17 @@ export function Gallery() {
 function GalleryTile({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) {
   const labelId = useId();
   const { title, by } = galleryLabel(item);
+  // showLabel mati: tanpa kotak label; nama tombol = aria-label (tetap ada, tidak diulang karena tidak ada teks visual)
+  const name = item.showLabel ? { 'aria-labelledby': labelId } : { 'aria-label': galleryAccessibleName(item) };
   return (
-    <button type="button" className={styles.tile} data-focus={item.focus} onClick={onOpen} aria-haspopup="dialog" aria-labelledby={labelId}>
+    <button type="button" className={styles.tile} data-focus={item.focus} data-label={item.showLabel ? 'on' : 'off'} onClick={onOpen} aria-haspopup="dialog" {...name}>
       <ResponsiveImage image={item.image} className={styles.tileImg} />
-      <span id={labelId} className={styles.label}>
-        <span className={styles.labelTitle}>{title}</span>{' '}
-        {by && <span className={styles.labelBy}>{by}</span>}
-      </span>
+      {item.showLabel && (
+        <span id={labelId} className={styles.label}>
+          <span className={styles.labelTitle}>{title}</span>{' '}
+          {by && <span className={styles.labelBy}>{by}</span>}
+        </span>
+      )}
       <span className={styles.arrow} aria-hidden="true">
         <Icon name="arrow" size={14} strokeWidth={2} />
       </span>
@@ -190,7 +194,7 @@ function Lightbox({ items, index, onIndexChange, onClose }: LightboxProps) {
         </div>
         <figure className={styles.lbFigure}>
           <img src={asset(item.fullSrc ?? item.image.src)} alt={item.image.alt} width={item.image.width} height={item.image.height} />
-          {(item.caption || item.barber) && (
+          {item.showLabel && (item.caption || item.barber) && (
             <figcaption>
               {item.caption}
               {item.caption && item.barber && ' '}

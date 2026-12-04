@@ -194,8 +194,9 @@ Kartu lama yang disembunyikan (Tampilkan mati, tidak dihapus): *Haircut + Wash, 
 5. **Nama gaya** (opsional), mis. `Mullet`: tampil tebal di label kotak gelap di kiri bawah kartu, saat foto diperbesar, dan sebagai label kecil di kolom foto berjalan. **Bila dikosongkan**, label memakai **Gaya rambut** (mis. "Fade").
 6. **Barber** (opsional): pilih barber yang mengerjakan gaya ini dari daftar. Label kartu menjadi `Mullet by Agus` (nama gaya di baris pertama, "by Agus" di baris kecil di bawahnya), dan "by Agus" juga tampil saat foto diperbesar. **Bila dikosongkan**, label hanya memuat nama gaya, tanpa "by ...". Daftar diambil dari menu **Barber**; barber yang baru ditambahkan muncul di daftar beberapa menit setelah disimpan (disinkronkan otomatis, sama seperti pilihan Penulis di Tips & Trik). Barber yang dimatikan dari website tetap bisa dipilih dan tetap tampil di label.
 7. **Titik fokus**: bagian foto yang dipertahankan saat foto dipotong agar pas di kartu: **atas** (bawaan, kepala/wajah tetap terlihat), **tengah**, atau **bawah**.
-8. **Tampilkan di kolom foto berjalan** (bawaan menyala): lihat di bawah.
-9. **Save**.
+8. **Tampilkan label (gaya & barber)** (bawaan menyala): **matikan hanya bila tulisan gaya dan nama barber sudah ada di dalam gambar** (mis. foto desain yang sudah bertulisan), supaya tidak tampil dobel. Bila dimatikan, kotak label di kartu, keterangan di foto yang diperbesar, dan label kecil di kolom foto berjalan hilang untuk foto itu. **Deskripsi foto tetap wajib diisi**, dan Nama gaya, Barber, dan Gaya rambut boleh tetap diisi: datanya dipakai sebagai nama tombol untuk pembaca layar. Foto yang sudah ada tidak berubah (tetap berlabel).
+9. **Tampilkan di kolom foto berjalan** (bawaan menyala): lihat di bawah.
+10. **Save**.
 
 Foto yang sudah ada tidak perlu diubah: tanpa Barber, kartunya hanya menampilkan nama gaya. Kolom foto berjalan di section Lokasi tidak menampilkan nama barber.
 
