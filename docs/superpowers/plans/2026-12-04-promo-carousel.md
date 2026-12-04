@@ -40,7 +40,7 @@
 - `src/components/sections/KabarPromoPanel.tsx` + `.module.css`: pasang atribut a11y, ref lintasan, kontrol; CSS carousel menggantikan grid 2 kolom.
 - `scripts/kabar.ts`, `scripts/vite-content-plugin.ts`: hanya komentar "maks. 3" → 5.
 - `e2e/fixtures/content.ts`: tambah dua promo (lihat Task 4). `e2e/kabar.spec.ts`, `tests/*`: perbarui dan tambah tes.
-- `docs/panduan-admin.md` (baris "Maksimal 3 kartu"), deskripsi `showKabarPromoPanel` di `.pages.yml` (hanya teks; validasi skema Pages CMS bila disentuh).
+- `docs/panduan-admin.md` (baris "Maksimal 3 kartu"). `.pages.yml` TIDAK disentuh (deskripsi `showKabarPromoPanel` masih "maksimal 3 kartu": usang, dilaporkan sebagai tindak lanjut karena validasi skema asli Pages CMS tidak bisa diulang dari repo).
 
 ## Fokus review (kasus yang mudah terlewat)
 
@@ -83,7 +83,7 @@
 
 **Files:** `e2e/fixtures/content.ts`, `e2e/kabar.spec.ts`.
 
-- [ ] Fixture (dilaporkan): tambah `promoLima` (semua cabang) dan `promoEnam` (hanya Bogor), `validUntil: '2099-01-15'` (sebelum jam uji April 2099, jadi jumlah di tes jam 2099 tidak berubah). Hasil: tanpa cabang = 6 promo (potong 5), Cibubur = 5, Bogor = 4. Perbarui komentar fixture, daftar `ACTIVE`/`PUBLISHED`, dan angka keras yang terdampak.
+- [ ] Fixture (dilaporkan): tambah SATU promo, `promoLima` (semua cabang), `validUntil: '2099-01-15'` (sebelum jam uji April 2099, jadi jumlah di tes jam 2099 tidak berubah). Hasil: tanpa cabang = 5, Cibubur = 5, Bogor = 3. Kasus > 5 hanya diuji di unit (potong 5 + HTML statis 5). Perbarui komentar fixture, daftar `ACTIVE`, dan urutan di tes `/kabar/` & kotak cabang.
 - [ ] Tes e2e (hp & desktop): carousel muncul untuk ≥ 2 dan tidak untuk 1 (Bogor, jam Juli 2099); jumlah slide dan titik = kartu terlihat per cabang; panah menggeser dan nonaktif di ujung; titik menggeser dan `aria-current` ikut; ArrowRight di lintasan; fokus Tab ke tautan slide 2 menggulirkannya; label a11y (`carousel`, "n dari N", tombol); `reducedMotion: 'no-preference'` memakai scroll halus dan `reduce` tanpa animasi; slide sama tinggi; pra-paint maks. 5 sejak frame pertama; ganti cabang mengembalikan indeks 0; CLS tetap 0 (tes yang ada). Perbarui tes tata letak lama (grid 2 kolom) dan "maks. 3".
 - [ ] Jalankan `npx playwright test e2e/kabar.spec.ts`; commit.
 

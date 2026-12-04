@@ -127,9 +127,9 @@ test('/kabar/: saring cabang & jenis', async ({ page }) => {
   const select = page.locator('main select');
   await select.selectOption(E2E_BRANCHES.cibubur.slug);
   // Cibubur: item Bogor saja (acara di cabang Bogor, acara lewat Bogor) tersembunyi; "semua" & Cibubur tetap
-  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraTempatLain, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur, ...NEWS, K.promoLewat]));
+  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraTempatLain, K.promoLima, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur, ...NEWS, K.promoLewat]));
   await select.selectOption(E2E_BRANCHES.bogor.slug);
-  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoSemua, K.promoDua, K.promoAkanDatang, ...NEWS, ...ENDED]));
+  expect(await visibleTitles(page, 'main')).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoLima, K.promoSemua, K.promoDua, K.promoAkanDatang, ...NEWS, ...ENDED]));
 
   await select.selectOption('');
   const kinds = page.getByRole('group', { name: 'Jenis' });
@@ -139,7 +139,7 @@ test('/kabar/: saring cabang & jenis', async ({ page }) => {
   // Grup tanpa item terlihat ikut tersembunyi
   await expect(group(page, GROUPS.news)).toBeHidden();
   await kinds.getByRole('button', { name: 'Promo', exact: true }).click();
-  expect(await visibleTitles(page, 'main')).toEqual(titles([K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur, K.promoLewat]));
+  expect(await visibleTitles(page, 'main')).toEqual(titles([K.promoLima, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur, K.promoLewat]));
   await kinds.getByRole('button', { name: 'Semua', exact: true }).click();
   expect(await visibleTitles(page, 'main')).toEqual(titles([...ACTIVE, ...NEWS, ...ENDED]));
 });
@@ -242,12 +242,12 @@ test('detail yang sudah berakhir: 200, label berakhir, tanpa tombol WhatsApp', a
 test('kotak "Promo & acara" di halaman cabang: aktif & akan datang untuk cabang itu atau semua, tanpa yang berakhir', async ({ page }) => {
   await open(page, `/cabang/${E2E_BRANCHES.cibubur.slug}/`);
   await expect(boxOf(page)).toBeVisible();
-  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraTempatLain, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur]));
+  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraTempatLain, K.promoLima, K.promoCibubur2, K.promoSemua, K.promoDua, K.promoAkanDatang, K.promoCibubur]));
   await expect(boxOf(page).getByRole('listitem').filter({ hasText: K.promoAkanDatang.title })).toContainText('Mulai 1 Januari 2099');
   await expect(boxOf(page).getByRole('link', { name: new RegExp(K.promoCibubur.title) })).toHaveAttribute('href', detail(K.promoCibubur));
 
   await open(page, `/cabang/${E2E_BRANCHES.bogor.slug}/`);
-  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoSemua, K.promoDua, K.promoAkanDatang]));
+  expect(await boxOf(page).locator('li h3').allTextContents()).toEqual(titles([K.acaraCabang, K.acaraTempatLain, K.promoLima, K.promoSemua, K.promoDua, K.promoAkanDatang]));
   await expect(boxOf(page)).not.toContainText(K.promoCibubur.title);
   await expect(boxOf(page)).not.toContainText(K.draf.title);
   await expect(page.locator('main')).toHaveCount(1);
@@ -350,6 +350,8 @@ test('per cabang (jam 1 April 2099): Bogor tanpa promo khusus Cibubur; Cibubur m
   expect(wa.number).toBe(cibubur.whatsappNumber);
   const img = card.getByRole('img', { name: K.promoCibubur.imageAlt });
   await expect(img).toBeVisible();
+  // Slide ke-3 di luar tampilan: gambar lazy baru termuat setelah slide mendekat
+  await img.scrollIntoViewIfNeeded();
   await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   await expect(img).toHaveAttribute('width', '800');
   await expect(img).toHaveAttribute('height', '1000');
