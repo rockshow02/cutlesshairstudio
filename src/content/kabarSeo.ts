@@ -31,8 +31,8 @@ export const kabarBannerVisible = (settings: { showKabar?: boolean | null; showK
 export const kabarPromoPanelVisible = (settings: { showKabar?: boolean | null; showKabarPromoPanel?: boolean | null }): boolean =>
   kabarVisible(settings) && settings.showKabarPromoPanel === true;
 
-/** Maksimal kartu di panel promo beranda; selebihnya lewat tautan "Lihat semua promo" */
-export const PROMO_PANEL_MAX = 3;
+/** Maksimal slide di panel promo beranda (carousel bila ≥ 2); selebihnya lewat tautan "Lihat semua promo" */
+export const PROMO_PANEL_MAX = 5;
 
 /** Aturan _redirects (Cloudflare Workers static assets) saat halaman Kabar mati */
 export function kabarRedirects(visible: boolean): string[] {
