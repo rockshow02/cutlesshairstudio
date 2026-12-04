@@ -6,7 +6,7 @@ kind: Promo
 branches:
   - cibubur
 summary: CIBUBUR KUI
-image: /uploads/kabar/gemini-generated-image-5st25h5st25h5st2.jpg
+image: /uploads/kabar/gemini-generated-image-5st25h5st25h5st2.webp
 imageAlt: katanya faktanya
 status: Terbit
 validFrom: 2026-12-04
