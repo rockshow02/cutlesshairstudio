@@ -9,7 +9,7 @@ summary: >-
   Oktober–22 November 2026. Seberang Pom Bensin Shell, Jl. Alternatif Cibubur.
 image: /uploads/kabar/whatsapp-image-2026-12-03-at-20-27-12.webp
 imageAlt: Hairstylist merapikan pompadour pelanggan di kursi barber
-waLabel: Booking Haircut 50K di Cibubur
+waLabel: Booking Haircut 80K di Cibubur
 status: Terbit
 validFrom: 2026-11-22
 validUntil: 2027-03-22
