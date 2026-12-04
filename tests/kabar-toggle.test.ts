@@ -147,12 +147,15 @@ describe('panel promo beranda di ringkasan statis (Tampilkan Kabar + Tampilkan p
     expect(html).not.toContain('<script>');
   });
 
-  it('HTML statis memuat maks. 3 promo (tampilan tanpa cabang pilihan), tanpa tanggal terbit', () => {
-    const lebih = [PROMO_BOGOR, PROMO_CIBUBUR, PROMO_SEMUA, item({ slug: 'promo-empat', kind: 'Promo', branches: ['semua'], validUntil: '2027-06-30' })];
+  it('HTML statis memuat maks. 5 slide (tampilan tanpa cabang pilihan), tanpa tanggal terbit dan tanpa kontrol carousel', () => {
+    const lebih = [PROMO_BOGOR, PROMO_CIBUBUR, PROMO_SEMUA, ...['empat', 'lima', 'enam'].map((n, i) => item({ slug: `promo-${n}`, kind: 'Promo', branches: ['semua'], validUntil: `2027-06-${30 - 2 + i}` }))];
     const html = homeBody(bundleWithPanel(true, true), lebih, NOW);
-    expect(html.match(/<li /g)).toHaveLength(3);
-    expect(html).not.toContain('promo-empat');
+    expect(html.match(/<li /g)).toHaveLength(5);
+    expect(html).toContain('promo-lima');
+    expect(html).not.toContain('promo-enam');
     expect(html).not.toContain('<time');
+    expect(html).not.toContain('<button');
+    expect(html).not.toContain('aria-roledescription');
   });
 
   it('panel tepat sesudah hero dan SEBELUM banner; banner tetap ada bila toggle-nya menyala, tidak ada bila mati', () => {

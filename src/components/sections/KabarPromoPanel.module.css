@@ -1,4 +1,5 @@
-/* Panel promo beranda: kartu grid 2 kolom (desktop) / tumpuk (HP); poster tampil UTUH (contain), tanpa layout shift */
+/* Panel promo beranda: 1 promo = satu kartu; ≥ 2 = carousel scroll-snap (satu slide per tampilan, tanpa autoplay).
+   Kartu: poster kiri + teks kanan (desktop) / ditumpuk (HP); poster tampil UTUH (contain), tanpa layout shift */
 .section {
   border-bottom: 1px solid var(--c-line-light);
 }
@@ -16,6 +17,29 @@
 }
 .grid > li {
   min-width: 0;
+}
+
+/* Carousel (≥ 2 slide): lintasan geser horizontal, tiap slide selebar lintasan; baris grid = slide tertinggi → tinggi sama rata.
+   Semua slide ada di DOM sejak render pertama, jadi tinggi tidak berubah (tanpa CLS). */
+.grid:not([data-count='1']) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.grid:not([data-count='1'])::-webkit-scrollbar {
+  display: none;
+}
+.grid:not([data-count='1']) > li {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.grid:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 4px;
 }
 
 .card {
@@ -101,17 +125,11 @@
 }
 
 @media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* Satu promo: kartu selebar kontainer; poster kiri (dipusatkan vertikal, tanpa ruang kosong di bawah), teks kanan */
-  .grid[data-count='1'] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .grid[data-count='1'] .card[data-has-image] {
+  /* Kartu bergambar (1 promo atau slide carousel): poster kiri (dipusatkan vertikal, tanpa ruang kosong di bawah), teks kanan */
+  .card[data-has-image] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
-  .grid[data-count='1'] .media {
+  .card[data-has-image] .media {
     display: grid;
     align-content: center;
   }

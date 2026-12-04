@@ -1,0 +1,76 @@
+/* Kontrol carousel panel promo: panah + titik. Panah disembunyikan di layar sentuh (geser jari + titik cukup). */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(165, 151, 137, 0.45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-bone);
+  cursor: pointer;
+}
+.arrow:hover:not(:disabled) {
+  border-color: var(--c-sand-light);
+  color: var(--c-sand-light);
+}
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.prev svg {
+  transform: scaleX(-1);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+}
+
+/* Titik 8 px di dalam area klik 24 px (44 px di layar sentuh) */
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(242, 239, 234, 0.35);
+}
+.dot[aria-current='true']::before {
+  width: 20px;
+  background: var(--c-sand-light);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .arrow {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .dot {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dot::before {
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+}
