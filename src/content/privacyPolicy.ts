@@ -17,6 +17,8 @@ export interface PrivacyFacts {
   whatsapp: string;
   /** Email situs; kosong → hanya WhatsApp */
   email: string;
+  /** Halaman /review/ memuat widget SociableKIT (toggle aktif DAN ID widget terisi); mati → butir tentang widget tidak tampil */
+  reviewWidget?: boolean;
 }
 
 export interface PrivacySection {
@@ -54,6 +56,11 @@ export function privacySections(f: PrivacyFacts): PrivacySection[] {
         'Statistik kunjungan (Cloudflare Web Analytics). Layanan ini tidak memakai cookie dan hanya menghasilkan statistik kunjungan agregat, misalnya jumlah kunjungan dan halaman yang dibuka.',
         'Hitungan klik tombol WhatsApp. Setiap klik menambah satu angka di penghitung harian. Kolom yang disimpan hanya: tanggal, jenis tombol, cabang, kapster (bila tombol kapster), halaman asal, asal kunjungan (misalnya Google, Instagram, atau langsung), dan jumlah klik. Kami tidak menyimpan alamat IP, nomor HP, isi pesan, cookie, atau ID pengunjung.',
         'Percakapan WhatsApp. Percakapan terjadi di aplikasi WhatsApp, bukan di website ini, dan tunduk pada kebijakan privasi WhatsApp. Website tidak melihat atau menyimpan isi pesan Anda.',
+        ...(f.reviewWidget
+          ? [
+              'Halaman Review. Halaman /review/ memuat widget ulasan Google dari SociableKIT, layanan pihak ketiga, hanya setelah Anda menggulir ke widget. Karena itu data teknis kunjungan Anda dapat diterima SociableKIT, dan atas data itu berlaku kebijakan privasi SociableKIT.',
+            ]
+          : []),
         'Ulasan Google. Untuk membalas ulasan pelanggan, kami membaca nama pengulas, jumlah bintang, isi ulasan, dan waktu ulasan dari Google Business Profile melalui API resmi Google. Data itu disimpan untuk keperluan membalas ulasan dan tidak dibagikan ke pihak lain.',
         'Video Instagram. Video Instagram di website hanya dimuat setelah Anda menekan tombol putar. Sejak itu berlaku kebijakan privasi Instagram/Meta atas pemutaran tersebut.',
         'Preferensi tampilan. Website menyimpan beberapa pengaturan tampilan di penyimpanan peramban Anda, misalnya pengumuman yang sudah ditutup dan intro yang sudah tampil. Data ini tetap di perangkat Anda dan tidak dikirim ke kami.',

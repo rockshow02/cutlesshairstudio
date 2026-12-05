@@ -136,6 +136,48 @@ export const E2E_SHOE_CARE = {
   menuUrl: 'https://drive.google.com/file/d/uji-daftar-menu/view',
 } as const;
 
+/**
+ * Halaman Review uji (widget SociableKIT di-stub e2e dengan page.route; tidak pernah ke jaringan asli). Tiga keadaan:
+ * build bawaan = toggle MATI; varian "uniform" = aktif + ID widget + cabang sumber; varian "review-kosong" = aktif, ID kosong.
+ * ID di sini hanya data uji, bukan ID widget asli.
+ */
+export const E2E_REVIEW = {
+  widgetId: '31415926',
+  branchSlug: 'cibubur',
+  googleUrl: 'https://www.google.com/maps/place/e2e-ulasan-uji',
+  scriptUrl: 'https://widgets.sociablekit.com/google-reviews/widget.js',
+};
+function reviewPageSettings(variant?: string): Json {
+  if (variant === 'uniform' || variant === 'testimoni') return { showReviewPage: true, reviewWidgetId: E2E_REVIEW.widgetId, reviewWidgetBranch: E2E_REVIEW.branchSlug };
+  if (variant === 'review-kosong') return { showReviewPage: true, reviewWidgetId: '', reviewWidgetBranch: '' };
+  return { showReviewPage: false, reviewWidgetId: '', reviewWidgetBranch: '' };
+}
+
+/**
+ * Testimoni uji (data uji, BUKAN ulasan asli). Hanya varian "testimoni" (halaman /review/ aktif + ID widget → tombol ke
+ * /review/) dan "review-kosong" (ID kosong → tombol ke link Google) menyalakan section Testimoni; varian lain tidak.
+ * Urutan di berkas sengaja diacak; yang tampil = 5 aktif pertama menurut Urutan (E2E_TESTIMONIALS.shown).
+ */
+const testimonial = (author: string, rating: number, order: number, isActive = true) => ({ author, rating, text: `Ulasan uji dari ${author}. Teks ini hanya data uji e2e.`, source: 'Google', order, isActive });
+export const E2E_TESTIMONIALS = {
+  shown: ['Pengulas Uji Satu', 'Pengulas Uji Dua', 'Pengulas Uji Tiga', 'Pengulas Uji Empat', 'Pengulas Uji Lima'],
+  /** Aktif tetapi di luar 5 pertama */
+  overflow: ['Pengulas Uji Enam', 'Pengulas Uji Tujuh'],
+  /** Urutan terkecil tetapi dimatikan */
+  inactive: 'Pengulas Uji Nonaktif',
+};
+const testimonialsFixture = (): Json[] => [
+  testimonial('Pengulas Uji Tujuh', 5, 70),
+  testimonial('Pengulas Uji Dua', 4, 20),
+  testimonial('Pengulas Uji Satu', 5, 10),
+  testimonial('Pengulas Uji Enam', 3, 60),
+  testimonial('Pengulas Uji Empat', 5, 40),
+  testimonial('Pengulas Uji Nonaktif', 5, 5, false),
+  testimonial('Pengulas Uji Tiga', 3, 30),
+  testimonial('Pengulas Uji Lima', 4, 50),
+];
+const showsTestimonials = (variant?: string) => variant === 'testimoni' || variant === 'review-kosong';
+
 /** Cuci Sepatu uji. variant "uniform": tanpa Logo hero (judul hero = nama partner sebagai teks) */
 function shoeCareFixture(variant?: string): Json {
   const photo = existingPhoto();
@@ -248,6 +290,27 @@ const E2E_SERVICES = [
   { name: 'Coloring', description: 'Pewarnaan rambut uji.', icon: 'color', pricingCategory: 'Special Treatment' },
   { name: 'Woman Haircut', description: 'Potong rambut wanita uji.', icon: 'scissors', pricingCategory: 'Woman Haircut & Treatment' },
 ];
+
+/**
+ * Foto galeri uji (alt "Foto galeri uji N" menurut urutan): 1 nama gaya + barber; 2 nama gaya saja; 3 nama gaya sangat panjang
+ * + barber (uji ellipsis); 4 tanpa nama gaya (label = gaya rambut "Fade") & tanpa barber. Nama barber = E2E_BARBERS.
+ */
+export const E2E_GALLERY = [
+  { caption: 'Mullet Uji', barber: 'Barber Uji Satu', styleCategory: 'Crop' },
+  { caption: 'Fade Uji', styleCategory: 'Fade' },
+  { caption: 'Nama gaya uji yang sengaja dibuat sangat panjang sekali agar harus dipotong dengan ellipsis oleh kartu', barber: 'Barber Uji Dua', styleCategory: 'Lainnya' },
+  { styleCategory: 'Fade' },
+] as const;
+
+/**
+ * Foto galeri uji dengan showLabel: false (tulisan gaya/barber dianggap sudah ada di gambar), ditambahkan SESUDAH
+ * E2E_GALLERY: [0] punya nama gaya + barber (nama aksesibel "<gaya> by <barber>"), [1] tanpa keduanya (nama aksesibel =
+ * deskripsi foto "Foto galeri uji 6").
+ */
+export const E2E_GALLERY_NO_LABEL = [
+  { caption: 'Tulisan Dalam Gambar Uji', barber: 'Barber Uji Satu', styleCategory: 'Crop' },
+  { styleCategory: 'Fade' },
+] as const;
 
 /** Pengumuman uji (varian uniform): khusus Cibubur lebih dulu, lalu untuk semua cabang */
 export const E2E_ANNOUNCEMENTS = [
@@ -442,16 +505,17 @@ export function applyE2EFixtures(file: string, data: unknown, variant?: string):
       ],
     };
   }
+  if (file === 'testimonials.json' && showsTestimonials(variant)) return testimonialsFixture();
   if (file === 'hero.json') return { ...(data as Json), primaryCtaLabel: E2E_HERO_CTA };
   if (file === 'settings.json') {
     // Toggle & nama usaha tetap (tata letak beranda & selector tidak ikut berubah saat admin mengubahnya di CMS)
-    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showTestimonials: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif' };
+    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: showsTestimonials(variant), showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif', ...reviewPageSettings(variant), stats: { ...((data as Json).stats as Json), reviewsUrl: E2E_REVIEW.googleUrl, ...(showsTestimonials(variant) ? { showRating: false, showReviewCount: false } : {}) } };
   }
   // Promo bertanggal (tampil/tidak tergantung jam) → tidak ada di build uji. Pengumuman tanpa tanggal hanya di varian
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.
   if (file === 'promos.json') return [];
   if (file === 'announcements.json') return variant === 'uniform' ? E2E_ANNOUNCEMENTS.map((a) => ({ ...a, isActive: true })) : [];
-  if (file === 'gallery.json') return [1, 2, 3, 4].map((n) => ({ image: existingPhoto(), altText: `Foto galeri uji ${n}`, caption: `Galeri uji ${n}`, styleCategory: 'Lainnya', focalPoint: 'atas', showInMarquee: true, isActive: true, order: n * 10 }));
+  if (file === 'gallery.json') return [...E2E_GALLERY.map((g) => ({ ...g, showLabel: true })), ...E2E_GALLERY_NO_LABEL.map((g) => ({ ...g, showLabel: false }))].map((g, i) => ({ image: existingPhoto(), altText: `Foto galeri uji ${i + 1}`, ...g, focalPoint: 'atas', showInMarquee: true, isActive: true, order: (i + 1) * 10 }));
   if (file === 'services.json') return E2E_SERVICES.map((c, i) => ({ ...c, isActive: true, order: (i + 1) * 10 }));
   if (file === 'products.json') return E2E_PRODUCTS.map((p, i) => ({ ...p, image: existingPhoto(), inStock: true, isActive: true, order: (i + 1) * 10 }));
   if (file === 'pricing.json') return (variant === 'uniform' ? uniformPricing() : [...E2E_PRICING]).map((p, i) => ({ isActive: true, ...p, order: (i + 1) * 10 }));
@@ -475,7 +539,13 @@ export const E2E_KABAR_POSTER = '/uploads/kabar/poster-tegak-uji.webp';
  * (Tampilkan Kabar & Tampilkan banner aktif); build bawaan: mati → /kabar/ 301 ke beranda. Tanggal tetap:
  * 2020 = sudah berakhir, 2099 = aktif / akan datang (tidak pernah relatif terhadap hari ini).
  * - `promoCibubur`: berlangsung, hanya Cibubur (satu tombol WhatsApp ke nomor Cibubur)
- * - `promoCibubur`: dengan poster TEGAK 4:5 (E2E_KABAR_POSTER); `promoDua`: berlangsung, Bogor + Cibubur (dua tombol)
+ * - `promoCibubur`: dengan poster TEGAK 4:5 (E2E_KABAR_POSTER); `promoCibubur2`: foto MENDATAR 16:9 (E2E_KABAR_IMAGE); `promoDua`: berlangsung, Bogor + Cibubur (dua tombol)
+ * - `promoCibubur2` (sampai 2099-02-28, hanya Cibubur) & `promoSemua` (sampai 2099-03-31, semua cabang, teks tombol "Klaim Promo Uji"):
+ *   berlangsung; bersama promoDua & promoCibubur ada 5 promo berlangsung dengan promoLima (panel beranda memuat maks. 5 slide; HTML statis memuat 5 pertama,
+ *   termasuk kartu khusus Cibubur untuk menguji saringan pra-paint). Jam browser 1 April 2099 → sisa 3 (Dua, AkanDatang yang baru
+ *   mulai, Cibubur); 1 Juli 2099 → 2 (AkanDatang, Cibubur)
+ * - `promoLima`: semua cabang, sampai 2099-01-15 (sudah lewat di jam uji April/Juli 2099, jadi jumlah di tes jam itu tidak berubah).
+ *   Ia membuat tanpa cabang & Cibubur tepat 5 slide (batas panel = carousel 5 slide); Bogor 3 slide. Kasus > 5 diuji di unit.
  * - `promoAkanDatang`: semua cabang, mulai 2099-01-01 ("Mulai …")
  * - `acaraCabang`: Di cabang Bogor, 20 Desember 2099 (acara terdekat → urutan pertama & banner beranda)
  * - `acaraTempatLain`: Tempat lain, semua cabang (pemilih cabang), pengisi acara (performer), tautan pendaftaran https
@@ -488,6 +558,9 @@ export const E2E_KABAR = {
   kabarGambar: { slug: 'kabar-uji-bergambar', title: 'Kabar Uji Bergambar', summary: 'Ringkasan kabar uji bergambar.', kind: 'Kabar', branches: ['semua'], publishedAt: '2026-10-02', image: E2E_KABAR_IMAGE, imageAlt: 'Foto kabar uji' },
   promoCibubur: { slug: 'promo-uji-cibubur', title: 'Promo Uji Cibubur', summary: 'Ringkasan promo uji khusus Cibubur.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-03', validUntil: '2099-12-31', image: E2E_KABAR_POSTER, imageAlt: 'Poster promo uji (tegak)' },
   promoDua: { slug: 'promo-uji-dua-cabang', title: 'Promo Uji Dua Cabang', summary: 'Ringkasan promo uji dua cabang.', kind: 'Promo', branches: ['bogor-bantarjati', 'cibubur'], publishedAt: '2026-10-04', validFrom: '2026-10-01', validUntil: '2099-06-30' },
+  promoCibubur2: { slug: 'promo-uji-khusus-cibubur-dua', title: 'Promo Uji Khusus Cibubur Dua', summary: 'Ringkasan promo uji khusus Cibubur dua.', kind: 'Promo', branches: ['cibubur'], publishedAt: '2026-10-10', validUntil: '2099-02-28', image: E2E_KABAR_IMAGE, imageAlt: 'Foto promo uji (mendatar)' },
+  promoSemua: { slug: 'promo-uji-semua-cabang', title: 'Promo Uji Semua Cabang', summary: 'Ringkasan promo uji semua cabang.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-09', validUntil: '2099-03-31', waLabel: 'Klaim Promo Uji' },
+  promoLima: { slug: 'promo-uji-lima', title: 'Promo Uji Lima', summary: 'Ringkasan promo uji lima.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-11', validUntil: '2099-01-15' },
   promoAkanDatang: { slug: 'promo-uji-akan-datang', title: 'Promo Uji Akan Datang', summary: 'Ringkasan promo uji akan datang.', kind: 'Promo', branches: ['semua'], publishedAt: '2026-10-05', validFrom: '2099-01-01', validUntil: '2099-12-31' },
   promoLewat: { slug: 'promo-uji-lewat', title: 'Promo Uji Lewat', summary: 'Ringkasan promo uji yang sudah lewat.', kind: 'Promo', branches: ['semua'], publishedAt: '2019-12-01', validUntil: '2020-01-01' },
   acaraCabang: { slug: 'acara-uji-di-cabang', title: 'Acara Uji Di Cabang', summary: 'Ringkasan acara uji di cabang Bogor.', kind: 'Acara', branches: ['bogor-bantarjati'], publishedAt: '2026-10-06', startsAt: '2099-12-20T10:00', endsAt: '2099-12-20T15:00', locationType: 'Di cabang' },

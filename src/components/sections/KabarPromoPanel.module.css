@@ -1,0 +1,167 @@
+/* Panel promo beranda: 1 promo = satu kartu; ≥ 2 = carousel scroll-snap (satu slide per tampilan, tanpa autoplay).
+   Kartu: poster kiri + teks kanan (desktop) / ditumpuk (HP); poster tampil UTUH (contain), tanpa layout shift */
+.section {
+  border-bottom: 1px solid var(--c-line-light);
+}
+
+.heading {
+  margin-bottom: var(--space-5);
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.grid > li {
+  min-width: 0;
+}
+
+/* Carousel (≥ 2 slide): lintasan geser horizontal, tiap slide selebar lintasan; baris grid = slide tertinggi → tinggi sama rata.
+   Semua slide ada di DOM sejak render pertama, jadi tinggi tidak berubah (tanpa CLS). */
+.grid:not([data-count='1']) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.grid:not([data-count='1'])::-webkit-scrollbar {
+  display: none;
+}
+.grid:not([data-count='1']) > li {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.grid:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 4px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(165, 151, 137, 0.45);
+  border-radius: var(--radius);
+  background: var(--c-ink-2);
+}
+
+/* Poster utuh sesuai rasio asli (width/height di atribut <img>), tinggi dibatasi; sisa ruang diisi latar buram dari gambar
+   yang sama (.backdrop, dekoratif); warna --c-ink = cadangan sebelum gambar termuat. Latar absolut: tidak memengaruhi tinggi (CLS 0) */
+.media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* scale menutup tepi yang memudar akibat blur */
+  transform: scale(1.2);
+  filter: blur(24px) brightness(0.6);
+}
+.poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 32rem);
+  object-fit: contain;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+}
+
+.kind {
+  align-self: flex-start;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--c-sand);
+  border-radius: 999px;
+  color: var(--c-sand-light);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.title {
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.title a {
+  color: inherit;
+}
+
+.summary {
+  color: var(--c-bone-dim);
+}
+
+.period {
+  font-size: var(--fs-sm);
+  color: var(--c-sand-light);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+/* HP (360 px): tombol penuh lebar ditumpuk, target sentuh ≥ 44 px */
+.actions > a {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+
+.all {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+/* HP: target sentuh ≥ 44 px (sama dengan tombol di kartu) */
+.all > a {
+  min-height: 44px;
+}
+
+@media (min-width: 768px) {
+  /* Kartu bergambar (1 promo atau slide carousel): poster kiri (dipusatkan vertikal, tanpa ruang kosong di bawah), teks kanan */
+  .card[data-has-image] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .card[data-has-image] .media {
+    display: grid;
+    align-content: center;
+  }
+  /* Tinggi slide = slide tertinggi (disengaja); kartu yang lebih pendek meregang mengisi tinggi itu, teks & tombol di tengah */
+  .card[data-has-image] {
+    align-content: stretch;
+  }
+  .card[data-has-image] .body {
+    justify-content: center;
+  }
+  .card[data-has-image] .actions {
+    margin-top: 0;
+  }
+  .actions > a {
+    flex: 0 1 auto;
+  }
+}

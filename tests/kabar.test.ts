@@ -15,6 +15,7 @@ import {
   kabarEndedAtMs,
   kabarForBranch,
   kabarPath,
+  kabarPromoPanelVisible,
   kabarRedirects,
   kabarStartLabel,
   kabarStartMs,
@@ -22,6 +23,8 @@ import {
   kabarVisible,
   mapsUrl,
   parseKabarPath,
+  PROMO_PANEL_MAX,
+  promoPanelItems,
   type KabarSummary,
 } from '../src/content/kabarSeo';
 
@@ -191,5 +194,55 @@ describe('visibilitas & URL', () => {
     expect(formatKabarDate('2026-12-12')).toBe('12 Desember 2026');
     expect(formatKabarDateTime('2026-12-12T10:00')).toBe('12 Desember 2026, 10.00 WIB');
     expect(formatKabarDateTime('2026-12-12 09:05')).toBe('12 Desember 2026, 09.05 WIB');
+  });
+});
+
+describe('panel promo beranda', () => {
+  it('kabarPromoPanelVisible: butuh showKabar DAN showKabarPromoPanel, default mati', () => {
+    expect(kabarPromoPanelVisible({ showKabar: false, showKabarPromoPanel: true })).toBe(false);
+    expect(kabarPromoPanelVisible({ showKabar: true, showKabarPromoPanel: false })).toBe(false);
+    expect(kabarPromoPanelVisible({ showKabar: true })).toBe(false);
+    expect(kabarPromoPanelVisible({ showKabar: true, showKabarPromoPanel: null })).toBe(false);
+    expect(kabarPromoPanelVisible({ showKabar: true, showKabarPromoPanel: true })).toBe(true);
+  });
+
+  const now = t('2026-12-15T12:00:00+07:00');
+  const pA = mk({ slug: 'a', kind: 'Promo', validUntil: '2026-12-31' });
+  const pB = mk({ slug: 'b', kind: 'Promo', branches: ['bandung'], validUntil: '2026-12-20' });
+  const pOpen = mk({ slug: 'open', kind: 'Promo' });
+  const pFuture = mk({ slug: 'future', kind: 'Promo', validFrom: '2026-12-20', validUntil: '2026-12-30' });
+  const pEnded = mk({ slug: 'ended', kind: 'Promo', validUntil: '2026-12-14' });
+  const ev = mk({ slug: 'ev', kind: 'Acara', startsAt: '2026-12-15T10:00', endsAt: '2026-12-15T20:00' });
+  const news = mk({ slug: 'news', kind: 'Kabar' });
+  const all = [news, ev, pEnded, pFuture, pOpen, pA, pB];
+  const slugs = (l: KabarSummary[]) => l.map((k) => k.slug);
+
+  it('hanya Promo yang sedang berlangsung; yang belum mulai, berakhir, Acara, dan Kabar tidak ikut', () => {
+    expect(slugs(promoPanelItems(all, undefined, now))).toEqual(['b', 'a', 'open']);
+  });
+
+  it('tanpa cabang → semua cabang; cabang dipilih → promo cabang itu atau semua', () => {
+    expect(slugs(promoPanelItems(all, 'bandung', now))).toEqual(['b', 'a', 'open']);
+    expect(slugs(promoPanelItems(all, 'jakarta', now))).toEqual(['a', 'open']);
+    expect(promoPanelItems(all, 'jakarta', now).every((k) => k.kind === 'Promo')).toBe(true);
+  });
+
+  it('batas panel 5 slide: lebih dari 5 promo dipotong 5 pertama (validUntil terdekat dulu)', () => {
+    expect(PROMO_PANEL_MAX).toBe(5);
+    const six = ['1', '2', '3', '4', '5', '6'].map((n) => mk({ slug: `p${n}`, kind: 'Promo', validUntil: `2026-12-${20 + Number(n)}` }));
+    expect(slugs(promoPanelItems(six, undefined, now).slice(0, PROMO_PANEL_MAX))).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
+  });
+
+  it('cabang tanpa promo aktif → daftar kosong (panel tersembunyi total)', () => {
+    expect(promoPanelItems([pB, news], 'jakarta', now)).toEqual([]);
+    expect(promoPanelItems([], undefined, now)).toEqual([]);
+  });
+
+  it('batas WIB: berakhir 00:00 WIB hari sesudah validUntil; mulai 00:00 WIB validFrom', () => {
+    expect(slugs(promoPanelItems([pEnded], undefined, t('2026-12-14T23:59:59+07:00')))).toEqual(['ended']);
+    expect(promoPanelItems([pEnded], undefined, t('2026-12-15T00:00:00+07:00'))).toEqual([]);
+    expect(promoPanelItems([pEnded], undefined, t('2026-12-14T17:00:00Z'))).toEqual([]);
+    expect(promoPanelItems([pFuture], undefined, t('2026-12-19T23:59:59+07:00'))).toEqual([]);
+    expect(slugs(promoPanelItems([pFuture], undefined, t('2026-12-20T00:00:00+07:00')))).toEqual(['future']);
   });
 });

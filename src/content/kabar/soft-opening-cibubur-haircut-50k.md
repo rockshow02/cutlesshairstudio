@@ -1,15 +1,15 @@
 ---
 title: "Special Grand Opening Cibubur: Haircut 80K"
-publishedAt: 2026-11-07
+publishedAt: 2026-11-22
 kind: Promo
 branches:
   - cibubur
 summary: >-
-  Promo soft opening Cutless Hair Studio Cibubur: haircut 50K, berlaku 25
-  Oktober–22 November 2026. Seberang Pom Bensin Shell, Jl. Alternatif Cibubur.
+  Promo Grand opening Cutless Hair Studio Cibubur: haircut 80K, berlaku 22
+  November–22 Maret 2027. Seberang Pom Bensin Shell, Jl. Alternatif Cibubur.
 image: /uploads/kabar/whatsapp-image-2026-12-03-at-20-27-12.webp
 imageAlt: Hairstylist merapikan pompadour pelanggan di kursi barber
-waLabel: Booking Haircut 50K di Cibubur
+waLabel: Booking Haircut 80K di Cibubur
 status: Terbit
 validFrom: 2026-11-22
 validUntil: 2027-03-22
@@ -21,7 +21,7 @@ Cutless Hair Studio cabang **Cibubur** resmi grand opening! Untuk merayakannya, 
 
 ## Haircut 80K
 
-- **Periode promo:** 22 November – 22 Maret 2026
+- **Periode promo:** 22 November 2026 – 22 Maret 2027
 - **Cabang:** Cutless Hair Studio Cibubur
 
 ## Lokasi

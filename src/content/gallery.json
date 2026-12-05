@@ -1,82 +1,310 @@
 [
   {
-    "image": "/uploads/gallery/7a4879f1-1f3e-4502-8c54-513909eddfae-1.webp",
-    "altText": "Hairstylist merapikan jenggot dan rambut pelanggan",
-    "styleCategory": "Crop",
-    "caption": "Beard trim & textured crop",
+    "image": "/uploads/gallery/1.webp",
+    "altText": "Modern Mullet",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 0,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/2.webp",
+    "altText": "High Fade",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 2,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/3.webp",
+    "altText": "Design Perm",
+    "styleCategory": "Perming",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 3,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/4.webp",
+    "altText": "Quiff",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 4,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/5.webp",
+    "altText": "Tapper Fade",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 5,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/6.webp",
+    "altText": "Comma hair",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 6,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/7.webp",
+    "altText": "Blow Out Tapper",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 7,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/8.webp",
+    "altText": "Blow out Tapper",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 8,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/9.webp",
+    "altText": "Mullet",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 9,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/10.webp",
+    "altText": "Hair Wrap",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
     "focalPoint": "atas",
     "showInMarquee": true,
     "order": 10,
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/img2854.webp",
-    "altText": "Proses hair tattoo garis di sisi kepala",
+    "image": "/uploads/gallery/11.webp",
+    "altText": "Peek A Boo Hair Color",
     "styleCategory": "Lainnya",
-    "caption": "Hair tattoo",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 11,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/12.webp",
+    "altText": "Wolf Cut",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 11,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/13.webp",
+    "altText": "Coloring Fashion",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 13,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/14.webp",
+    "altText": "Cornrow Braids",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 19,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/15.webp",
+    "altText": "Warrior tapper",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 15,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/16.webp",
+    "altText": "Dreadlocks",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 16,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/17.webp",
+    "altText": "Dreadlocks",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 17,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/18.webp",
+    "altText": "DreadLocks",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 18,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/19.webp",
+    "altText": "Cornrow braids",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 19,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/20.webp",
+    "altText": "Cornrow Braids",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
     "focalPoint": "atas",
     "showInMarquee": true,
     "order": 20,
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/img2849.webp",
-    "altText": "Beberapa hairstylist sedang bekerja di studio",
+    "image": "/uploads/gallery/21.webp",
+    "altText": "Coloring Fashion",
     "styleCategory": "Lainnya",
-    "caption": "Suasana studio",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 21,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/22.webp",
+    "altText": "Coloring Highlight",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 22,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/24.webp",
+    "altText": "Side Swap",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 23,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/23.webp",
+    "altText": "Side Swap",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 24,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/25.webp",
+    "altText": "BlowOut",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 25,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/26.webp",
+    "altText": "Hair Design",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 26,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/27.webp",
+    "altText": "Coloring Fashion",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 27,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/28.webp",
+    "altText": "DreadLocks",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 28,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/29.webp",
+    "altText": "Curly Perm",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
+    "focalPoint": "atas",
+    "showInMarquee": true,
+    "order": 29,
+    "isActive": true
+  },
+  {
+    "image": "/uploads/gallery/30.webp",
+    "altText": "Curly Perm",
+    "styleCategory": "Lainnya",
+    "showLabel": false,
     "focalPoint": "atas",
     "showInMarquee": true,
     "order": 30,
     "isActive": true
   },
   {
-    "image": "/uploads/gallery/img2867.webp",
-    "altText": "Hairstylist membuat fade dengan clipper",
-    "styleCategory": "Fade",
-    "caption": "Fade dengan clipper",
-    "focalPoint": "atas",
-    "showInMarquee": true,
-    "order": 40,
-    "isActive": true
-  },
-  {
-    "image": "/uploads/gallery/img0296-1.webp",
-    "altText": "Pelanggan berbaring saat beard shaping",
+    "image": "/uploads/gallery/31.webp",
+    "altText": "Skin Fade",
     "styleCategory": "Lainnya",
-    "caption": "Beard shaping",
+    "showLabel": false,
     "focalPoint": "atas",
     "showInMarquee": true,
-    "order": 50,
-    "isActive": true
-  },
-  {
-    "image": "/uploads/gallery/img6747.webp",
-    "altText": "Detail perapian jenggot dengan trimmer",
-    "styleCategory": "Lainnya",
-    "caption": "Beard detail",
-    "focalPoint": "atas",
-    "showInMarquee": true,
-    "order": 60,
-    "isActive": true
-  },
-  {
-    "image": "/uploads/gallery/img6913-1.webp",
-    "altText": "Hairstylist memotong taper fade",
-    "styleCategory": "Fade",
-    "caption": "Taper fade",
-    "focalPoint": "atas",
-    "showInMarquee": true,
-    "order": 70,
-    "isActive": true
-  },
-  {
-    "image": "/uploads/gallery/whatsapp-image-2026-10-19-at-40400-pm-1.webp",
-    "altText": "Finishing potongan rambut dengan gunting",
-    "styleCategory": "Lainnya",
-    "caption": "Finishing",
-    "focalPoint": "atas",
-    "showInMarquee": true,
-    "order": 80,
+    "order": 31,
     "isActive": true
   }
 ]

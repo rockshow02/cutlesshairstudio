@@ -199,7 +199,8 @@ const MIN_MARQUEE = 4;
 
 /** Kartu foto: label = keterangan, atau gaya rambut bila keterangan kosong (chip di atas gradasi) */
 function GalleryCard({ item }: { item: GalleryItem }) {
-  const label = item.caption ?? item.styleCategory;
+  // Label visual ikut aturan Galeri: showLabel mati → tanpa keterangan (tulisan sudah ada di gambar)
+  const label = item.showLabel ? (item.caption ?? item.styleCategory) : undefined;
   return (
     <figure className={styles.photo} data-focus={item.focus}>
       <ResponsiveImage image={item.thumb} className={styles.photoImg} />

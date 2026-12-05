@@ -272,4 +272,10 @@ describe('toggle Pengaturan Situs', () => {
     expect(parsed.showKabar).toBe(false);
     expect(parsed.showKabarBanner).toBe(false);
   });
+
+  it('showKabarPromoPanel default false bila kuncinya tidak ada', () => {
+    const { showKabarPromoPanel: _p, ...tanpa } = { ...rawFixture.settings, showKabar: true, showKabarPromoPanel: true };
+    const parsed = (CONTENT_FILES['settings.json'] as unknown as { parse: (v: unknown) => Record<string, unknown> }).parse(tanpa);
+    expect(parsed.showKabarPromoPanel).toBe(false);
+  });
 });

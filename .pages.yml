@@ -4,7 +4,7 @@
 # Setiap "Simpan" = 1 commit ke branch yang dipilih → Cloudflare build & deploy otomatis (±1–2 menit).
 #
 # Skema field harus sama dengan src/content/schema.ts (validasi Zod saat build).
-# Pilihan cabang (blok "@branch-options") disinkronkan otomatis dari src/content/branches.json, pilihan penulis
+# Pilihan cabang (blok "@branch-options") disinkronkan otomatis dari src/content/branches.json, pilihan penulis Tips & Trik dan Barber galeri
 # (blok "@barber-options") dari barbers.json, pilihan layanan (blok "@service-options") dari services.json, dan
 # pilihan item Daftar Harga (blok "@pricing-options") dari pricing.json oleh GitHub Actions (npm run sync-cms).
 # Jangan diedit manual.
@@ -1060,7 +1060,7 @@ content:
         label: Foto
         type: image
         required: true
-        description: "Minimal 1600 px di sisi terpanjang. Foto tegak tampil tinggi, foto lebar tampil lebar (otomatis). Kompres di bawah 1 MB sebelum upload. Dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
+        description: "Minimal 1600 px di sisi terpanjang. Semua foto tampil di kartu tegak seragam (rasio 4:5); bagian yang terpotong diatur lewat Titik fokus. Kompres di bawah 1 MB sebelum upload. Dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
         options:
           media: gallery
           extensions: [jpg, jpeg, png, webp]
@@ -1078,11 +1078,34 @@ content:
         options:
           values: [Fade, Pompadour, Crop, Coloring, Perming, Lainnya]
       - name: caption
-        label: Keterangan singkat
+        label: Nama gaya
         type: string
-        description: "Opsional, tampil saat foto diperbesar dan sebagai label di kolom foto berjalan (section Lokasi). Kosong = label memakai Gaya rambut. Maksimal 120 karakter."
+        description: "Opsional. Nama gaya rambut, mis. \"Mullet\". Tampil tebal di label kartu galeri, saat foto diperbesar, dan di kolom foto berjalan (section Lokasi). Kosong = label memakai Gaya rambut. Maksimal 120 karakter."
         options:
           maxlength: 120
+      - name: barber
+        label: Barber
+        type: select
+        description: "Opsional. Barber yang mengerjakan gaya ini; tampil sebagai \"by <nama>\" di bawah Nama gaya. Kosong = tanpa \"by ...\". Pilihan diambil dari menu Barber."
+        options:
+          # @barber-options-start (diisi otomatis dari barbers.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "Nanan"
+              label: "Nanan"
+            - name: "Agus"
+              label: "Agus"
+            - name: "Soemardi(erte)"
+              label: "Soemardi(erte)"
+            - name: "Edy"
+              label: "Edy"
+            - name: "Chaan"
+              label: "Chaan"
+          # @barber-options-end
+      - name: showLabel
+        label: Tampilkan label (gaya & barber)
+        type: boolean
+        default: true
+        description: "Matikan bila tulisan gaya dan nama barber sudah ada di dalam gambar, supaya tidak dobel. Deskripsi foto tetap wajib diisi."
       - name: focalPoint
         label: Titik fokus
         type: select
@@ -1570,6 +1593,7 @@ content:
     path: src/content/testimonials.json
     format: json
     list: true
+    description: "Di beranda hanya 5 testimoni pertama (menurut Urutan, yang \"Tampilkan di website\" menyala) yang tampil; sisanya tersimpan tetapi tidak tampil. Tombol Lihat semua ulasan di bawahnya menuju halaman /review/ bila halaman itu aktif, selain itu ke link Google di Pengaturan Situs."
     fields:
       - name: author
         label: Nama pemberi ulasan
@@ -1590,7 +1614,7 @@ content:
         label: Isi ulasan
         type: text
         required: true
-        description: "Salin dari ulasan asli. Jangan mengarang ulasan. Maksimal 500 karakter."
+        description: "Salin dari ulasan asli apa adanya. Jangan mengarang, memperbaiki, atau memilih hanya yang bintang 5: campuran bintang yang jujur lebih dipercaya. Maksimal 500 karakter."
         options:
           maxlength: 500
       - name: date
@@ -1608,6 +1632,7 @@ content:
         label: Urutan
         type: number
         default: 0
+        description: "Angka kecil tampil lebih dulu. Hanya 5 pertama menurut Urutan yang tampil di beranda."
         options:
           min: 0
       - name: isActive
@@ -2466,7 +2491,7 @@ content:
         label: Tampilkan section Testimoni
         type: boolean
         default: false
-        description: "Nyalakan setelah ada ulasan asli di menu Testimoni."
+        description: "Nyalakan setelah ada ulasan asli di menu Testimoni. Beranda menampilkan maksimal 5 ulasan (menurut Urutan) dalam carousel; tombol di bawahnya ke halaman /review/ bila Tampilkan halaman Review aktif dan ID widget terisi, selain itu ke link Google."
       - name: showProducts
         label: Tampilkan Produk
         type: boolean
@@ -2487,11 +2512,40 @@ content:
         type: boolean
         default: false
         description: "Hanya berlaku bila Tampilkan Kabar, Promo & Acara aktif. Banner di beranda menaut ke item aktif pertama."
+      - name: showKabarPromoPanel
+        label: Tampilkan panel promo di beranda
+        type: boolean
+        default: false
+        description: "Hanya berlaku bila Tampilkan Kabar, Promo & Acara aktif. Panel di bawah bagian utama beranda berisi promo yang sedang berlangsung (sesuai cabang yang dipilih pengunjung), maksimal 5 slide. Cukup nyalakan salah satu: panel ATAU banner, agar promo tidak tampil dobel. Tersembunyi sendiri bila tidak ada promo aktif."
       - name: showServicePages
         label: Tampilkan halaman layanan
         type: boolean
         default: false
         description: "Nyalakan setelah ada halaman berstatus Terbit di menu Halaman Layanan. Aktif = halaman /layanan/, menu Layanan ke /layanan/, & link Selengkapnya di Daftar Harga dan Kartu Layanan. Mati = semua itu disembunyikan (/layanan/ dialihkan ke beranda)."
+      - name: showReviewPage
+        label: Tampilkan halaman Review
+        type: boolean
+        default: false
+        description: "Nyalakan setelah \"ID widget Review\" di bawah terisi. Aktif = halaman /review/ (ulasan Google lewat widget SociableKIT, dimuat hanya saat pengunjung menggulir ke widget) dan menu Ulasan di menu HP & footer. Mati = halaman dan skrip widget tidak ada sama sekali (/review/ dialihkan ke beranda)."
+      - name: reviewWidgetId
+        label: ID widget Review (SociableKIT)
+        type: string
+        description: "Angka di data-embed-id pada kode embed SociableKIT, mis. 25733790 (lihat panduan admin → Halaman Review). Hanya angka; alamat skrip tidak bisa diubah dari sini. Kosong = halaman hanya berisi tautan ke Google, tanpa widget."
+        pattern:
+          regex: "^(\\d{5,12})?$"
+          message: ID widget hanya berisi angka (5–12 digit), mis. 25733790
+      - name: reviewWidgetBranch
+        label: Cabang sumber widget Review
+        type: select
+        description: "Opsional. Cabang yang ulasannya tampil di widget (sumber widget di SociableKIT); halaman menuliskannya sebagai \"Ulasan Google ... <cabang>\". Kosong = halaman tidak menyebut cabang. Pilih cabang yang SAMA dengan sumber widget."
+        options:
+          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "bogor-bantarjati"
+              label: "Bogor Bantarjati"
+            - name: "cibubur"
+              label: "Cibubur"
+          # @branch-options-end
       - name: reviewReplyMode
         label: Mode balasan ulasan Google
         type: select

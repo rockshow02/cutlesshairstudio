@@ -108,7 +108,9 @@ export interface SiteContent {
   /** Domain resmi tanpa garis miring akhir (settings.json → siteUrl) */
   siteUrl: string;
   /** Section yang bisa dimatikan dari Pengaturan Situs */
-  features: { testimonials: boolean; products: boolean; beforeAfter: boolean; shoeCare: boolean; tips: boolean; servicePages: boolean; kabar: boolean; kabarBanner: boolean };
+  features: { testimonials: boolean; products: boolean; beforeAfter: boolean; shoeCare: boolean; tips: boolean; servicePages: boolean; kabar: boolean; kabarBanner: boolean; kabarPromoPanel: boolean; reviewPage: boolean };
+  /** Halaman /review/ (Pengaturan Situs): ID widget SociableKIT (kosong = tanpa widget), cabang sumber, & tautan ulasan di Google */
+  review: { widgetId: string; branchName?: string; googleUrl?: string };
   /** Preloader (Pengaturan Situs): aktif/tidak + video opsional */
   intro: { enabled: boolean; video?: string };
   priceRange: string;

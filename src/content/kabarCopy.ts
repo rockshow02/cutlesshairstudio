@@ -16,6 +16,14 @@ export const kabarCopy = {
     ended: 'Sudah berakhir',
   },
   box: { title: 'Promo & acara' },
+  /** Panel promo di beranda (tepat di bawah Hero) */
+  promoPanel: {
+    title: 'Promo yang sedang berlangsung',
+    all: 'Lihat semua promo',
+    carouselLabel: 'Daftar promo',
+    slidesLabel: 'Slide promo',
+    slideLabel: (n: number, total: number) => `${n} dari ${total}`,
+  },
   labels: {
     home: 'Beranda',
     published: 'Terbit',
@@ -69,6 +77,18 @@ export function kabarWaButtons(a: KabarArticle, branches: { slug: string; name: 
   const chosen = branches.filter((b) => b.bookable && a.branches.includes(b.slug));
   if (chosen.length === 1) return [{ label, branchSlug: chosen[0].slug }];
   return chosen.map((b) => ({ label: a.waLabel ? `${a.waLabel} (${b.name})` : kabarCopy.cta.branchButton.replace('{branch}', b.name), branchSlug: b.slug }));
+}
+
+/**
+ * Tujuan tombol WhatsApp kartu panel promo beranda (opsi untuk useBooking): 'semua' → {} (cabang pilihan pengunjung,
+ * atau pemilih cabang bila belum memilih); satu cabang bisa booking → langsung cabang itu; 2+ → pemilih cabang dibatasi
+ * cabang promo; tak ada cabang yang bisa booking → undefined (tanpa tombol, sama dengan kabarWaButtons).
+ */
+export function promoPanelWa(a: KabarSummary, branches: { slug: string; bookable: boolean }[]): { branchSlug?: string; allowedSlugs?: string[] } | undefined {
+  if (a.branches.includes(KABAR_ALL_BRANCHES)) return {};
+  const chosen = branches.filter((b) => b.bookable && a.branches.includes(b.slug)).map((b) => b.slug);
+  if (!chosen.length) return undefined;
+  return chosen.length === 1 ? { branchSlug: chosen[0] } : { allowedSlugs: chosen };
 }
 
 /** "Promo telah berakhir" / "Acara telah selesai" / "Mulai <tanggal>" / undefined (sedang berlangsung & Kabar) */

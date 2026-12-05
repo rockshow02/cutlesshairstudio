@@ -28,10 +28,14 @@ const PAGES = [
   `${UNIFORM_URL}/kabar/${E2E_KABAR.acaraCabang.slug}/`,
   `${UNIFORM_URL}/cabang/${E2E_BRANCHES.cibubur.slug}/`,
   `${UNIFORM_URL}/`,
+  // Halaman Review aktif (varian uniform); widget SociableKIT diblokir di bawah
+  `${UNIFORM_URL}/review/`,
 ];
 
 for (const url of PAGES) {
   test(`satu <main> sepanjang pemuatan: ${url.replace(UNIFORM_URL, '[uniform]')}`, async ({ page }) => {
+    // Tidak pernah ke jaringan asli: widget SociableKIT (hanya dimuat di /review/) diblokir
+    await page.route('https://widgets.sociablekit.com/**', (route) => route.abort());
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.addInitScript(() => {

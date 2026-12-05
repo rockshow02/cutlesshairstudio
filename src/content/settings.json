@@ -20,12 +20,16 @@
     "showReviewCount": false,
     "reviewsUrl": "https://maps.app.goo.gl/7aYPRv1HzyUxaGP37"
   },
-  "showTestimonials": false,
+  "showTestimonials": true,
   "showProducts": false,
   "showTips": false,
   "showKabar": true,
-  "showKabarBanner": true,
+  "showKabarBanner": false,
+  "showKabarPromoPanel": true,
   "showServicePages": true,
+  "showReviewPage": true,
+  "reviewWidgetId": "25733790",
+  "reviewWidgetBranch": "cibubur",
   "reviewReplyMode": "Aktif",
   "showBeforeAfter": false,
   "enablePreloader": true

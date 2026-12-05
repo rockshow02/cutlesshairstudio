@@ -188,13 +188,17 @@ Kartu lama yang disembunyikan (Tampilkan mati, tidak dihapus): *Haircut + Wash, 
 ## 3. Upload foto galeri
 
 1. Klik **Galeri** → **Add an entry**.
-2. **Foto**: upload foto hasil potongan. Foto tegak tampil tinggi, foto lebar tampil lebar (otomatis).
-3. **Deskripsi foto** *(wajib)*: jelaskan isi foto, mis. `Mid fade dengan textured crop, tampak samping`.
+2. **Foto**: upload foto hasil potongan. Semua foto tampil di kartu tegak berukuran sama (rasio 4:5), jadi foto lebar akan terpotong di kiri-kanan.
+3. **Deskripsi foto** *(wajib)*: jelaskan isi foto, mis. `Mid fade dengan textured crop, tampak samping`. Dibaca pembaca layar, tidak tampil di kartu.
 4. **Gaya rambut**: pilih Fade, Pompadour, Crop, Coloring, Perming, atau Lainnya.
-5. **Keterangan singkat** (opsional): tampil saat foto diperbesar, dan sebagai label kecil di kolom foto berjalan.
-6. **Titik fokus**: bagian foto yang dipertahankan saat foto dipotong agar pas di kartu: **atas** (bawaan, kepala/wajah tetap terlihat), **tengah**, atau **bawah**.
-7. **Tampilkan di kolom foto berjalan** (bawaan menyala): lihat di bawah.
-8. **Save**.
+5. **Nama gaya** (opsional), mis. `Mullet`: tampil tebal di label kotak gelap di kiri bawah kartu, saat foto diperbesar, dan sebagai label kecil di kolom foto berjalan. **Bila dikosongkan**, label memakai **Gaya rambut** (mis. "Fade").
+6. **Barber** (opsional): pilih barber yang mengerjakan gaya ini dari daftar. Label kartu menjadi `Mullet by Agus` (nama gaya di baris pertama, "by Agus" di baris kecil di bawahnya), dan "by Agus" juga tampil saat foto diperbesar. **Bila dikosongkan**, label hanya memuat nama gaya, tanpa "by ...". Daftar diambil dari menu **Barber**; barber yang baru ditambahkan muncul di daftar beberapa menit setelah disimpan (disinkronkan otomatis, sama seperti pilihan Penulis di Tips & Trik). Barber yang dimatikan dari website tetap bisa dipilih dan tetap tampil di label.
+7. **Titik fokus**: bagian foto yang dipertahankan saat foto dipotong agar pas di kartu: **atas** (bawaan, kepala/wajah tetap terlihat), **tengah**, atau **bawah**.
+8. **Tampilkan label (gaya & barber)** (bawaan menyala): **matikan hanya bila tulisan gaya dan nama barber sudah ada di dalam gambar** (mis. foto desain yang sudah bertulisan), supaya tidak tampil dobel. Bila dimatikan, kotak label di kartu, keterangan di foto yang diperbesar, dan label kecil di kolom foto berjalan hilang untuk foto itu. **Deskripsi foto tetap wajib diisi**, dan Nama gaya, Barber, dan Gaya rambut boleh tetap diisi: datanya dipakai sebagai nama tombol untuk pembaca layar. Foto yang sudah ada tidak berubah (tetap berlabel).
+9. **Tampilkan di kolom foto berjalan** (bawaan menyala): lihat di bawah.
+10. **Save**.
+
+Foto yang sudah ada tidak perlu diubah: tanpa Barber, kartunya hanya menampilkan nama gaya. Kolom foto berjalan di section Lokasi tidak menampilkan nama barber.
 
 Foto dari HP langsung bisa dipakai. Sistem otomatis mengompresnya beberapa menit setelah upload (Anda mungkin melihat perubahan kecil tercatat atas nama *github-actions*; itu normal).
 
@@ -203,7 +207,7 @@ Foto dari HP langsung bisa dipakai. Sistem otomatis mengompresnya beberapa menit
 Di sebelah info cabang ada 2–3 kolom foto yang bergerak pelan. Isinya diambil dari **Galeri**, sama untuk semua cabang:
 - Yang ikut: foto yang **Tampilkan di website** *dan* **Tampilkan di kolom foto berjalan** keduanya menyala. Matikan toggle kedua untuk foto yang hanya ingin tampil di section Galeri (mis. foto suasana yang terlalu lebar).
 - **Urutan** sama dengan urutan Galeri; foto dibagi bergantian ke tiap kolom (9 foto atau lebih → 3 kolom).
-- **Label** di kartu = *Keterangan singkat*; bila kosong, memakai *Gaya rambut* (mis. "Fade"). Tidak ada nama orang.
+- **Label** di kartu = *Nama gaya*; bila kosong, memakai *Gaya rambut* (mis. "Fade"). Tidak ada nama orang.
 - Kepala terpotong di kartu? Ubah **Titik fokus** foto itu (biasanya **atas**).
 - Kurang dari 4 foto yang ikut, atau pengunjung memilih "kurangi gerakan" di HP/komputernya → foto tampil sebagai grid diam.
 - Pengunjung bisa menghentikan gerakan dengan menyentuh foto atau tombol **Jeda animasi foto**. Gerakan juga berhenti saat kursor di atas foto, saat section tidak terlihat, dan saat tab browser tidak aktif.
@@ -539,7 +543,7 @@ Satu tempat untuk pengumuman, promo bermasa-berlaku, dan acara. Menu CMS-nya **K
 - **Promo**: ada masa berlaku; wajib mengisi **Promo: berlaku sampai**.
 - **Acara**: ada jadwal; wajib mengisi **Acara: mulai**, **Acara: selesai**, dan **Acara: lokasi**.
 
-Item tampil di tiga tempat: halaman **/kabar/** (dan satu halaman per item), kotak **Promo & acara** di halaman cabang yang bersangkutan, dan (bila dinyalakan) banner di beranda. Menu **Kabar** ada di menu HP dan footer, tidak di menu atas versi desktop (tidak muat). Selama **Tampilkan Kabar, Promo & Acara** mati, semua itu tersembunyi dan /kabar/ dialihkan ke beranda.
+Item tampil di tiga tempat: halaman **/kabar/** (dan satu halaman per item), kotak **Promo & acara** di halaman cabang yang bersangkutan, dan (bila dinyalakan) **panel promo** atau banner di beranda. Menu **Kabar** ada di menu HP dan footer, tidak di menu atas versi desktop (tidak muat). Selama **Tampilkan Kabar, Promo & Acara** mati, semua itu tersembunyi dan /kabar/ dialihkan ke beranda.
 
 > Bagian ini berbeda dari **4. Membuat promo** di atas (promo lama yang tampil di beranda). Keduanya bisa dipakai bersamaan.
 
@@ -612,13 +616,29 @@ Mesin pencari membaca HTML yang dibuat saat build, jadi pembaruan untuk mereka m
 
 Tombol ada di halaman detail item yang belum berakhir. Item untuk **Semua cabang**: satu tombol dengan pemilih cabang. Item untuk **satu** cabang: satu tombol langsung ke cabang itu. Item untuk **beberapa** cabang: satu tombol per cabang (cabang yang tidak menerima booking dilewati). Klik tombol ini dihitung di halaman /statistik/ sebagai jenis *promo*.
 
+### Panel promo di beranda
+
+Panel kartu tepat di bawah bagian utama (hero) beranda, berisi **promo** (Jenis = Promo, Status = Terbit) yang **sedang berlangsung**. Tidak ada isian baru: isinya diambil dari item Kabar yang sudah ada, yaitu poster (Gambar), judul, ringkasan, periode berlaku, dan tombol WhatsApp (teks dari **Teks tombol WhatsApp**).
+
+- **Per cabang:** pengunjung yang sudah memilih cabang hanya melihat promo cabang itu dan promo **Semua cabang**. Pengunjung yang belum memilih cabang melihat semua promo yang sedang berlangsung; tombol WhatsApp-nya membuka pemilih cabang dulu.
+- **Maksimal 5 promo**, diurutkan dari yang paling cepat berakhir. Satu promo tampil sebagai satu kartu. Dua promo atau lebih tampil sebagai **slide yang bisa digeser** (satu per tampilan; panah di komputer, geser jari di HP, titik penunjuk di bawahnya), tanpa pindah otomatis. Di bawahnya ada tautan **Lihat semua promo** ke halaman /kabar/.
+- **Hanya promo yang sedang berlangsung** (tanggal mulai sudah tiba dan tanggal berakhir belum lewat, waktu WIB). Promo yang belum mulai, sudah berakhir, Acara, Kabar biasa, dan Draf tidak tampil.
+- **Tersembunyi total** (tidak ada judul atau ruang kosong) bila tidak ada promo yang sedang berlangsung untuk cabang itu. Promo yang berakhir tengah malam hilang dari layar pengunjung tanpa menunggu website dibangun ulang.
+- Poster tampil **utuh** (tidak dipotong), baik tegak maupun mendatar. Di HP poster di atas teks; di komputer poster di kiri dan teks di kanan.
+
+**Nyalakan salah satu saja: panel ATAU banner.** Keduanya menampilkan promo yang sama di beranda, jadi bila keduanya menyala promo tampil dobel (panel di bawah hero, banner di bawahnya). Dua pengaturannya berdiri sendiri; banner lama tidak berubah.
+
 ### Menyalakan (urutan penting)
 
 1. Buat dan **terbitkan** (Status = **Terbit**) minimal satu item. Halaman /kabar/ yang kosong tetap masuk sitemap Google, jadi jangan menyalakannya sebelum ada isi.
 2. **Pengaturan Situs → Tampilkan Kabar, Promo & Acara** → nyalakan → **Save**.
-3. Opsional: nyalakan juga **Tampilkan banner Kabar di beranda**. Banner hanya muncul bila kedua pengaturan menyala; ia menaut ke satu item aktif (acara terdekat dulu, lalu promo) dan tidak disaring per cabang.
+3. Opsional, **pilih salah satu**:
+   - **Tampilkan panel promo di beranda**: panel kartu promo per cabang (lihat di atas). Hanya muncul bila Tampilkan Kabar, Promo & Acara juga menyala.
+   - **Tampilkan banner Kabar di beranda**: satu baris yang menaut ke satu item aktif (acara terdekat dulu, lalu promo), tidak disaring per cabang. Hanya muncul bila kedua pengaturan menyala.
 
-Keduanya **mati** secara bawaan. Tampil setelah website dibangun ulang (±2 menit).
+   Bila keduanya dinyalakan, promo tampil dobel di beranda.
+
+Semua pengaturan ini **mati** secara bawaan. Tampil setelah website dibangun ulang (±2 menit).
 
 ### Pesan yang mungkin muncul
 
@@ -641,13 +661,75 @@ Perbaiki kolomnya, **Save** lagi. Website lama tetap tayang selama itu (aman).
 
 ---
 
+## 6d. Halaman Review (/review/): ulasan Google lewat widget SociableKIT
+
+Halaman **/review/** menampilkan ulasan Google lewat widget dari **SociableKIT** (layanan pihak ketiga). Ulasan **tidak disalin** ke website ini dan tidak diambil dari Google Business Profile oleh website: widget dimuat langsung dari SociableKIT, hanya di halaman ini, dan hanya setelah pengunjung menggulir sampai ke widget. Menu **Ulasan** ada di menu HP dan footer (tidak di menu atas versi desktop, tidak muat).
+
+> Halaman ini **berbeda** dari section **Testimoni** di beranda (ulasan pilihan yang Anda ketik sendiri) dan dari halaman admin **/ulasan/** (antrean balasan ulasan, hanya untuk pemilik). Keduanya tidak berubah.
+
+### Paket gratis SociableKIT (yang berlaku sekarang)
+
+- **1 sumber**: widget saat ini hanya menampilkan ulasan cabang **Cibubur**. Halaman menyebut cabangnya, supaya pengunjung tidak mengira ini mewakili semua cabang.
+- Hingga **100 ulasan**.
+- Batas **2.000 tayangan per bulan**. Satu tayangan = satu kali widget dimuat. Karena itu widget baru dimuat saat pengunjung menggulir ke widget, bukan saat halaman dibuka.
+- **Sinkron manual**: ulasan baru di Google baru tampil di widget setelah Anda menekan sinkron di dashboard SociableKIT. Website tidak bisa melakukannya.
+- Tulisan **"Powered by SociableKIT"** tetap tampil di widget dan tidak boleh disembunyikan.
+- Perlu lebih dari satu sumber/cabang, lebih banyak ulasan, atau lebih banyak tayangan? Lihat paket berbayar di dashboard SociableKIT (rincian dan harganya mereka yang menentukan). Setelah upgrade, **salin ulang kode embed** dan cocokkan **ID widget** di bawah; bila ID berubah, isi ID yang baru.
+
+### Mengambil ID widget
+
+1. Masuk ke dashboard SociableKIT, buka widget **Google Reviews** Anda, lalu ambil **kode embed** (tombol seperti *Embed on website*; nama menu bisa berbeda).
+2. Kodenya berbentuk:
+   `<div class="sk-ww-google-reviews" data-embed-id="25733790"></div><script src="https://widgets.sociablekit.com/google-reviews/widget.js" defer></script>`
+3. Yang dibutuhkan **hanya angka** setelah `data-embed-id=` (pada contoh: `25733790`). Bagian lain dari kode **tidak** disalin ke CMS: alamat skrip sudah tetap di dalam website dan tidak bisa diganti dari CMS.
+
+### Menyalakan (urutan penting)
+
+1. **Pengaturan Situs → ID widget Review (SociableKIT)** → isi angkanya (hanya angka, 5–12 digit). Bila salah, CMS menolak dengan pesan *ID widget hanya berisi angka*.
+2. **Cabang sumber widget Review** → pilih cabang yang **sama** dengan sumber widget di SociableKIT (sekarang: Cibubur). Halaman lalu berjudul *Ulasan Google Cutless Hair Studio Cibubur*. Dikosongkan = halaman tidak menyebut cabang; **pilih yang benar**, jangan asal.
+3. Pastikan **Link halaman ulasan** (Pengaturan Situs → Angka statistik) berisi link Google Maps cabang yang sama: itu tujuan tombol *Lihat semua ulasan di Google*. Kosong = tombolnya tidak tampil.
+4. **Tampilkan halaman Review** → nyalakan → **Save**. Tampil setelah website dibangun ulang (±3–5 menit).
+
+Mati (bawaan) = halaman tidak ada, **/review/** dialihkan ke beranda, tidak ada di menu, footer, dan sitemap, serta skrip SociableKIT tidak pernah dimuat di halaman mana pun.
+
+### Pesan yang mungkin muncul
+
+- *ID widget hanya berisi angka (5–12 digit)*: yang disalin ke kolom bukan angkanya saja (mis. seluruh kode atau alamat). Salin angka setelah `data-embed-id=` saja.
+- *Tampilkan halaman Review aktif tetapi ID widget SociableKIT kosong*: isi **ID widget Review** atau matikan toggle. Build produksi gagal selama ini belum diperbaiki (website lama tetap tayang).
+- *cabang "…" tidak ada di branches.json*: cabang sumber yang dipilih sudah dihapus dari **Pengaturan Cabang**; pilih ulang.
+
+### Bila widget tidak muncul
+
+Halaman menampilkan pesan *Ulasan belum bisa ditampilkan di sini saat ini* beserta tombol ke Google bila skrip SociableKIT tidak bisa dimuat (diblokir ekstensi/jaringan, atau layanan sedang gangguan). Kemungkinan lain: kuota **2.000 tayangan** bulan itu sudah habis, atau widget di dashboard SociableKIT dinonaktifkan. Cek dashboard SociableKIT lebih dulu.
+
+### Kebijakan Privasi
+
+Saat halaman Review aktif dan ID widget terisi, **Kebijakan Privasi** otomatis memuat satu butir tambahan: halaman /review/ memuat widget dari SociableKIT (layanan pihak ketiga), sehingga data teknis kunjungan dapat diterima SociableKIT. Bila halaman dimatikan, butir itu hilang sendiri.
+
+---
+
 ## 7. Testimoni
 
-1. Klik **Testimoni** → **Add an entry**.
-2. Isi **Nama pemberi ulasan**, **Bintang (1–5)**, **Isi ulasan** (salin apa adanya dari Google/Instagram), **Tanggal ulasan**, **Sumber**.
-3. **Save**.
+Beranda menampilkan **maksimal 5 ulasan pilihan** dalam carousel geser. Ulasan selebihnya tidak ditampilkan di beranda; pembaca yang ingin lebih banyak memakai tombol **Lihat semua ulasan** di bawah carousel.
 
-Section Testimoni baru tampil setelah **Pengaturan Situs → Tampilkan section Testimoni** dinyalakan. Pakai ulasan asli saja.
+### Memilih dan mengisi 5 ulasan
+
+1. Buka ulasan cabang Anda di Google Maps. Pilih **maksimal 5** ulasan sungguhan. Usahakan campuran yang **jujur** (tidak hanya bintang 5): ulasan yang beragam lebih dipercaya, dan **jangan mengarang atau memperbaiki** isinya.
+2. Klik **Testimoni** → **Add an entry**.
+3. Isi **Nama pemberi ulasan** (seperti di Google), **Bintang (1–5)**, **Isi ulasan** (salin apa adanya, maks. 500 karakter), **Tanggal ulasan**, **Sumber**.
+4. Isi **Urutan** (angka kecil tampil lebih dulu: 10, 20, 30, …). **Hanya 5 pertama menurut Urutan yang tampil**; entri keenam dan seterusnya tersimpan tetapi tidak tampil. Untuk menggantinya, matikan **Tampilkan di website** pada entri lama atau ubah Urutannya.
+5. **Save**.
+
+### Menyalakan dan tombol "Lihat semua ulasan"
+
+Section Testimoni baru tampil setelah **Pengaturan Situs → Tampilkan section Testimoni** dinyalakan (bawaan mati). Tampil setelah website dibangun ulang (±3–5 menit). Pakai ulasan asli saja.
+
+Tujuan tombol di bawah carousel mengikuti halaman Review ([6d](#6d-halaman-review-review-ulasan-google-lewat-widget-sociablekit)):
+
+- **Tampilkan halaman Review menyala dan ID widget terisi** → tombol menuju halaman **/review/** (di tab yang sama).
+- **Selain itu** → tombol menuju **Link halaman ulasan** di Pengaturan Situs (link Google Maps, tab baru). Bila link itu juga kosong, tombol tidak tampil.
+
+Tombol tidak pernah menuju /review/ saat halaman itu mati. Ringkasan rating di atas carousel tidak berubah.
 
 ---
 
@@ -669,6 +751,7 @@ Klik **Pengaturan Situs**. Menu ini hanya berisi data merek. Alamat dan jam buka
 | Tampilkan section Testimoni / Produk / Before-After | Menyalakan atau menyembunyikan section itu (beserta menunya) | |
 | Tampilkan Tips & Trik | Halaman /tips/, menu Tips, & bagian Tips Terbaru di beranda (lihat [6a](#6a-tips--trik-artikel-di-tips)) | |
 | Tampilkan halaman layanan | Halaman /layanan/, menu Layanan → /layanan/, & link Selengkapnya di Daftar Harga dan Kartu Layanan (lihat [6b](#6b-halaman-layanan-layanan)) | |
+| Tampilkan halaman Review, ID widget Review (SociableKIT), Cabang sumber widget Review | Halaman /review/ (widget ulasan Google), menu Ulasan di menu HP & footer. Mati bawaan; lihat [6d](#6d-halaman-review-review-ulasan-google-lewat-widget-sociablekit) | ID: hanya angka, 5–12 digit |
 | Tampilkan animasi pembuka | Logo Cutless beranimasi saat website pertama kali dibuka (sekali per kunjungan), dan logo yang sama menutup halaman selama website dimuat. Matikan bila tidak diinginkan | |
 | Video animasi pembuka (opsional) | Video pendek pengganti animasi logo: MP4/WebM tanpa suara, ±1,5 detik. Kosongkan untuk memakai animasi logo | maks. 500 KB |
 
@@ -712,7 +795,7 @@ Form Pages CMS menolak isian yang melebihi batas, dan website memeriksa batas ya
 | Barber | Jabatan | 60 | opsional |
 | Barber | Spesialisasi | 120 | opsional |
 | Galeri | Deskripsi foto | 150 | wajib |
-| Galeri | Keterangan singkat | 120 | opsional |
+| Galeri | Nama gaya | 120 | opsional |
 | Hero (bagian paling atas) | Teks kecil di atas judul | 80 | wajib |
 | Hero (bagian paling atas) | Judul (per baris) | 40 per isian | wajib |
 | Hero (bagian paling atas) | Subjudul | 240 | wajib |

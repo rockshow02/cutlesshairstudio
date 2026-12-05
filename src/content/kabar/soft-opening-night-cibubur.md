@@ -4,9 +4,10 @@ publishedAt: 2026-11-07
 kind: Acara
 branches:
   - cibubur
-summary: "Malam soft opening Cutless Hair Studio Cibubur, 7 November 2026 pukul
+summary: >-
+  Malam soft opening Cutless Hair Studio Cibubur, 7 November 2026 pukul
   18.00–21.00 WIB: live music HLMN dan haircut 50K oleh hair artist Cutless
-  Cibubur."
+  Cibubur.
 waLabel: Booking Haircut di Cibubur
 status: Terbit
 validFrom: 2026-11-07

@@ -12,6 +12,20 @@ Cara menaikkan versi & merilis: [CONTRIBUTING.md → Rilis versi](CONTRIBUTING.m
 
 ## [Belum dirilis]
 
+## [1.7.0] - 2026-12-05
+
+### Ditambahkan
+- **Panel promo di beranda** (tepat di bawah Hero), toggle Pengaturan Situs → **Tampilkan panel promo di beranda** (`showKabarPromoPanel`, **default mati**; butuh Tampilkan Kabar, Promo & Acara; terpisah dari banner lama). Isinya item Kabar berjenis **Promo**, Terbit, yang sedang berlangsung (WIB): poster utuh, judul, ringkasan, periode, tombol Selengkapnya ke `/kabar/<slug>/` dan tombol WhatsApp (teks dari `waLabel`). Per cabang: cabang pilihan pengunjung → promo cabang itu + Semua cabang. Maksimal 3 kartu dalam carousel, tautan "Lihat semua promo" ke `/kabar/`, tersembunyi bila tidak ada promo; ikut di HTML statis dengan saringan pra-paint di `<head>`. Nyalakan salah satu, panel atau banner, agar promo tidak dobel (`docs/panduan-admin.md`).
+- **Halaman /review/ berisi widget Google Reviews dari SociableKIT** (1 sumber: cabang Cibubur), toggle **Tampilkan halaman Review** (`showReviewPage`, **default mati**). Mati = halaman tidak di-build, `/review` dan `/review/*` dialihkan 301 ke beranda, tidak ada di menu/footer/sitemap/llms.txt, skrip widget tidak dimuat. Aktif = judul "Ulasan Google <usaha> <cabang>", pengantar yang menyebut sumbernya, tautan "Lihat semua ulasan di Google", menu **Ulasan** di menu HP & footer. Kolom baru **ID widget Review** (`reviewWidgetId`, 5–12 digit; kosong = hanya tautan Google) dan **Cabang sumber widget Review** (`reviewWidgetBranch`, diperiksa `crossCheck`). Alamat skrip adalah konstanta kode; skrip disisipkan sekali saat wadah mendekati viewport (lazy). Aktif tetapi ID kosong = masalah "launch" (build produksi gagal).
+- **Galeri: saklar per foto "Tampilkan label (gaya & barber)"** (`showLabel`, **default menyala**, bukan toggle situs; data lama tanpa field itu tidak berubah). Dimatikan untuk foto yang tulisan gaya/barbernya sudah ada di gambar: kartu tanpa kotak label, lightbox tanpa keterangan gaya/barber, pita foto di Lokasi tanpa label. Tombol kartu tetap bernama untuk pembaca layar lewat `aria-label` ("<gaya> by <barber>", atau deskripsi foto).
+
+### Diubah
+- **Tes e2e pita logo mitra tidak lagi flaky** (`e2e/partner-logos.spec.ts`; hanya tes, tanpa perubahan kode situs): tes menunggu pita terpasang tanpa menggulir, bukan dalam jendela tetap 20 detik yang habis di mesin lambat (beranda dirender bertahap: ±2 dtk di CPU normal, 19–24 dtk di CPU 5× lebih lambat); 20× berturut-turut lulus di CPU 5×.
+- **Tampilan Galeri: kartu foto tegak seragam dengan label "<nama gaya> by <barber>"** (tanpa toggle baru). Rasio 4:5, 4 kolom di desktop, 3 di tablet, 2 di HP; `object-fit: cover` mengikuti **Titik fokus**; label kotak gelap di kiri bawah (nama gaya, dan "by <barber>" bila diisi), panah dekoratif di kanan atas; seluruh kartu satu `<button>` pembuka lightbox, yang ikut menampilkan "by <barber>". CMS Galeri: "Keterangan singkat" menjadi **Nama gaya** (`caption`, maks. 120 karakter) dan ada kolom baru **Barber** (`barber`, pilihan dari menu Barber lewat `@barber-options`, diperiksa saat build).
+- **Section Testimoni di beranda: maksimal 5 ulasan pilihan, tombol ke /review/.** Carousel menampilkan paling banyak 5 testimoni aktif menurut Urutan (`TESTIMONIALS_MAX`). Tombol "Lihat semua ulasan" menaut ke `/review/` (tab yang sama) bila halaman Review aktif dan ID widget terisi; selain itu tetap ke link Google di Pengaturan Situs. Tanpa toggle baru; deskripsi kolom CMS Testimoni diperbarui.
+- **Tampilan panel promo beranda dirapikan** (tanpa toggle baru): tombol "Lihat semua promo" bergaya sama dengan "Selengkapnya →" di bawah carousel; sisa area di sekitar gambar berlatar buram dari gambar yang sama (gambar utama tetap utuh); di desktop teks dan tombol kartu bergambar rata tengah vertikal dengan tinggi slide tetap sama.
+- **Konfigurasi Pages CMS** (`.pages.yml`) menyesuaikan fitur di atas: kolom baru (Barber, Tampilkan label, panel promo, halaman Review) dan deskripsi Galeri/Testimoni/Pengaturan Situs yang diperbarui. Perbaikan skema Pages CMS 3.0.1 (`view.sort`) sudah dirilis di 1.6.2.
+
 ## [1.6.2] - 2026-12-03
 
 ### Diperbaiki
@@ -148,7 +162,8 @@ Launch https://cutlesshairstudio.com.
 - Halaman `/cuci-sepatu/` untuk partner cuci sepatu (layanan, harga, daftar menu PDF, galeri) dan teaser di beranda.
 - Validasi konten saat build (skema & aturan siap tayang), kompres gambar otomatis, SEO dasar (title/meta, JSON-LD, sitemap), staging terpisah, CI (typecheck, lint, tes, e2e).
 
-[Belum dirilis]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.2...staging
+[Belum dirilis]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.7.0...staging
+[1.7.0]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.2...v1.7.0
 [1.6.2]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.1...v1.6.2
 [1.6.1]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/rockshow02/cutlesshairstudio/compare/v1.5.0...v1.6.0

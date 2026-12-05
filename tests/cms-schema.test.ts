@@ -214,9 +214,9 @@ describe('.pages.yml sejalan dengan skema Zod', () => {
     expect(names(field('branches')).sort()).toEqual([...slugs, KABAR_ALL_BRANCHES].sort());
   });
 
-  it('Pengaturan Situs: showKabar & showKabarBanner default mati di form CMS', () => {
+  it('Pengaturan Situs: showKabar, showKabarBanner & showKabarPromoPanel default mati di form CMS', () => {
     const settings = (parse(readFileSync('.pages.yml', 'utf8')) as { content: { path: string; fields: CmsField[] }[] }).content.find((c) => c.path === 'src/content/settings.json')!;
-    for (const name of ['showKabar', 'showKabarBanner']) expect(settings.fields.find((f) => f.name === name), name).toMatchObject({ type: 'boolean', default: false });
+    for (const name of ['showKabar', 'showKabarBanner', 'showKabarPromoPanel']) expect(settings.fields.find((f) => f.name === name), name).toMatchObject({ type: 'boolean', default: false });
   });
 
   it('tiruan form Pages CMS mendeteksi isian yang tidak bisa disimpan', () => {
@@ -252,6 +252,13 @@ describe('.pages.yml sejalan dengan skema Zod', () => {
     // Kolom foto berjalan: titik fokus & toggle
     expect(validateCmsContent(gallery, [{ ...fresh, focalPoint: 'bawah', showInMarquee: false }])).toEqual([]);
     expect(validateCmsContent(gallery, [{ ...fresh, focalPoint: 'kiri' }])[0]).toMatch(/focalPoint: bukan pilihan/);
+    // Barber (opsional): pilihan = nama dari barbers.json lewat blok @barber-options; kosong/tanpa field diterima, nama lain ditolak
+    const barberField = (gallery.fields as { name: string; options?: { values?: { name: string }[] } }[]).find((f) => f.name === 'barber')!;
+    const barberChoices = barberField.options!.values!.map((v) => v.name);
+    expect(barberChoices.length).toBeGreaterThan(0);
+    expect(validateCmsContent(gallery, [{ ...fresh, barber: barberChoices[0] }])).toEqual([]);
+    expect(validateCmsContent(gallery, [{ ...fresh, barber: '' }])).toEqual([]);
+    expect(validateCmsContent(gallery, [{ ...fresh, barber: 'Barber Tidak Ada' }])[0]).toMatch(/barber: bukan pilihan/);
     expect(validateCmsContent(gallery, [{ ...fresh, showInMarquee: 'ya' }])[0]).toMatch(/showInMarquee: harus true\/false/);
   });
 
