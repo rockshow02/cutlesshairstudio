@@ -12,11 +12,11 @@ const STRIP = `section[aria-label="Partner ${E2E_SITE_NAME}"]`;
 async function openStrip(page: Page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const strip = page.locator(STRIP);
-  // Section bawah dirender setelah hero (Deferred): gulir sampai pita muncul
-  await expect(async () => {
-    await page.mouse.wheel(0, 2000);
-    await expect(strip).toBeAttached({ timeout: 500 });
-  }).toPass({ timeout: 20_000 });
+  // Section bawah dirender bertahap setelah hero (Deferred, satu section per tugas), tanpa perlu interaksi. Waktunya
+  // bergantung mesin (ukuran CPU 1×: ±2 dtk, 3×: ±6 dtk, 5×: 19–24 dtk), jadi tunggu kondisinya (pita terpasang), bukan
+  // jeda tetap pendek. Jangan menggulir selagi menunggu: input scroll (Lenis) bersaing dengan render itu di main thread.
+  // Batas atas = batas waktu tes (120 dtk), bukan tebakan lama (20 dtk) yang habis di runner CI yang lambat.
+  await expect(strip).toBeAttached({ timeout: 90_000 });
   await strip.scrollIntoViewIfNeeded();
   await expect(strip).toBeVisible();
   return strip;
