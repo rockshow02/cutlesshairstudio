@@ -8,7 +8,7 @@ branches:
 summary: >-
   Happy Hour 20% off haircut dan semua special treatment di Cutless Hair Studio
   Bogor, 09.00–15.00 WIB, 6–31 Desember 2026.
-image: /uploads/kabar/whatsapp-image-2026-12-16-at-16-10-58.jpeg
+image: /uploads/kabar/whatsapp-image-2026-12-16-at-16-10-58.webp
 imageAlt: >-
   Poster Promo Special Christmas: Happy Hour 20% off haircut dan semua special
   treatment di Cutless Hair Studio Bogor
