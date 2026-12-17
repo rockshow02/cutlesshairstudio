@@ -4,7 +4,7 @@ slug: promo-christmas-happy-hour-20-off-bogor
 publishedAt: 2026-12-16
 kind: Promo
 branches:
-  - bogor-bantarjati
+  - semua
 summary: >-
   Happy Hour 20% off haircut dan semua special treatment di Cutless Hair Studio
   Bogor, 09.00–15.00 WIB, 6–31 Desember 2026.
