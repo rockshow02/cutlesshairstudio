@@ -128,6 +128,445 @@ media:
     rename: safe
 
 content:
+  # ------------------------------------------------------------------ Kabar, Promo & Acara
+  # Satu file Markdown per item di src/content/kabar/ (frontmatter + isi). Nama file dibuat dari judul saat item dibuat
+  # = alamat item (/kabar/<nama-file>/). Pages CMS tidak punya kolom kondisional: SEMUA kolom selalu tampil; kolom
+  # milik jenis lain diabaikan website (tidak ditolak). Panduan: docs/panduan-admin.md.
+  - name: kabar
+    label: Kabar, Promo & Acara
+    description: "Nama berkas: huruf kecil, kata dipisah tanda minus, diakhiri .md, mis. promo-akhir-tahun.md. Nama berkas menjadi alamat halaman dan jangan diubah setelah tayang."
+    type: collection
+    path: src/content/kabar
+    format: yaml-frontmatter
+    filename:
+      template: "{title}.md"
+      field: create
+    create:
+      label: "Tambah kabar, promo, atau acara"
+    exclude: [README.md]
+    view:
+      primary: title
+      fields: [title, kind, branches, status, publishedAt]
+      sort: [publishedAt]
+      search: [title]
+      default:
+        sort: publishedAt
+        order: desc
+    fields:
+      - name: title
+        label: Judul
+        type: string
+        required: true
+        description: "Jelas & singkat, mis. Diskon Potong Rambut Akhir Tahun. Maksimal 80 karakter."
+        options:
+          maxlength: 80
+      - name: slug
+        label: Slug (alamat halaman)
+        type: string
+        description: "Opsional. Kosongkan = otomatis dari judul saat item dibuat (nama file). Huruf kecil, angka, dan strip, mis. diskon-akhir-tahun. Jangan diubah setelah terbit (link lama jadi mati). Maksimal 80 karakter."
+        pattern:
+          regex: "^([a-z0-9]+(-[a-z0-9]+)*)?$"
+          message: "Hanya huruf kecil, angka, dan strip, mis. diskon-akhir-tahun"
+        options:
+          maxlength: 80
+      - name: publishedAt
+        label: Tanggal terbit
+        type: date
+        required: true
+        description: "Tanggal item dibuat/diumumkan (urutan: terbaru di atas)."
+        options:
+          format: yyyy-MM-dd
+      - name: kind
+        label: Jenis
+        type: select
+        required: true
+        default: Kabar
+        description: "Kabar = pengumuman biasa. Promo = ada masa berlaku (isi Berlaku sampai). Acara = ada jadwal (isi Mulai, Selesai, dan Lokasi). Kolom milik jenis lain boleh dibiarkan terisi; website mengabaikannya."
+        options:
+          values: [Kabar, Promo, Acara]
+      - name: branches
+        label: Cabang
+        type: select
+        required: true
+        description: "Pilih Semua cabang, ATAU satu/beberapa cabang tertentu (jangan digabung dengan Semua cabang)."
+        options:
+          multiple: true
+          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "bogor-bantarjati"
+              label: "Bogor Bantarjati"
+            - name: "cibubur"
+              label: "Cibubur"
+          # @branch-options-end
+            - name: semua
+              label: Semua cabang
+      - name: summary
+        label: Ringkasan
+        type: text
+        required: true
+        description: "1–2 kalimat inti kabar/promo/acara. Tampil di kartu & hasil Google (meta description). Maksimal 160 karakter."
+        options:
+          maxlength: 160
+      - name: image
+        label: Gambar
+        type: image
+        description: "Opsional. Foto mendatar 16:9 ATAU poster tegak (mis. 4:5 Instagram), minimal 1200 px sisi panjang, foto asli (bukan dari internet). Di halaman item gambar tampil utuh (poster tegak tidak dipotong); di daftar & kotak cabang dipotong ke 16:9 dari atas, jadi taruh judul poster di bagian atas. Kompres di bawah 1 MB sebelum upload. Otomatis dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
+        options:
+          media: kabar
+          extensions: [jpg, jpeg, png, webp]
+      - name: imageAlt
+        label: Deskripsi gambar
+        type: string
+        description: "Wajib bila Gambar diisi. Apa yang terlihat di gambar, untuk pembaca layar & Google. Maksimal 150 karakter."
+        options:
+          maxlength: 150
+      - name: waLabel
+        label: Teks tombol WhatsApp
+        type: string
+        description: "Opsional. Kosongkan = teks bawaan. Maksimal 40 karakter."
+        options:
+          maxlength: 40
+      - name: status
+        label: Status
+        type: select
+        required: true
+        default: Draf
+        description: "Draf = tersimpan, belum tampil di website. Terbit = tampil (bila Tampilkan Kabar, Promo & Acara aktif di Pengaturan Situs)."
+        options:
+          values: [Draf, Terbit]
+      - name: validFrom
+        label: "Promo: berlaku mulai"
+        type: date
+        description: "Hanya untuk jenis Promo. Opsional; kosong = langsung berlaku."
+        options:
+          format: yyyy-MM-dd
+      - name: validUntil
+        label: "Promo: berlaku sampai"
+        type: date
+        description: "Hanya untuk jenis Promo, WAJIB. Promo berakhir setelah akhir hari ini (WIB)."
+        options:
+          format: yyyy-MM-dd
+      - name: startsAt
+        label: "Acara: mulai"
+        type: date
+        description: "Hanya untuk jenis Acara, WAJIB. Tanggal & jam mulai (WIB)."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: endsAt
+        label: "Acara: selesai"
+        type: date
+        description: "Hanya untuk jenis Acara, WAJIB. Tidak boleh sebelum waktu mulai (WIB)."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: locationType
+        label: "Acara: lokasi"
+        type: select
+        description: "Hanya untuk jenis Acara, WAJIB. Di cabang = di cabang yang dipilih di atas. Tempat lain = isi nama dan alamat tempat di bawah."
+        options:
+          values: [Di cabang, Tempat lain]
+      - name: venueName
+        label: "Acara: nama tempat"
+        type: string
+        description: "Hanya untuk Acara dengan lokasi Tempat lain, WAJIB. Maksimal 80 karakter."
+        options:
+          maxlength: 80
+      - name: venueAddress
+        label: "Acara: alamat tempat"
+        type: string
+        description: "Hanya untuk Acara dengan lokasi Tempat lain, WAJIB. Maksimal 200 karakter."
+        options:
+          maxlength: 200
+      - name: performer
+        label: "Acara: pengisi acara"
+        type: string
+        description: "Hanya untuk jenis Acara. Opsional: nama band/pengisi acara, mis. HLMN. Tampil di halaman acara dan untuk Google. Kosongkan bila tidak ada. Maksimal 80 karakter."
+        options:
+          maxlength: 80
+      - name: linkUrl
+        label: "Acara: link pendaftaran/info"
+        type: string
+        description: "Hanya untuk jenis Acara. Opsional, harus diawali https://."
+        pattern:
+          regex: "^(https://.+)?$"
+          message: Harus diawali https://
+      - name: body
+        label: Isi
+        type: rich-text
+        description: "Detail lengkap. Wajib diisi sebelum status Terbit."
+        options:
+          format: markdown
+          media: kabar
+          extensions: [jpg, jpeg, png, webp]
+
+  # ------------------------------------------------------------------ Galeri
+  - name: gallery
+    label: Galeri
+    type: file
+    path: src/content/gallery.json
+    format: json
+    list: true
+    fields:
+      - name: image
+        label: Foto
+        type: image
+        required: true
+        description: "Minimal 1600 px di sisi terpanjang. Semua foto tampil di kartu tegak seragam (rasio 4:5); bagian yang terpotong diatur lewat Titik fokus. Kompres di bawah 1 MB sebelum upload. Dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
+        options:
+          media: gallery
+          extensions: [jpg, jpeg, png, webp]
+      - name: altText
+        label: Deskripsi foto
+        type: string
+        required: true
+        description: "Wajib. Jelaskan isi foto, mis. \"Mid fade dengan textured crop\". Maksimal 150 karakter."
+        options:
+          maxlength: 150
+      - name: styleCategory
+        label: Gaya rambut
+        type: select
+        default: Lainnya
+        options:
+          values: [Fade, Pompadour, Crop, Coloring, Perming, Lainnya]
+      - name: caption
+        label: Nama gaya
+        type: string
+        description: "Opsional. Nama gaya rambut, mis. \"Mullet\". Tampil tebal di label kartu galeri, saat foto diperbesar, dan di kolom foto berjalan (section Lokasi). Kosong = label memakai Gaya rambut. Maksimal 120 karakter."
+        options:
+          maxlength: 120
+      - name: barber
+        label: Barber
+        type: select
+        description: "Opsional. Barber yang mengerjakan gaya ini; tampil sebagai \"by <nama>\" di bawah Nama gaya. Kosong = tanpa \"by ...\". Pilihan diambil dari menu Barber."
+        options:
+          # @barber-options-start (diisi otomatis dari barbers.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "Nanan"
+              label: "Nanan"
+            - name: "Agus"
+              label: "Agus"
+            - name: "Soemardi(erte)"
+              label: "Soemardi(erte)"
+            - name: "Edy"
+              label: "Edy"
+            - name: "Chaan"
+              label: "Chaan"
+          # @barber-options-end
+      - name: showLabel
+        label: Tampilkan label (gaya & barber)
+        type: boolean
+        default: true
+        description: "Matikan bila tulisan gaya dan nama barber sudah ada di dalam gambar, supaya tidak dobel. Deskripsi foto tetap wajib diisi."
+      - name: focalPoint
+        label: Titik fokus
+        type: select
+        default: atas
+        description: "Bagian foto yang dipertahankan saat foto dipotong agar pas di kartu: atas (kepala/wajah), tengah, atau bawah."
+        options:
+          values: [atas, tengah, bawah]
+      - name: showInMarquee
+        label: Tampilkan di kolom foto berjalan
+        type: boolean
+        default: true
+        description: "Ikut berjalan di kolom foto section Lokasi. Matikan untuk foto yang hanya untuk galeri."
+      - name: order
+        label: Urutan
+        type: number
+        default: 0
+        options:
+          min: 0
+      - name: isActive
+        label: Tampilkan di website
+        type: boolean
+        default: true
+
+  # ------------------------------------------------------------------ Testimoni
+  - name: testimonials
+    label: Testimoni
+    type: file
+    path: src/content/testimonials.json
+    format: json
+    list: true
+    description: "Di beranda hanya 5 testimoni pertama (menurut Urutan, yang \"Tampilkan di website\" menyala) yang tampil; sisanya tersimpan tetapi tidak tampil. Tombol Lihat semua ulasan di bawahnya menuju halaman /review/ bila halaman itu aktif, selain itu ke link Google di Pengaturan Situs."
+    fields:
+      - name: author
+        label: Nama pemberi ulasan
+        type: string
+        required: true
+        description: "Tulis seperti di Google, mis. Aditya R. Maksimal 60 karakter."
+        options:
+          maxlength: 60
+      - name: rating
+        label: Bintang (1–5)
+        type: number
+        required: true
+        default: 5
+        options:
+          min: 1
+          max: 5
+      - name: text
+        label: Isi ulasan
+        type: text
+        required: true
+        description: "Salin dari ulasan asli apa adanya. Jangan mengarang, memperbaiki, atau memilih hanya yang bintang 5: campuran bintang yang jujur lebih dipercaya. Maksimal 500 karakter."
+        options:
+          maxlength: 500
+      - name: date
+        label: Tanggal ulasan
+        type: date
+        default: ""
+        description: "Opsional. Ditampilkan sebagai '2 minggu lalu' dsb."
+      - name: source
+        label: Sumber
+        type: select
+        default: Google
+        options:
+          values: [Google, Instagram, TikTok, Langsung]
+      - name: order
+        label: Urutan
+        type: number
+        default: 0
+        description: "Angka kecil tampil lebih dulu. Hanya 5 pertama menurut Urutan yang tampil di beranda."
+        options:
+          min: 0
+      - name: isActive
+        label: Tampilkan di website
+        type: boolean
+        default: true
+
+  # ------------------------------------------------------------------ Promo
+  - name: promos
+    label: Promo
+    type: file
+    path: src/content/promos.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Judul promo
+        type: string
+        required: true
+        description: "Contoh: Diskon 20% Haircut Weekday. Maksimal 80 karakter."
+        options:
+          maxlength: 80
+      - name: description
+        label: Deskripsi
+        type: text
+        description: "Syarat & ketentuan singkat. Maksimal 400 karakter."
+        options:
+          maxlength: 400
+      - name: image
+        label: Gambar
+        type: image
+        description: "Opsional. Gambar lebar 16:10, minimal 1600 × 1000 px. Kompres di bawah 1 MB sebelum upload. Format: JPG, PNG, atau WebP."
+        options:
+          media: promos
+          extensions: [jpg, jpeg, png, webp]
+      - name: ctaLabel
+        label: Teks tombol
+        type: string
+        default: Ambil Promo
+        options:
+          maxlength: 40
+        description: Maksimal 40 karakter.
+      - name: waMessage
+        label: Pesan WhatsApp
+        type: text
+        description: "Pesan otomatis saat tombol diklik. Boleh pakai {brand} dan {promo}. Contoh: Halo {brand}, saya mau pakai promo {promo} untuk [hari/jam]. Maksimal 500 karakter."
+        options:
+          maxlength: 500
+      - name: startDate
+        label: Mulai
+        type: date
+        required: true
+        description: "Tanggal & jam mulai (WIB)."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: endDate
+        label: Selesai
+        type: date
+        required: true
+        description: "Harus setelah tanggal mulai. Promo hilang otomatis setelah waktu ini (WIB)."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: branchSlugs
+        label: Berlaku di cabang
+        type: select
+        description: "Kosongkan = berlaku di SEMUA cabang. Pilih satu atau beberapa bila khusus cabang tertentu."
+        options:
+          multiple: true
+          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "bogor-bantarjati"
+              label: "Bogor Bantarjati"
+            - name: "cibubur"
+              label: "Cibubur"
+          # @branch-options-end
+      - name: isActive
+        label: Aktif
+        type: boolean
+        default: true
+        description: "Matikan untuk menghentikan promo lebih cepat."
+
+  # ------------------------------------------------------------------ Pengumuman
+  - name: announcements
+    label: Pengumuman
+    type: file
+    path: src/content/announcements.json
+    format: json
+    list: true
+    fields:
+      - name: message
+        label: Pesan
+        type: string
+        required: true
+        description: "Tampil sebagai bar tipis di atas menu. Maksimal 160 karakter."
+        options:
+          maxlength: 160
+      - name: type
+        label: Jenis
+        type: select
+        default: Info
+        description: '"Tutup" tampil paling menonjol.'
+        options:
+          values: [Info, Tutup, Jam Khusus]
+      - name: startDate
+        label: Mulai tampil
+        type: date
+        default: ""
+        description: "Opsional (WIB). Kosong = langsung tampil."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: endDate
+        label: Selesai tampil
+        type: date
+        default: ""
+        description: "Opsional (WIB). Kosong = tampil sampai dimatikan."
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: branchSlugs
+        label: Berlaku di cabang
+        type: select
+        description: "Kosongkan = tampil di SEMUA cabang. Pengumuman jenis Tutup atau Jam Khusus mengubah status buka cabang yang dipilih. Pilih satu atau beberapa bila khusus cabang tertentu."
+        options:
+          multiple: true
+          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
+          values:
+            - name: "bogor-bantarjati"
+              label: "Bogor Bantarjati"
+            - name: "cibubur"
+              label: "Cibubur"
+          # @branch-options-end
+      - name: isActive
+        label: Aktif
+        type: boolean
+        default: true
+
   # ------------------------------------------------------------------ Cabang
   - name: branches
     label: Cabang
@@ -1048,87 +1487,6 @@ content:
         default: true
         description: "Matikan bila barber cuti/resign, tanpa menghapus data."
 
-  # ------------------------------------------------------------------ Galeri
-  - name: gallery
-    label: Galeri
-    type: file
-    path: src/content/gallery.json
-    format: json
-    list: true
-    fields:
-      - name: image
-        label: Foto
-        type: image
-        required: true
-        description: "Minimal 1600 px di sisi terpanjang. Semua foto tampil di kartu tegak seragam (rasio 4:5); bagian yang terpotong diatur lewat Titik fokus. Kompres di bawah 1 MB sebelum upload. Dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
-        options:
-          media: gallery
-          extensions: [jpg, jpeg, png, webp]
-      - name: altText
-        label: Deskripsi foto
-        type: string
-        required: true
-        description: "Wajib. Jelaskan isi foto, mis. \"Mid fade dengan textured crop\". Maksimal 150 karakter."
-        options:
-          maxlength: 150
-      - name: styleCategory
-        label: Gaya rambut
-        type: select
-        default: Lainnya
-        options:
-          values: [Fade, Pompadour, Crop, Coloring, Perming, Lainnya]
-      - name: caption
-        label: Nama gaya
-        type: string
-        description: "Opsional. Nama gaya rambut, mis. \"Mullet\". Tampil tebal di label kartu galeri, saat foto diperbesar, dan di kolom foto berjalan (section Lokasi). Kosong = label memakai Gaya rambut. Maksimal 120 karakter."
-        options:
-          maxlength: 120
-      - name: barber
-        label: Barber
-        type: select
-        description: "Opsional. Barber yang mengerjakan gaya ini; tampil sebagai \"by <nama>\" di bawah Nama gaya. Kosong = tanpa \"by ...\". Pilihan diambil dari menu Barber."
-        options:
-          # @barber-options-start (diisi otomatis dari barbers.json oleh scripts/sync-pages-config.mjs)
-          values:
-            - name: "Nanan"
-              label: "Nanan"
-            - name: "Agus"
-              label: "Agus"
-            - name: "Soemardi(erte)"
-              label: "Soemardi(erte)"
-            - name: "Edy"
-              label: "Edy"
-            - name: "Chaan"
-              label: "Chaan"
-          # @barber-options-end
-      - name: showLabel
-        label: Tampilkan label (gaya & barber)
-        type: boolean
-        default: true
-        description: "Matikan bila tulisan gaya dan nama barber sudah ada di dalam gambar, supaya tidak dobel. Deskripsi foto tetap wajib diisi."
-      - name: focalPoint
-        label: Titik fokus
-        type: select
-        default: atas
-        description: "Bagian foto yang dipertahankan saat foto dipotong agar pas di kartu: atas (kepala/wajah), tengah, atau bawah."
-        options:
-          values: [atas, tengah, bawah]
-      - name: showInMarquee
-        label: Tampilkan di kolom foto berjalan
-        type: boolean
-        default: true
-        description: "Ikut berjalan di kolom foto section Lokasi. Matikan untuk foto yang hanya untuk galeri."
-      - name: order
-        label: Urutan
-        type: number
-        default: 0
-        options:
-          min: 0
-      - name: isActive
-        label: Tampilkan di website
-        type: boolean
-        default: true
-
   # ------------------------------------------------------------------ Hero
   - name: hero
     label: Hero (bagian paling atas)
@@ -1454,192 +1812,6 @@ content:
             default: false
             description: "Centang untuk isian dummy (badge DEMO tampil di staging). Build produksi GAGAL selama data demo masih tayang."
 
-  # ------------------------------------------------------------------ Promo
-  - name: promos
-    label: Promo
-    type: file
-    path: src/content/promos.json
-    format: json
-    list: true
-    fields:
-      - name: title
-        label: Judul promo
-        type: string
-        required: true
-        description: "Contoh: Diskon 20% Haircut Weekday. Maksimal 80 karakter."
-        options:
-          maxlength: 80
-      - name: description
-        label: Deskripsi
-        type: text
-        description: "Syarat & ketentuan singkat. Maksimal 400 karakter."
-        options:
-          maxlength: 400
-      - name: image
-        label: Gambar
-        type: image
-        description: "Opsional. Gambar lebar 16:10, minimal 1600 × 1000 px. Kompres di bawah 1 MB sebelum upload. Format: JPG, PNG, atau WebP."
-        options:
-          media: promos
-          extensions: [jpg, jpeg, png, webp]
-      - name: ctaLabel
-        label: Teks tombol
-        type: string
-        default: Ambil Promo
-        options:
-          maxlength: 40
-        description: Maksimal 40 karakter.
-      - name: waMessage
-        label: Pesan WhatsApp
-        type: text
-        description: "Pesan otomatis saat tombol diklik. Boleh pakai {brand} dan {promo}. Contoh: Halo {brand}, saya mau pakai promo {promo} untuk [hari/jam]. Maksimal 500 karakter."
-        options:
-          maxlength: 500
-      - name: startDate
-        label: Mulai
-        type: date
-        required: true
-        description: "Tanggal & jam mulai (WIB)."
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
-      - name: endDate
-        label: Selesai
-        type: date
-        required: true
-        description: "Harus setelah tanggal mulai. Promo hilang otomatis setelah waktu ini (WIB)."
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
-      - name: branchSlugs
-        label: Berlaku di cabang
-        type: select
-        description: "Kosongkan = berlaku di SEMUA cabang. Pilih satu atau beberapa bila khusus cabang tertentu."
-        options:
-          multiple: true
-          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
-          values:
-            - name: "bogor-bantarjati"
-              label: "Bogor Bantarjati"
-            - name: "cibubur"
-              label: "Cibubur"
-          # @branch-options-end
-      - name: isActive
-        label: Aktif
-        type: boolean
-        default: true
-        description: "Matikan untuk menghentikan promo lebih cepat."
-
-  # ------------------------------------------------------------------ Pengumuman
-  - name: announcements
-    label: Pengumuman
-    type: file
-    path: src/content/announcements.json
-    format: json
-    list: true
-    fields:
-      - name: message
-        label: Pesan
-        type: string
-        required: true
-        description: "Tampil sebagai bar tipis di atas menu. Maksimal 160 karakter."
-        options:
-          maxlength: 160
-      - name: type
-        label: Jenis
-        type: select
-        default: Info
-        description: '"Tutup" tampil paling menonjol.'
-        options:
-          values: [Info, Tutup, Jam Khusus]
-      - name: startDate
-        label: Mulai tampil
-        type: date
-        default: ""
-        description: "Opsional (WIB). Kosong = langsung tampil."
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
-      - name: endDate
-        label: Selesai tampil
-        type: date
-        default: ""
-        description: "Opsional (WIB). Kosong = tampil sampai dimatikan."
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
-      - name: branchSlugs
-        label: Berlaku di cabang
-        type: select
-        description: "Kosongkan = tampil di SEMUA cabang. Pengumuman jenis Tutup atau Jam Khusus mengubah status buka cabang yang dipilih. Pilih satu atau beberapa bila khusus cabang tertentu."
-        options:
-          multiple: true
-          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
-          values:
-            - name: "bogor-bantarjati"
-              label: "Bogor Bantarjati"
-            - name: "cibubur"
-              label: "Cibubur"
-          # @branch-options-end
-      - name: isActive
-        label: Aktif
-        type: boolean
-        default: true
-
-  # ------------------------------------------------------------------ Testimoni
-  - name: testimonials
-    label: Testimoni
-    type: file
-    path: src/content/testimonials.json
-    format: json
-    list: true
-    description: "Di beranda hanya 5 testimoni pertama (menurut Urutan, yang \"Tampilkan di website\" menyala) yang tampil; sisanya tersimpan tetapi tidak tampil. Tombol Lihat semua ulasan di bawahnya menuju halaman /review/ bila halaman itu aktif, selain itu ke link Google di Pengaturan Situs."
-    fields:
-      - name: author
-        label: Nama pemberi ulasan
-        type: string
-        required: true
-        description: "Tulis seperti di Google, mis. Aditya R. Maksimal 60 karakter."
-        options:
-          maxlength: 60
-      - name: rating
-        label: Bintang (1–5)
-        type: number
-        required: true
-        default: 5
-        options:
-          min: 1
-          max: 5
-      - name: text
-        label: Isi ulasan
-        type: text
-        required: true
-        description: "Salin dari ulasan asli apa adanya. Jangan mengarang, memperbaiki, atau memilih hanya yang bintang 5: campuran bintang yang jujur lebih dipercaya. Maksimal 500 karakter."
-        options:
-          maxlength: 500
-      - name: date
-        label: Tanggal ulasan
-        type: date
-        default: ""
-        description: "Opsional. Ditampilkan sebagai '2 minggu lalu' dsb."
-      - name: source
-        label: Sumber
-        type: select
-        default: Google
-        options:
-          values: [Google, Instagram, TikTok, Langsung]
-      - name: order
-        label: Urutan
-        type: number
-        default: 0
-        description: "Angka kecil tampil lebih dulu. Hanya 5 pertama menurut Urutan yang tampil di beranda."
-        options:
-          min: 0
-      - name: isActive
-        label: Tampilkan di website
-        type: boolean
-        default: true
-
   # ------------------------------------------------------------------ Tips & Trik
   # Satu file Markdown per artikel di src/content/tips/ (frontmatter + isi). Nama file dibuat dari judul saat artikel
   # dibuat = alamat artikel (/tips/<nama-file>/), jadi URL tidak berubah walau judul diedit. Panduan: docs/panduan-admin.md.
@@ -1815,178 +1987,6 @@ content:
         options:
           format: markdown
           media: tips
-          extensions: [jpg, jpeg, png, webp]
-
-  # ------------------------------------------------------------------ Kabar, Promo & Acara
-  # Satu file Markdown per item di src/content/kabar/ (frontmatter + isi). Nama file dibuat dari judul saat item dibuat
-  # = alamat item (/kabar/<nama-file>/). Pages CMS tidak punya kolom kondisional: SEMUA kolom selalu tampil; kolom
-  # milik jenis lain diabaikan website (tidak ditolak). Panduan: docs/panduan-admin.md.
-  - name: kabar
-    label: Kabar, Promo & Acara
-    description: "Nama berkas: huruf kecil, kata dipisah tanda minus, diakhiri .md, mis. promo-akhir-tahun.md. Nama berkas menjadi alamat halaman dan jangan diubah setelah tayang."
-    type: collection
-    path: src/content/kabar
-    format: yaml-frontmatter
-    filename:
-      template: "{title}.md"
-      field: create
-    create:
-      label: "Tambah kabar, promo, atau acara"
-    exclude: [README.md]
-    view:
-      primary: title
-      fields: [title, kind, branches, status, publishedAt]
-      sort: [publishedAt]
-      search: [title]
-      default:
-        sort: publishedAt
-        order: desc
-    fields:
-      - name: title
-        label: Judul
-        type: string
-        required: true
-        description: "Jelas & singkat, mis. Diskon Potong Rambut Akhir Tahun. Maksimal 80 karakter."
-        options:
-          maxlength: 80
-      - name: slug
-        label: Slug (alamat halaman)
-        type: string
-        description: "Opsional. Kosongkan = otomatis dari judul saat item dibuat (nama file). Huruf kecil, angka, dan strip, mis. diskon-akhir-tahun. Jangan diubah setelah terbit (link lama jadi mati). Maksimal 80 karakter."
-        pattern:
-          regex: "^([a-z0-9]+(-[a-z0-9]+)*)?$"
-          message: "Hanya huruf kecil, angka, dan strip, mis. diskon-akhir-tahun"
-        options:
-          maxlength: 80
-      - name: publishedAt
-        label: Tanggal terbit
-        type: date
-        required: true
-        description: "Tanggal item dibuat/diumumkan (urutan: terbaru di atas)."
-        options:
-          format: yyyy-MM-dd
-      - name: kind
-        label: Jenis
-        type: select
-        required: true
-        default: Kabar
-        description: "Kabar = pengumuman biasa. Promo = ada masa berlaku (isi Berlaku sampai). Acara = ada jadwal (isi Mulai, Selesai, dan Lokasi). Kolom milik jenis lain boleh dibiarkan terisi; website mengabaikannya."
-        options:
-          values: [Kabar, Promo, Acara]
-      - name: branches
-        label: Cabang
-        type: select
-        required: true
-        description: "Pilih Semua cabang, ATAU satu/beberapa cabang tertentu (jangan digabung dengan Semua cabang)."
-        options:
-          multiple: true
-          # @branch-options-start (diisi otomatis dari branches.json oleh scripts/sync-pages-config.mjs)
-          values:
-            - name: "bogor-bantarjati"
-              label: "Bogor Bantarjati"
-            - name: "cibubur"
-              label: "Cibubur"
-          # @branch-options-end
-            - name: semua
-              label: Semua cabang
-      - name: summary
-        label: Ringkasan
-        type: text
-        required: true
-        description: "1–2 kalimat inti kabar/promo/acara. Tampil di kartu & hasil Google (meta description). Maksimal 160 karakter."
-        options:
-          maxlength: 160
-      - name: image
-        label: Gambar
-        type: image
-        description: "Opsional. Foto mendatar 16:9 ATAU poster tegak (mis. 4:5 Instagram), minimal 1200 px sisi panjang, foto asli (bukan dari internet). Di halaman item gambar tampil utuh (poster tegak tidak dipotong); di daftar & kotak cabang dipotong ke 16:9 dari atas, jadi taruh judul poster di bagian atas. Kompres di bawah 1 MB sebelum upload. Otomatis dikompres ke WebP maks. 1600 px. Format: JPG, PNG, atau WebP."
-        options:
-          media: kabar
-          extensions: [jpg, jpeg, png, webp]
-      - name: imageAlt
-        label: Deskripsi gambar
-        type: string
-        description: "Wajib bila Gambar diisi. Apa yang terlihat di gambar, untuk pembaca layar & Google. Maksimal 150 karakter."
-        options:
-          maxlength: 150
-      - name: waLabel
-        label: Teks tombol WhatsApp
-        type: string
-        description: "Opsional. Kosongkan = teks bawaan. Maksimal 40 karakter."
-        options:
-          maxlength: 40
-      - name: status
-        label: Status
-        type: select
-        required: true
-        default: Draf
-        description: "Draf = tersimpan, belum tampil di website. Terbit = tampil (bila Tampilkan Kabar, Promo & Acara aktif di Pengaturan Situs)."
-        options:
-          values: [Draf, Terbit]
-      - name: validFrom
-        label: "Promo: berlaku mulai"
-        type: date
-        description: "Hanya untuk jenis Promo. Opsional; kosong = langsung berlaku."
-        options:
-          format: yyyy-MM-dd
-      - name: validUntil
-        label: "Promo: berlaku sampai"
-        type: date
-        description: "Hanya untuk jenis Promo, WAJIB. Promo berakhir setelah akhir hari ini (WIB)."
-        options:
-          format: yyyy-MM-dd
-      - name: startsAt
-        label: "Acara: mulai"
-        type: date
-        description: "Hanya untuk jenis Acara, WAJIB. Tanggal & jam mulai (WIB)."
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
-      - name: endsAt
-        label: "Acara: selesai"
-        type: date
-        description: "Hanya untuk jenis Acara, WAJIB. Tidak boleh sebelum waktu mulai (WIB)."
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
-      - name: locationType
-        label: "Acara: lokasi"
-        type: select
-        description: "Hanya untuk jenis Acara, WAJIB. Di cabang = di cabang yang dipilih di atas. Tempat lain = isi nama dan alamat tempat di bawah."
-        options:
-          values: [Di cabang, Tempat lain]
-      - name: venueName
-        label: "Acara: nama tempat"
-        type: string
-        description: "Hanya untuk Acara dengan lokasi Tempat lain, WAJIB. Maksimal 80 karakter."
-        options:
-          maxlength: 80
-      - name: venueAddress
-        label: "Acara: alamat tempat"
-        type: string
-        description: "Hanya untuk Acara dengan lokasi Tempat lain, WAJIB. Maksimal 200 karakter."
-        options:
-          maxlength: 200
-      - name: performer
-        label: "Acara: pengisi acara"
-        type: string
-        description: "Hanya untuk jenis Acara. Opsional: nama band/pengisi acara, mis. HLMN. Tampil di halaman acara dan untuk Google. Kosongkan bila tidak ada. Maksimal 80 karakter."
-        options:
-          maxlength: 80
-      - name: linkUrl
-        label: "Acara: link pendaftaran/info"
-        type: string
-        description: "Hanya untuk jenis Acara. Opsional, harus diawali https://."
-        pattern:
-          regex: "^(https://.+)?$"
-          message: Harus diawali https://
-      - name: body
-        label: Isi
-        type: rich-text
-        description: "Detail lengkap. Wajib diisi sebelum status Terbit."
-        options:
-          format: markdown
-          media: kabar
           extensions: [jpg, jpeg, png, webp]
 
   # ------------------------------------------------------------------ Halaman Layanan
