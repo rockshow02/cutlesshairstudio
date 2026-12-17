@@ -1645,17 +1645,21 @@ content:
   # dibuat = alamat artikel (/tips/<nama-file>/), jadi URL tidak berubah walau judul diedit. Panduan: docs/panduan-admin.md.
   - name: tips
     label: Tips & Trik
+    description: "Nama berkas: huruf kecil, kata dipisah tanda minus, diakhiri .md, mis. cara-merawat-rambut-ikal.md. Nama berkas menjadi alamat halaman dan jangan diubah setelah tayang."
     type: collection
     path: src/content/tips
     format: yaml-frontmatter
     filename:
       template: "{title}.md"
       field: create
+    create:
+      label: "Tambah artikel Tips"
     exclude: [README.md]
     view:
       primary: title
       fields: [title, category, status, publishedAt]
       sort: [publishedAt]
+      search: [title]
       default:
         sort: publishedAt
         order: desc
@@ -1819,17 +1823,21 @@ content:
   # milik jenis lain diabaikan website (tidak ditolak). Panduan: docs/panduan-admin.md.
   - name: kabar
     label: Kabar, Promo & Acara
+    description: "Nama berkas: huruf kecil, kata dipisah tanda minus, diakhiri .md, mis. promo-akhir-tahun.md. Nama berkas menjadi alamat halaman dan jangan diubah setelah tayang."
     type: collection
     path: src/content/kabar
     format: yaml-frontmatter
     filename:
       template: "{title}.md"
       field: create
+    create:
+      label: "Tambah kabar, promo, atau acara"
     exclude: [README.md]
     view:
       primary: title
-      fields: [title, kind, status, publishedAt]
+      fields: [title, kind, branches, status, publishedAt]
       sort: [publishedAt]
+      search: [title]
       default:
         sort: publishedAt
         order: desc
@@ -1984,17 +1992,23 @@ content:
   # ------------------------------------------------------------------ Halaman Layanan
   - name: layanan
     label: Halaman Layanan
+    description: "Nama berkas: huruf kecil, kata dipisah tanda minus, diakhiri .md, mis. potong-rambut-wanita.md. Nama berkas menjadi alamat halaman dan jangan diubah setelah tayang."
     type: collection
     path: src/content/layanan
     format: yaml-frontmatter
     filename:
       template: "{title}.md"
       field: create
+    create:
+      label: "Tambah halaman layanan"
+    operations:
+      delete: false
     exclude: [README.md]
     view:
       primary: title
       fields: [title, status]
       sort: [title]
+      search: [title]
     fields:
       - name: title
         label: Judul halaman
