@@ -12,6 +12,9 @@ Cara menaikkan versi & merilis: [CONTRIBUTING.md → Rilis versi](CONTRIBUTING.m
 
 ## [Belum dirilis]
 
+### Diubah
+- **Pages CMS lebih ramah untuk admin non-teknis** (hanya `.pages.yml` dan `docs/panduan-admin.md`; tanpa perubahan situs atau `src/content`). Koleksi Kabar, Tips & Trik, dan Halaman Layanan: tombol tambah berlabel jelas (`create.label`), keterangan aturan nama berkas (huruf kecil, tanda minus, `.md`; nama berkas = alamat halaman) lewat `description`, dan pencarian judul (`view.search`). Daftar Kabar menampilkan kolom Cabang; daftar Tips sudah menampilkan Kategori dan Status. Halaman Layanan tidak bisa dihapus dari CMS (`operations.delete: false`). Panduan admin: langkah nama berkas dan pesan *Entry extension does not match its content schema*. Nama berkas tetap diisi saat membuat entri (`filename.field: create` dipertahankan). Dibuktikan dengan `validateConfigurationSource` Pages CMS 3.0.1: 0 error, 0 peringatan.
+
 ## [1.7.0] - 2026-12-05
 
 ### Ditambahkan

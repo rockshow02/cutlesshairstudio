@@ -447,7 +447,7 @@ Artikel seputar gaya rambut, perawatan, dan grooming. Tampil di halaman **/tips/
 
 ### Menulis artikel
 
-1. Klik **Tips & Trik** → **Add an entry**.
+1. Klik **Tips & Trik** → **Tambah artikel Tips** (pada tampilan bahasa Inggris: **Add an entry**). Isi **nama berkas** dengan huruf kecil, kata dipisah tanda minus, diakhiri `.md`, mis. `cara-merawat-rambut-ikal.md`. Nama berkas menjadi alamat halaman, jadi jangan diubah setelah tayang. Lupa `.md` membuat Save ditolak dengan pesan *Entry extension does not match its content schema* (lihat [Jika Save ditolak](#jika-save-ditolak)).
 2. **Judul** (maks. 70 karakter): jelas dan spesifik, mis. *Cara Merawat Rambut Ikal agar Tidak Mengembang*. Saat artikel dibuat, nama file (alamat artikel, mis. `/tips/cara-merawat-rambut-ikal-agar-tidak-mengembang/`) dibuat otomatis dari judul. **Slug** boleh dikosongkan; isi hanya bila ingin alamat yang lebih pendek. Jangan ubah slug setelah artikel terbit (link yang sudah dibagikan jadi mati).
 3. **Ringkasan** (maks. 160 karakter): 1–2 kalimat yang menjawab inti artikel. Tampil di kartu artikel dan di hasil Google.
 4. **Kategori**: Hair Style, Hair Care, Grooming, Produk, atau Tips Barbershop.
@@ -510,7 +510,7 @@ Satu halaman per layanan (mis. *Potong Rambut Wanita di Bogor & Cibubur*) agar m
 
 ### Menulis halaman layanan
 
-1. Klik **Halaman Layanan** → **Add an entry**.
+1. Klik **Halaman Layanan** → **Tambah halaman layanan** (**Add an entry**). Isi **nama berkas** dengan huruf kecil, kata dipisah tanda minus, diakhiri `.md`, mis. `potong-rambut-wanita.md`. Nama berkas menjadi alamat halaman, jadi jangan diubah setelah tayang. Lupa `.md` membuat Save ditolak dengan pesan *Entry extension does not match its content schema* (lihat [Jika Save ditolak](#jika-save-ditolak)). Halaman layanan tidak bisa dihapus dari Pages CMS; untuk menyembunyikan, ubah **Status** menjadi Draf.
 2. **Judul halaman** (maks. 70 karakter): sebut layanan & lokasi seperti dicari orang, mis. *Potong Rambut Wanita di Bogor & Cibubur*. Alamat halaman dibuat otomatis dari judul; **Slug** boleh dikosongkan. Jangan ubah slug setelah terbit.
 3. **Meta description** (maks. 160 karakter): kalimat untuk hasil Google. Jangan tulis harga (harga bisa berubah).
 4. **Layanan/harga terkait**: pilih item Daftar Harga. Kosong = tanpa harga & tersedia di semua cabang; isi **Catatan harga**, mis. *Harga menyesuaikan, tanyakan via WhatsApp cabang terdekat.*
@@ -549,7 +549,7 @@ Item tampil di tiga tempat: halaman **/kabar/** (dan satu halaman per item), kot
 
 ### Membuat item baru
 
-1. Klik **Kabar, Promo & Acara** → **Add an entry**.
+1. Klik **Kabar, Promo & Acara** → **Tambah kabar, promo, atau acara** (**Add an entry**). Isi **nama berkas** dengan huruf kecil, kata dipisah tanda minus, diakhiri `.md`, mis. `promo-akhir-tahun.md`. Nama berkas menjadi alamat halaman, jadi jangan diubah setelah tayang. Lupa `.md` membuat Save ditolak dengan pesan *Entry extension does not match its content schema* (lihat [Jika Save ditolak](#jika-save-ditolak)).
 2. **Judul** (maks. 80 karakter) dan **Ringkasan** (maks. 160 karakter, 1–2 kalimat inti; tampil di kartu dan hasil Google). **Slug** boleh dikosongkan (dibuat otomatis dari judul); jangan diubah setelah terbit.
 3. **Tanggal terbit**: tanggal item diumumkan (item terbaru tampil paling atas).
 4. **Jenis**: pilih Kabar, Promo, atau Acara.
@@ -898,6 +898,7 @@ Pesan muncul di pojok layar Pages CMS atau di bawah kolom (merah). Isian Anda **
 | *Please fix the errors before saving* | Ada kolom yang belum benar | Gulir ke atas/bawah, cari kolom bertanda merah, baca pesan di bawahnya |
 | *Content validation failed: Required at **nama-kolom*** | Editor memakai pengaturan lama, kolom yang sekarang dibutuhkan tidak terkirim | Salin teks yang sudah diketik → **Ctrl+F5** (muat ulang Pages CMS) → isi lagi → Save |
 | *This field is required* / *Field requires at least one item* | Kolom wajib (bertanda *Required*) kosong / daftar wajib belum punya isian | Isi kolomnya, atau klik **Add an entry** |
+| *Entry extension does not match its content schema* | Nama berkas saat membuat entri baru tidak diakhiri `.md` | Isi nama berkas lagi dengan akhiran `.md`, mis. `promo-akhir-tahun.md` (huruf kecil, kata dipisah tanda minus) |
 | *Maximum length is N characters* | Teks terlalu panjang | Persingkat sampai di bawah N (emoji dihitung 2 karakter) |
 | *Format harus 628xxxxxxxxxx* | Nomor WhatsApp salah format | Hanya angka, diawali `62`, tanpa `+`/spasi/strip |
 | Save berhasil, tetapi website tidak berubah; pemeriksaan menyebut *cabang Aktif "…" tidak punya satu pun layanan di Daftar Harga* | Semua layanan diberi **Tersedia di cabang** yang tidak memuat cabang itu | Daftar Harga → kosongkan **Tersedia di cabang** (atau tambahkan cabang itu) pada minimal satu layanan aktif → Save |
