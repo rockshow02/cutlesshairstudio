@@ -59,6 +59,15 @@ const ICONS: Record<IconName, IconDef> = {
     ),
   },
   check: { body: <path d="M20 6L9 17l-5-5" /> },
+  globe: {
+    body: (
+      <>
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M2.5 12h19" />
+        <path d="M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z" />
+      </>
+    ),
+  },
   info: {
     body: (
       <>

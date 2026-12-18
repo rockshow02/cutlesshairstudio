@@ -14,6 +14,9 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { EN_FILES, type EnNode } from '../../src/i18n/enContent';
+import { copyLeaves } from '../../src/i18n/copy';
+import { COPY_OBJECTS } from '../../src/i18n/sources';
 
 type Json = Record<string, unknown>;
 
@@ -475,7 +478,7 @@ export const E2E_REVIEW_REPLIES = {
 };
 
 /** Terapkan data uji pada isi satu file src/content/<file>. variant "uniform" = Daftar Harga sama di semua cabang */
-export function applyE2EFixtures(file: string, data: unknown, variant?: string): unknown {
+function applyBaseFixtures(file: string, data: unknown, variant?: string): unknown {
   if (file === 'branches.json') return fixtureBranches(data);
   if (file === 'reviewReplies.json') return structuredClone(E2E_REVIEW_REPLIES);
   if (file === 'barbers.json') return E2E_BARBERS.map((b) => ({ ...b, photo: existingPhoto() }));
@@ -587,4 +590,48 @@ export function e2eKabarFiles(): { file: string; source: string }[] {
   return Object.values(E2E_KABAR).map((k) =>
     tipFile({ status: 'Terbit', ...k, branches: [...k.branches] }, `Isi uji ${k.title.toLowerCase()}.\n\n<script>window.__kabarXss = true</script>\n`),
   );
+}
+
+/* ---------- Varian "en": versi bahasa Inggris aktif (npm run e2e:server:en, :8791) ---------- */
+
+/** Penanda teks uji bahasa Inggris: setiap teks Inggris uji = "EN " + teks Indonesianya (bukan teks produksi) */
+export const E2E_EN_MARK = 'EN ';
+const enMark = (text: string, max = Infinity) => `${E2E_EN_MARK}${text}`.slice(0, max);
+
+/** Isi semua kolom <nama>En (Hero, Tentang Kami, Kartu Layanan, FAQ, ...) dengan teks uji; kolom Indonesia tidak diubah */
+export function fillEnglishNode(node: EnNode, value: Json): Json {
+  const out: Json = { ...value };
+  for (const t of node.texts ?? []) {
+    const id = value[t.id];
+    if (t.list && Array.isArray(id)) out[t.en] = id.map((v) => (typeof v === 'string' && v.trim() ? enMark(v, t.max) : ''));
+    else if (typeof id === 'string' && id.trim()) out[t.en] = enMark(id, t.max);
+  }
+  for (const it of node.items ?? []) {
+    const list = value[it.key];
+    if (Array.isArray(list)) out[it.key] = list.map((row) => fillEnglishNode(it.node, row as Json));
+  }
+  return out;
+}
+
+/** Padanan Inggris uji untuk teks antarmuka: kunci "<sumber>.<jalur>" → "EN " + teks Indonesia (placeholder {x} tetap) */
+export function e2eCopyOverlay(): Record<string, string> {
+  const overlay = Object.fromEntries(copyLeaves(COPY_OBJECTS).map(([key, id]) => [key, enMark(id)]));
+  // Meta halaman Inggris punya batas (title ≤ 70, description ≤ 160 setelah {brand}/{cities} terisi): teks uji dipendekkan
+  overlay['site.seo.title'] = `${E2E_EN_MARK}{brand} | Barbershop in {cities}`;
+  overlay['site.seo.description'] = `${E2E_EN_MARK}{brand}, hair studio in {cities}: haircut, shaving, coloring. Book via WhatsApp.`;
+  return overlay;
+}
+
+/**
+ * Data uji E2E per file. Varian "en" = build bawaan + versi Inggris aktif (showEnglish) dengan semua teks Inggris terisi
+ * ("EN …"), sehingga tampilan /en/ dan cek siap tayang strict bisa diuji tanpa bergantung pada isi CMS.
+ */
+export function applyE2EFixtures(file: string, data: unknown, variant?: string): unknown {
+  const base = applyBaseFixtures(file, data, variant);
+  if (variant !== 'en') return base;
+  if (file === 'copyEn.json') return e2eCopyOverlay();
+  if (file === 'settings.json') return { ...fillEnglishNode(EN_FILES['settings.json'].node, base as Json), showEnglish: true };
+  const spec = EN_FILES[file];
+  if (!spec) return base;
+  return spec.root === 'array' ? (base as Json[]).map((row) => fillEnglishNode(spec.node, row)) : fillEnglishNode(spec.node, base as Json);
 }

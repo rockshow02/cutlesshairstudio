@@ -19,7 +19,7 @@ export function activeFaqItems(faq: FaqEntry | null | undefined): FaqItem[] {
 }
 
 /** JSON-LD FAQPage (https://schema.org/FAQPage); null bila tidak ada item yang tampil */
-export function faqPageJsonLd(faq: FaqEntry | null | undefined, pageUrl: string) {
+export function faqPageJsonLd(faq: FaqEntry | null | undefined, pageUrl: string, inLanguage?: string) {
   const items = activeFaqItems(faq);
   if (!items.length) return null;
   return {
@@ -27,6 +27,7 @@ export function faqPageJsonLd(faq: FaqEntry | null | undefined, pageUrl: string)
     '@type': 'FAQPage',
     '@id': `${pageUrl}#faq`,
     url: pageUrl,
+    ...(inLanguage ? { inLanguage } : {}),
     mainEntity: items.map((i) => ({ '@type': 'Question', name: i.question, acceptedAnswer: { '@type': 'Answer', text: i.answer } })),
   };
 }

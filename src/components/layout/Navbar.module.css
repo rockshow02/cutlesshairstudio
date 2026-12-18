@@ -94,6 +94,10 @@
 
 .longLabel { display: none; }
 
+/* Saklar bahasa: di header hanya desktop; di HP ada di menu hamburger (.langPanel) */
+.langHeader { display: none; }
+.langPanel { align-self: flex-start; }
+
 /* Tombol cabang: di HP sempit tampil di menu hamburger (lihat .panelBranch) */
 .branchBtn {
   display: none;
@@ -302,6 +306,9 @@
 
   .actions {
     margin-left: var(--space-4);
+  }
+  .langHeader {
+    display: inline-flex;
   }
   .toggle,
   .panel {

@@ -733,6 +733,19 @@ Tombol tidak pernah menuju /review/ saat halaman itu mati. Ringkasan rating di a
 
 ---
 
+## 7a. Versi bahasa Inggris (`/en/`) *(Owner)*
+
+Beranda bisa dibaca dalam bahasa Inggris di alamat `/en/` (Indonesia tetap di `/`). Pengunjung berpindah lewat saklar **ID | EN** di header (desktop) atau menu (HP); situs tidak memindahkan pengunjung otomatis menurut bahasa browser.
+
+**Cara mengisi** (teks Inggris ditulis dan disetujui pemilik bersama klien; sistem tidak menerjemahkan otomatis):
+1. Daftar semua teks yang perlu diterjemahkan, beserta batas karakter, ada di `docs/terjemahan-en.md`.
+2. Teks yang dikelola lewat Pages CMS (Hero, Tentang Kami, Kartu Studio, CTA penutup, Kartu Layanan, Daftar Harga, FAQ, tagline footer, pesan WhatsApp bawaan): isi kolom bertanda **[EN]** tepat di bawah kolom Indonesianya. Kolom [EN] kosong = bagian itu tampil Indonesia. Untuk isian berdaftar (judul per baris, paragraf, teks berjalan) isi satu baris per baris Indonesia, urutan sama.
+3. Teks antarmuka (menu, tombol, judul bagian, jam buka, footer, judul & deskripsi SEO halaman Inggris) ada di berkas `src/content/copyEn.json` (pasangan `"kunci": "teks"`; kunci disalin dari `docs/terjemahan-en.md`). Berkas ini belum bisa diedit lewat Pages CMS: minta pengembang memasukkannya. Judul SEO maks. 70 dan deskripsi maks. 160 karakter.
+
+**Menyalakan:** Pengaturan Situs → **Tampilkan versi bahasa Inggris** → Save. Default mati. Saat mati, `/en/` dialihkan (301) ke beranda dan tidak ada tanda-tanda bahasa Inggris di situs, sitemap, atau llms.txt. Jika dinyalakan sebelum semua teks Inggris terisi, build produksi akan gagal dengan daftar teks yang masih kosong (staging hanya memberi peringatan).
+
+**Tetap berbahasa Indonesia di halaman Inggris:** Kabar/Promo & panel promo, Tips & Trik, Galeri, Testimoni, Produk, Video, Cuci Sepatu, Hairstylist (barber), pengumuman, halaman cabang & layanan, Kebijakan Privasi. Tautan ke halaman-halaman itu menuju URL Indonesia, dan teksnya ditandai `lang="id"`.
+
 ## 8. Pengaturan situs *(Owner)*
 
 Klik **Pengaturan Situs**. Menu ini hanya berisi data merek. Alamat dan jam buka ada di menu **Cabang**.

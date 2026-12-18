@@ -90,6 +90,8 @@ import { activeVideoItems } from '@/content/instagram';
 import { formatNumber, formatPhoneDisplay, formatPriceText } from './format';
 import { isActiveNow, parseWIB, toIsoWIB } from './dates';
 import { rememberWaClick } from './waClickTracking';
+import { homePath, type Lang } from '@/i18n/lang';
+import { OG_LOCALE } from '@/i18n/lang';
 import { fillTemplate, templateLink } from './whatsapp';
 
 /* ---------- Helper umum ---------- */
@@ -408,7 +410,8 @@ export function buildLocations(branches: Branch[], copy: BranchCopy): LocationsC
 /* ---------- Pengaturan situs ---------- */
 
 /** extra.servicePages: Tampilkan halaman layanan aktif DAN ada halaman terbit (menu Layanan → /layanan/) */
-export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[], extra: { shoeCare?: boolean; servicePages?: boolean } = {}): SiteContent {
+export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[], extra: { shoeCare?: boolean; servicePages?: boolean; lang?: Lang } = {}): SiteContent {
+  const lang = extra.lang ?? 'id';
   const logo = text(s.logo);
   const vars = { brand: s.siteName, cities: joinIndonesian(operatingCities(branches)) };
   const features = {
@@ -422,9 +425,11 @@ export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[
     kabarPromoPanel: kabarPromoPanelVisible(s),
     reviewPage: reviewPageVisible(s),
     servicePages: Boolean(extra.servicePages),
+    english: Boolean(s.showEnglish),
   };
   return {
     ...base,
+    lang,
     brandName: s.siteName,
     siteUrl: s.siteUrl,
     features,
@@ -456,7 +461,8 @@ export function buildSite(s: SettingsEntry, base: SiteContent, branches: Branch[
       ...base.seo,
       title: fillTemplate(base.seo.title, vars),
       description: fillTemplate(base.seo.description, vars),
-      url: `${s.siteUrl}/`,
+      url: `${s.siteUrl}${homePath(lang)}`,
+      locale: OG_LOCALE[lang],
     },
     email: text(s.email) ?? '',
     review: { widgetId: reviewWidgetIdOf(s), branchName: reviewBranchName(s, branches), googleUrl: text(s.stats?.reviewsUrl) },
@@ -757,6 +763,7 @@ export function buildAbout(a: AboutEntry, copy: AboutCopy, s: SettingsEntry, bra
     slideInterval: a.slideInterval,
     transition: a.transition,
     imageCaption: text(a.caption) ?? '',
+    slideshowLabel: copy.slideshowLabel,
     values: a.values,
     stats: list,
   };

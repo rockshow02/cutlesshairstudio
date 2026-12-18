@@ -20,6 +20,7 @@ import { PartnerLogos } from '@/components/sections/PartnerLogos';
 import { CtaBanner } from '@/components/sections/CtaBanner';
 import { useSite } from '@/lib/SiteContext';
 import { Deferred } from '@/components/ui/Deferred';
+import { KeepIndonesian } from '@/components/ui/KeepIndonesian';
 
 // Testimoni memakai Swiper (±60 KB): dimuat terpisah & hanya bila section-nya aktif di Pengaturan Situs
 const Testimonials = lazy(() => import('@/components/sections/Testimonials').then((mod) => ({ default: mod.Testimonials })));
@@ -42,28 +43,28 @@ export default function App() {
       {/* Section di bawah layar dirender setelah hero tampil (tidak memblokir tampilan pertama) */}
       <Deferred>
         {/* Panel promo: Promo berlangsung untuk cabang pilihan, tepat di bawah Hero; tidak dirender bila toggle mati / tidak ada promo */}
-        <KabarPromoPanel />
+        <KeepIndonesian><KabarPromoPanel /></KeepIndonesian>
         {/* Banner Kabar: promo/acara aktif pertama; tidak dirender bila Kabar/banner mati atau tidak ada yang aktif */}
-        <KabarBanner />
-        <Promo />
+        <KeepIndonesian><KabarBanner /></KeepIndonesian>
+        <KeepIndonesian><Promo /></KeepIndonesian>
         <About />
         <Showcase />
         <Services />
         <Pricing />
         {/* Teaser Cuci Sepatu → /cuci-sepatu/ (tidak dirender bila halaman / teaser dimatikan) */}
-        <ShoeCareTeaser />
-        <Barbers />
-        <Gallery />
+        <KeepIndonesian><ShoeCareTeaser /></KeepIndonesian>
+        <KeepIndonesian><Barbers /></KeepIndonesian>
+        <KeepIndonesian><Gallery /></KeepIndonesian>
         {/* Video Instagram (facade): tidak dirender bila dimatikan / belum ada video aktif */}
-        <Videos />
-        <Products variant="teaser" />
+        <KeepIndonesian><Videos /></KeepIndonesian>
+        <KeepIndonesian><Products variant="teaser" /></KeepIndonesian>
         {/* Tips Terbaru (3 artikel): tidak dirender bila Tips & Trik dimatikan / belum ada artikel terbit */}
-        <TipsLatest />
-        <LazyTestimonials />
+        <KeepIndonesian><TipsLatest /></KeepIndonesian>
+        <KeepIndonesian><LazyTestimonials /></KeepIndonesian>
         <Faq />
         <Location />
         {/* Pita logo partner: tidak dirender bila dimatikan / belum ada logo aktif */}
-        <PartnerLogos />
+        <KeepIndonesian><PartnerLogos /></KeepIndonesian>
         <CtaBanner />
       </Deferred>
     </SiteShell>

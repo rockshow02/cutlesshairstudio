@@ -16,6 +16,8 @@ export function Footer() {
   const { footer, logo } = site;
   // Nomor pusat: pertanyaan umum (booking memakai nomor cabang)
   const questionHref = bookingLink(site, 'question');
+  // Di /en/, halaman cabang & kebijakan privasi tetap Indonesia
+  const idPage = site.lang === 'en' ? 'id' : undefined;
 
   return (
     <footer id="kontak" ref={zoneRef} className={styles.footer}>
@@ -65,7 +67,7 @@ export function Footer() {
             <ul className={styles.links}>
               {site.nav.map((item) => (
                 <li key={navKey(item)}>
-                  <a href={navHref(item)}>{item.label}</a>
+                  <a href={navHref(item)} hrefLang={site.lang === 'en' && item.href ? 'id' : undefined}>{item.label}</a>
                 </li>
               ))}
             </ul>
@@ -76,7 +78,7 @@ export function Footer() {
             <ul className={styles.links}>
               {branches.map((b) => (
                 <li key={b.slug}>
-                  <a href={pageUrl(b.pageUrl)}>
+                  <a href={pageUrl(b.pageUrl)} hrefLang={idPage}>
                     {b.name}
                     {b.status !== 'Aktif' && <span className={styles.badge}>{copy.labels.statusBadge[b.status]}</span>}
                   </a>
@@ -89,7 +91,7 @@ export function Footer() {
         <div className={styles.bottom}>
           <p>{fillTemplate(footer.copyright, { year: new Date().getFullYear(), brand: site.brandName })}</p>
           <p>
-            <a href={pageUrl(PRIVACY_PATH)}>{PRIVACY_LABEL}</a>
+            <a href={pageUrl(PRIVACY_PATH)} hrefLang={idPage} lang={idPage}>{PRIVACY_LABEL}</a>
           </p>
           {/* Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. */}
           <p>

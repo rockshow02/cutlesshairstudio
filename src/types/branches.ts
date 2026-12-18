@@ -71,6 +71,8 @@ export interface BranchCopy {
     selected: string;
     viewPage: string;
     allBranches: string;
+    /** Nama hari, indeks 0 = Minggu … 6 = Sabtu */
+    dayNames: string[];
     statusBadge: Record<BranchStatus, string>;
     /** {open} {close} */
     openNow: string;

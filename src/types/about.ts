@@ -18,6 +18,8 @@ export interface AboutStat {
 
 /** Label statistik section Tentang (teks lain dari src/content/about.json, dikelola Pages CMS) */
 export interface AboutCopy {
+  /** aria-label slideshow foto studio */
+  slideshowLabel: string;
   statLabels: {
     branches: string;
     barbers: string;
@@ -44,6 +46,8 @@ export interface AboutContent {
   slideInterval: number;
   transition: 'crossfade' | 'ken-burns';
   imageCaption: string;
+  /** aria-label slideshow foto studio */
+  slideshowLabel: string;
   values: AboutValue[];
   stats: AboutStat[];
 }

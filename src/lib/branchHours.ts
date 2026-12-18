@@ -3,7 +3,6 @@ import { formatTime } from './format';
 import { fillTemplate } from './whatsapp';
 
 const WEEKDAY_INDEX: Record<string, DayIndex> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-const DAY_LABEL: Record<DayIndex, string> = { 0: 'Minggu', 1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu' };
 
 /** Hari & menit sekarang di zona waktu cabang (bukan zona waktu perangkat pengunjung). */
 export function nowInTimezone(timeZone: string, now = Date.now()): { day: DayIndex; minutes: number } {
@@ -68,7 +67,7 @@ export function getOpenStatus(
     if (!isOpenDay(next)) continue;
     if (offset === 1) return { state: 'opens-tomorrow', label: fillTemplate(labels.opensTomorrow, { open: formatTime(next.open) }) };
     if (!isOpenDay(today)) return { state: 'closed-today', label: labels.closedToday };
-    return { state: 'opens-later', label: fillTemplate(labels.opensOn, { day: DAY_LABEL[next.day], open: formatTime(next.open) }) };
+    return { state: 'opens-later', label: fillTemplate(labels.opensOn, { day: labels.dayNames[next.day], open: formatTime(next.open) }) };
   }
   return { state: 'closed-today', label: labels.closedToday };
 }

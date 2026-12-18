@@ -65,6 +65,12 @@ const optionalImage = z.union([imagePath, z.literal('')]).nullish();
 const optionalLogoOrPhoto = z.union([imageOf('logoOrPhoto'), z.literal('')]).nullish();
 /** Gambar section (hero, tentang, studio): upload Pages CMS (/uploads/...) atau aset bawaan situs (/images/...) */
 const sectionImage = imageOf('photo', '/(uploads|images)/');
+/**
+ * Padanan Inggris (kolom "<nama>En", tahap 1 bahasa Inggris): opsional, dibiarkan kosong sampai teks disetujui pemilik &
+ * klien. Daftar lengkapnya ada di src/i18n/enContent.ts (dijaga tes); wajib terisi hanya saat showEnglish aktif di produksi.
+ */
+const enText = (max: number) => optionalText(max);
+const enList = (max: number) => z.array(z.string().trim().max(max, `maksimal ${max} karakter`)).nullish();
 const requiredText = (max: number, label: string) => z.string().trim().min(1, `${label} wajib diisi`).max(max, `maksimal ${max} karakter`);
 
 export const WA_REGEX = /^62\d{8,13}$/;
@@ -209,6 +215,8 @@ export const pricingItemSchema = z.object({
   /** true = tampil "mulai Rp ..." */
   priceFrom: z.boolean().nullish(),
   description: optionalText(300),
+  nameEn: enText(80),
+  descriptionEn: enText(300),
   badge: z.union([z.enum(PRICE_BADGES), z.literal('')], { error: `badge harus kosong atau salah satu: ${PRICE_BADGES.join(', ')}` }).nullish(),
   /** Harga per cabang (opsional): menimpa harga utama untuk cabang itu */
   branchPrices: z
@@ -319,6 +327,9 @@ export const settingsSchema = z.object({
   email: z.union([z.email({ message: 'format email tidak valid, mis. halo@cutlesshairstudio.com' }).max(100), z.literal('')]).nullish(),
   /** Kalimat di bawah logo footer; {cities} diisi otomatis dari kota cabang aktif */
   footerTagline: optionalText(160),
+  /** Versi bahasa Inggris (/en/): tagline footer & pesan booking default, kosong sampai disetujui */
+  footerTaglineEn: enText(160),
+  defaultWaMessageEn: enText(500),
   stats: z
     .object({
       customers: z.number().int().min(0).nullish(),
@@ -339,6 +350,8 @@ export const settingsSchema = z.object({
     })
     .default({ showCustomers: false, showFoundedYear: false, rating: null, showRating: false, showReviewCount: false }),
   showTestimonials: z.boolean().default(false),
+  /** Versi bahasa Inggris halaman utama (/en/), saklar ID | EN, hreflang, sitemap & llms.txt. Mati = /en/* dialihkan 301 */
+  showEnglish: z.boolean().default(false),
   showProducts: z.boolean().default(false),
   /** Halaman /tips/ (artikel src/content/tips/*.md), menu Tips & bagian Tips Terbaru di beranda */
   showTips: z.boolean().default(false),
@@ -408,6 +421,13 @@ export const heroSchema = z.object({
   mobileImage: z.union([sectionImage, z.literal('')]).nullish(),
   imageAlt: requiredText(150, 'deskripsi foto'),
   marquee: z.array(requiredText(40, 'teks berjalan')).min(1, 'minimal 1 teks berjalan').max(8),
+  kickerEn: enText(80),
+  titleLinesEn: enList(40),
+  subtitleEn: enText(240),
+  primaryCtaLabelEn: enText(30),
+  secondaryCtaLabelEn: enText(30),
+  imageAltEn: enText(150),
+  marqueeEn: enList(40),
 });
 
 export const ABOUT_FOCAL_POINTS = ['atas', 'tengah', 'bawah'] as const;
@@ -419,14 +439,19 @@ export const aboutSchema = z.object({
   /** Paragraf pertama tampil lebih besar (lead) */
   paragraphs: z.array(requiredText(600, 'paragraf')).min(1, 'minimal 1 paragraf').max(4),
   values: z
-    .array(z.object({ title: requiredText(40, 'judul poin'), description: requiredText(120, 'keterangan poin') }))
+    .array(z.object({ title: requiredText(40, 'judul poin'), description: requiredText(120, 'keterangan poin'), titleEn: enText(40), descriptionEn: enText(120) }))
     .max(6, 'maksimal 6 poin'),
   caption: optionalText(80),
+  kickerEn: enText(40),
+  titleEn: enText(80),
+  paragraphsEn: enList(600),
+  captionEn: enText(80),
   images: z
     .array(
       z.object({
         src: sectionImage,
         alt: requiredText(150, 'deskripsi foto'),
+        altEn: enText(150),
         focalPoint: z.enum(ABOUT_FOCAL_POINTS, { error: 'titik fokus harus atas, tengah, atau bawah' }).nullish(),
       }),
     )
@@ -442,6 +467,8 @@ export const studioSchema = z
     image: z.union([sectionImage, z.literal('')]).nullish(),
     imageAlt: optionalText(150),
     taglines: z.array(requiredText(60, 'tagline')).min(1, 'minimal 1 tagline').max(5, 'maksimal 5 tagline'),
+    imageAltEn: enText(150),
+    taglinesEn: enList(60),
   })
   .superRefine((s, ctx) => {
     if (s.image && !s.imageAlt) ctx.addIssue({ code: 'custom', path: ['imageAlt'], message: 'deskripsi foto wajib diisi bila foto dipilih' });
@@ -481,6 +508,8 @@ export const SERVICE_CATEGORIES = PRICE_CATEGORIES.filter((c) => c !== 'Paket') 
 export const serviceCardSchema = z.object({
   name: requiredText(40, 'judul kartu'),
   description: requiredText(160, 'deskripsi kartu'),
+  nameEn: enText(40),
+  descriptionEn: enText(160),
   icon: z.enum(SERVICE_ICONS, { error: `ikon harus salah satu: ${SERVICE_ICONS.join(', ')}` }).default('scissors'),
   /** Opsional: tautan "Lihat harga" ke kategori ini di Daftar Harga (tampil bila kategori punya item aktif) */
   pricingCategory: z
@@ -604,12 +633,16 @@ export const faqSchema = z.object({
   enabled: z.boolean().default(false),
   kicker: optionalText(40),
   title: requiredText(80, 'judul bagian FAQ'),
+  kickerEn: enText(40),
+  titleEn: enText(80),
   items: z
     .array(
       z.object({
         question: requiredText(120, 'pertanyaan'),
         /** Kosong = tidak tampil (walau aktif) */
         answer: optionalText(500),
+        questionEn: enText(120),
+        answerEn: enText(500),
         isActive,
         order,
       }),
@@ -891,6 +924,11 @@ export const ctaSchema = z
     /** Kosong = foto cadangan bawaan */
     image: z.union([sectionImage, z.literal('')]).nullish(),
     imageAlt: optionalText(150),
+    kickerEn: enText(60),
+    titleEn: enText(60),
+    descriptionEn: enText(240),
+    ctaLabelEn: enText(40),
+    imageAltEn: enText(150),
   })
   .superRefine((c, ctx) => {
     if (c.image && !c.imageAlt) ctx.addIssue({ code: 'custom', path: ['imageAlt'], message: 'deskripsi foto wajib diisi bila foto dipilih' });

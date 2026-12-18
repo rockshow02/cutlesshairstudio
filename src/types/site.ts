@@ -1,4 +1,5 @@
 import type { ImageAsset } from './common';
+import type { Lang } from '@/i18n/lang';
 
 export interface NavItem {
   label: string;
@@ -71,6 +72,8 @@ export interface UiLabels {
   /** aria-label tombol tutup pengumuman */
   dismissAnnouncement: string;
   announcementRegion: string;
+  /** aria-label saklar bahasa ID | EN */
+  languageSwitcher: string;
 }
 
 export interface SeoConfig {
@@ -95,6 +98,8 @@ export interface FooterContent {
 }
 
 export interface SiteContent {
+  /** Bahasa halaman yang sedang dibangun/dibaca: id (root) atau en (/en/) */
+  lang: Lang;
   brandName: string;
   logo: {
     horizontal: ImageAsset;
@@ -108,7 +113,7 @@ export interface SiteContent {
   /** Domain resmi tanpa garis miring akhir (settings.json → siteUrl) */
   siteUrl: string;
   /** Section yang bisa dimatikan dari Pengaturan Situs */
-  features: { testimonials: boolean; products: boolean; beforeAfter: boolean; shoeCare: boolean; tips: boolean; servicePages: boolean; kabar: boolean; kabarBanner: boolean; kabarPromoPanel: boolean; reviewPage: boolean };
+  features: { testimonials: boolean; products: boolean; beforeAfter: boolean; shoeCare: boolean; tips: boolean; servicePages: boolean; kabar: boolean; kabarBanner: boolean; kabarPromoPanel: boolean; reviewPage: boolean; english: boolean };
   /** Halaman /review/ (Pengaturan Situs): ID widget SociableKIT (kosong = tanpa widget), cabang sumber, & tautan ulasan di Google */
   review: { widgetId: string; branchName?: string; googleUrl?: string };
   /** Preloader (Pengaturan Situs): aktif/tidak + video opsional */

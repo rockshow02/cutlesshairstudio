@@ -75,6 +75,11 @@ import { KABAR_PATH, PROMO_PANEL_MAX, bannerItem, branchBoxItems, kabarBannerVis
 import { kabarCopy } from '../src/content/kabarCopy';
 import { REVIEW_PAGE_PATH, reviewBranchName, reviewCopy, reviewPageRedirects, reviewPageVisible, reviewWidgetActive, reviewWidgetIdOf } from '../src/content/reviewPage';
 import { site } from '../src/content/site';
+import copyEnJson from '../src/content/copyEn.json';
+import { COPY_OBJECTS, copyFor } from '../src/i18n/sources';
+import { englishIssues } from '../src/i18n/enCheck';
+import { localizeFile } from '../src/i18n/enContent';
+import { EN_HOME, englishRedirects, type Lang } from '../src/i18n/lang';
 import { bootOverlayEnabled, withBootOverlay } from './bootOverlay';
 import { branchBoxBody, kabarBannerBody, kabarBody, kabarDataTag, kabarHead, kabarIndexBody, kabarIndexHead, kabarLlmsLines, kabarPrepaintTag, kabarSitemapEntries, kabarSummaryOf, processKabar, promoPanelBody, readKabarFiles, type KabarResult } from './kabar';
 
@@ -212,7 +217,12 @@ export async function loadContent(root: string, { fixtures = false, variant }: {
   if (!complete) return { errors, launch: [] };
   const bundle = parsed as unknown as ContentBundle;
   const cross = crossCheck(bundle);
-  return { errors: [...errors, ...formatCross(cross.errors)], launch: formatCross(cross.launch), bundle };
+  // Versi Inggris (src/i18n): salah ketik di copyEn.json = error; teks Inggris wajib kosong saat showEnglish aktif = launch
+  let overlay = JSON.parse(await readFile(path.join(contentDir, 'copyEn.json'), 'utf8')) as Record<string, string>;
+  if (fixtures) overlay = applyE2EFixtures('copyEn.json', overlay, variant) as Record<string, string>;
+  activeOverlay = overlay;
+  const en = englishIssues(bundle as unknown as Record<string, unknown>, overlay, COPY_OBJECTS, bundle.settings.showEnglish, (t) => enFill(t, bundle));
+  return { errors: [...errors, ...formatCross(cross.errors), ...formatCross(en.errors)], launch: [...formatCross(cross.launch), ...formatCross(en.launch)], bundle };
 }
 
 /* ---------- Ukuran gambar ---------- */
@@ -281,6 +291,46 @@ const clip = (text: string, max = 160) => {
 };
 const imageUrl = (siteUrl: string, src: string) => `${siteUrl}${src.replace(/\.(jpe?g|png|gif|tiff?|avif)$/i, '.webp')}`;
 
+/** Isi {brand} & {cities} pada template meta bahasa Inggris (copyEn.json → site.seo.*) */
+export function enFill(template: string, bundle: ContentBundle): string {
+  return template.replaceAll('{brand}', bundle.settings.siteName).replaceAll('{cities}', citiesOf(bundle));
+}
+
+/** Data konten halaman utama di bahasa `lang` (Indonesia = bundle apa adanya). Teks Inggris yang kosong tetap Indonesia. */
+export function localizeBundle(bundle: ContentBundle, lang: Lang): ContentBundle {
+  if (lang === 'id') return bundle;
+  const L = <T,>(file: string, data: T) => localizeFile(file, data, lang);
+  return {
+    ...bundle,
+    hero: L('hero.json', bundle.hero),
+    about: L('about.json', bundle.about),
+    studio: L('studio.json', bundle.studio),
+    cta: L('cta.json', bundle.cta),
+    services: L('services.json', bundle.services),
+    pricing: L('pricing.json', bundle.pricing),
+    faq: L('faq.json', bundle.faq),
+    settings: { ...L('settings.json', bundle.settings), defaultWaMessage: bundle.settings.defaultWaMessageEn?.trim() || undefined },
+  };
+}
+
+/** Salinan antarmuka yang dipakai ringkasan statis beranda (Indonesia = salinan bawaan situs) */
+export interface HomeView {
+  lang: Lang;
+  pricing: typeof pricingCopy;
+  branches: typeof branchesCopy;
+}
+export const ID_VIEW: HomeView = { lang: 'id', pricing: pricingCopy, branches: branchesCopy };
+/** Padanan Inggris teks antarmuka yang sedang dipakai (src/content/copyEn.json; build E2E: data uji). Diisi ulang tiap loadContent */
+let activeOverlay: Record<string, string> = copyEnJson as Record<string, string>;
+
+export function viewFor(lang: Lang, overlay: Record<string, string> = activeOverlay): HomeView {
+  if (lang === 'id') return ID_VIEW;
+  const copy = copyFor(lang, overlay);
+  return { lang, pricing: copy.pricing, branches: copy.branches };
+}
+/** Bagian yang tetap Indonesia di /en/ ditandai lang="id" (HTML statis sama dengan yang terlihat) */
+const idPart = (html: string, view: HomeView) => (view.lang === 'en' && html ? `<div lang="id">${html}</div>` : html);
+
 function citiesOf(bundle: ContentBundle): string {
   const operating = bundle.branches.filter((b) => b.status !== 'Segera Dibuka');
   return joinCities([...new Set((operating.length ? operating : bundle.branches).map((b) => b.city))]);
@@ -340,15 +390,16 @@ export function branchPriceRange(b: Pick<BranchEntry, 'slug'>, bundle: Pick<Cont
  * Daftar harga statis, sama dengan baris Daftar Harga yang terlihat: nama, label, keterangan, "Start from", dan harga
  * format "K" sebagai teks terpisah. `label` = catatan di atas daftar (mis. "Harga cabang Cibubur").
  */
-export function branchPriceList(b: Pick<BranchEntry, 'slug' | 'name'>, bundle: Pick<ContentBundle, 'pricing'>, label = branchesCopy.labels.priceFor.replace('{branch}', b.name)): string {
+export function branchPriceList(b: Pick<BranchEntry, 'slug' | 'name'>, bundle: Pick<ContentBundle, 'pricing'>, label?: string, view: HomeView = ID_VIEW): string {
+  const heading = label ?? view.branches.labels.priceFor.replace('{branch}', b.name);
   const items = itemsAt(bundle.pricing, b.slug).sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
   const groups = PRICE_CATEGORIES.filter((c) => c !== 'Paket')
-    .map((c) => ({ name: pricingCopy.categoryLabels[c], items: items.filter((i) => i.category === c) }))
+    .map((c) => ({ name: view.pricing.categoryLabels[c], items: items.filter((i) => i.category === c) }))
     .filter((g) => g.items.length > 0);
   if (!groups.length) return '';
   const row = (i: (typeof items)[number]) =>
-    `<li><span>${esc(i.name)}</span>${i.badge ? ` <span>${esc(i.badge)}</span>` : ''}${i.description ? ` <small>${esc(i.description)}</small>` : ''} ${i.priceFrom ? `<small>${esc(pricingCopy.priceFromLabel)}</small> ` : ''}<span>${formatThousandsK(priceAt(i, b.slug))}</span></li>`;
-  return `<p>${esc(label)}</p>${groups.map((g) => `<h3>${esc(g.name)}</h3><ul>${g.items.map(row).join('')}</ul>`).join('')}`;
+    `<li><span>${esc(i.name)}</span>${i.badge ? ` <span>${esc(i.badge)}</span>` : ''}${i.description ? ` <small>${esc(i.description)}</small>` : ''} ${i.priceFrom ? `<small>${esc(view.pricing.priceFromLabel)}</small> ` : ''}<span>${formatThousandsK(priceAt(i, b.slug))}</span></li>`;
+  return `<p>${esc(heading)}</p>${groups.map((g) => `<h3>${esc(g.name)}</h3><ul>${g.items.map(row).join('')}</ul>`).join('')}`;
 }
 
 /** Logo organisasi untuk Google (persegi 512 px, terbaca di latar putih; scripts/make-favicons.mjs) */
@@ -524,18 +575,20 @@ function branchHead(b: BranchEntry, bundle: ContentBundle, services: ServicePage
  */
 
 /** "09.00 – 21.00" atau "Tutup", sama dengan tabel jam buka */
-const timeRange = (h: BranchEntry['openingHours'][number]) =>
-  h.isClosed || !h.openTime || !h.closeTime ? branchesCopy.labels.closed : `${formatTime(h.openTime)} – ${formatTime(h.closeTime)}`;
+const timeRange = (h: BranchEntry['openingHours'][number], view: HomeView = ID_VIEW) =>
+  h.isClosed || !h.openTime || !h.closeTime ? view.branches.labels.closed : `${formatTime(h.openTime)} – ${formatTime(h.closeTime)}`;
+
+const DAY_NUMBER: Record<string, number> = { Minggu: 0, Senin: 1, Selasa: 2, Rabu: 3, Kamis: 4, Jumat: 5, Sabtu: 6 };
 
 /** Kartu cabang di section Lokasi: nama, alamat, nomor WhatsApp (cabang yang bisa booking), tabel jam operasional */
-function locationCard(b: BranchEntry, heading: 'h2' | 'h3' | null): string {
+function locationCard(b: BranchEntry, heading: 'h2' | 'h3' | null, view: HomeView = ID_VIEW): string {
   const phone = b.status === 'Aktif' && isWa(b.whatsappNumber) ? formatPhoneDisplay(b.whatsappNumber) : '';
   return [
     heading ? `<${heading}>${esc(b.name)}</${heading}>` : '',
     `<p>${esc(b.address ?? `${b.city}, ${b.province}`)}</p>`,
     phone ? `<p><a href="https://wa.me/${b.whatsappNumber}">${phone}</a></p>` : '',
     b.openingHours.length
-      ? `<table><caption>${esc(branchesCopy.labels.hoursCaption)}</caption><tbody>${b.openingHours.map((h) => `<tr><th>${esc(h.day)}</th><td>${esc(timeRange(h))}</td></tr>`).join('')}</tbody></table>`
+      ? `<table><caption>${esc(view.branches.labels.hoursCaption)}</caption><tbody>${b.openingHours.map((h) => `<tr><th>${esc(view.branches.labels.dayNames[DAY_NUMBER[h.day] ?? 0] ?? h.day)}</th><td>${esc(timeRange(h, view))}</td></tr>`).join('')}</tbody></table>`
       : '',
   ].join('');
 }
@@ -606,7 +659,7 @@ const shownBranches = (bundle: Pick<ContentBundle, 'branches'>) => bundle.branch
  * Banner Kabar (Tampilkan Kabar + Tampilkan banner, item aktif pertama pada `now`) tepat sesudah hero, dengan saringan
  * pra-paint; `kabar` kosong / toggle mati → tanpa markup banner sama sekali.
  */
-export function homeBody(bundle: ContentBundle, kabar: KabarSummary[] = [], now = Date.now()): string {
+export function homeBody(bundle: ContentBundle, kabar: KabarSummary[] = [], now = Date.now(), view: HomeView = ID_VIEW): string {
   const { settings, hero } = bundle;
   const cities = citiesOf(bundle);
   const branches = sortedBranches(bundle);
@@ -622,16 +675,19 @@ export function homeBody(bundle: ContentBundle, kabar: KabarSummary[] = [], now 
     `<h1>${hero.titleLines.map(esc).join('<br />')}</h1>`,
     hero.subtitle ? `<p>${esc(hero.subtitle)}</p>` : '',
     // Panel promo (tepat di bawah Hero): maks. PROMO_PANEL_MAX (5) promo berlangsung = slide carousel (tampilan tanpa cabang pilihan), disaring per cabang oleh skrip pra-paint & React
-    kabarPromoPanelVisible(settings) ? promoPanelBody(promoPanelItems(kabar, undefined, now).slice(0, PROMO_PANEL_MAX), now) : '',
-    kabarBannerVisible(settings) ? kabarBannerBody(bannerItem(kabar, now), now) : '',
-    active[0] ? `<h2>${esc(pricingCopy.heading.title)}</h2>${branchPriceList(active[0], bundle, uniform ? branchesCopy.labels.priceAllBranches : undefined)}` : '',
-    shoeTeaser(bundle),
-    videos.length
-      ? `<p>${esc(bundle.videos.kicker?.trim() || videosCopy.defaultKicker)}</p><h2>${esc(bundle.videos.title)}</h2><ul>${videos.map((v) => `<li>${v.caption ? `<p>${esc(v.caption)}</p>` : ''}<a href="${esc(v.url)}">${esc(videosCopy.watchOnInstagram)}</a></li>`).join('')}</ul>`
-      : '',
+    idPart(kabarPromoPanelVisible(settings) ? promoPanelBody(promoPanelItems(kabar, undefined, now).slice(0, PROMO_PANEL_MAX), now) : '', view),
+    idPart(kabarBannerVisible(settings) ? kabarBannerBody(bannerItem(kabar, now), now) : '', view),
+    active[0] ? `<h2>${esc(view.pricing.heading.title)}</h2>${branchPriceList(active[0], bundle, uniform ? view.branches.labels.priceAllBranches : undefined, view)}` : '',
+    idPart(shoeTeaser(bundle), view),
+    idPart(
+      videos.length
+        ? `<p>${esc(bundle.videos.kicker?.trim() || videosCopy.defaultKicker)}</p><h2>${esc(bundle.videos.title)}</h2><ul>${videos.map((v) => `<li>${v.caption ? `<p>${esc(v.caption)}</p>` : ''}<a href="${esc(v.url)}">${esc(videosCopy.watchOnInstagram)}</a></li>`).join('')}</ul>`
+        : '',
+      view,
+    ),
     faq.length ? `<h2>${esc(bundle.faq.title)}</h2><dl>${faq.map((q) => `<dt>${esc(q.question)}</dt><dd>${esc(q.answer)}</dd>`).join('')}</dl>` : '',
     branches[0]
-      ? `<h2>${esc(branchesCopy.heading.title)}</h2><ul>${branches.map((b) => `<li><a href="/cabang/${b.slug}/">${esc(b.name)}</a></li>`).join('')}</ul>${locationCard(branches[0], 'h3')}`
+      ? `<h2>${esc(view.branches.heading.title)}</h2><ul>${branches.map((b) => `<li><a href="/cabang/${b.slug}/"${view.lang === 'en' ? ' hreflang="id"' : ''}>${esc(b.name)}</a></li>`).join('')}</ul>${locationCard(branches[0], 'h3', view)}`
       : '',
     settings.footerTagline ? `<p>${esc(fill(settings.footerTagline))}</p>` : '',
     phone ? `<p><a href="https://wa.me/${settings.mainWhatsappNumber}">${phone}</a></p>` : '',
@@ -684,7 +740,7 @@ export function llmsTxt(bundle: ContentBundle, tips: TipSummary[] = [], services
     for (const p of prices) lines.push(`- ${p.category}: mulai ${p.from}`);
     lines.push('- Booking lewat WhatsApp cabang (tombol Booking di website).', '');
   }
-  lines.push('## Halaman penting', '', `- [Beranda](${siteUrl}/)`, `- [Semua cabang](${siteUrl}/cabang/)`);
+  lines.push('## Halaman penting', '', `- [Beranda](${siteUrl}/)`, ...(bundle.settings.showEnglish ? [`- [Home (English)](${siteUrl}${EN_HOME})`] : []), `- [Semua cabang](${siteUrl}/cabang/)`);
   for (const b of shownBranches(bundle)) lines.push(`- [${siteName} ${b.name}](${siteUrl}/cabang/${b.slug}/)`);
   if (shoe) lines.push(`- [Cuci sepatu ${bundle.shoeCare.name} di Cutless ${shoe.name}](${siteUrl}${SHOE_CARE_PATH})`);
   if (productsVisible(bundle.settings)) lines.push(`- [Produk](${siteUrl}${PRODUCTS_PATH})`);
@@ -733,21 +789,71 @@ function heroPreload(hero: HeroEntry, meta: ImageMeta): string {
   ].join('\n    ');
 }
 
+/** Meta beranda tiap bahasa: Indonesia dari kategori Daftar Harga aktif; Inggris dari copyEn.json (site.seo.*) */
+export function homeMeta(bundle: ContentBundle, lang: Lang, overlay: Record<string, string> = activeOverlay): { title: string; description: string } {
+  const { siteName } = bundle.settings;
+  if (lang === 'en') {
+    return {
+      title: enFill(overlay['site.seo.title']?.trim() || site.seo.title, bundle),
+      description: enFill(overlay['site.seo.description']?.trim() || site.seo.description, bundle),
+    };
+  }
+  return { title: `${siteName} | Barbershop & Hair Studio di ${citiesOf(bundle)}`, description: homeDescription(siteName, citiesOf(bundle), activeCategoryNames(bundle.pricing)) };
+}
+
+/** <link rel="alternate" hreflang> timbal-balik beranda id ↔ en (+ x-default = Indonesia); kosong bila versi Inggris mati */
+export function hreflangLinks(bundle: Pick<ContentBundle, 'settings'>): string {
+  if (!bundle.settings.showEnglish) return '';
+  const { siteUrl } = bundle.settings;
+  return [
+    `<link rel="alternate" hreflang="id" href="${siteUrl}/" />`,
+    `<link rel="alternate" hreflang="en" href="${siteUrl}${EN_HOME}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${siteUrl}/" />`,
+  ].join('\n    ');
+}
+
+/** JSON-LD WebPage dengan inLanguage yang benar; hanya saat versi Inggris aktif (mati = tidak ada jejak) */
+function webPageJsonLd(bundle: ContentBundle, lang: Lang, meta: { title: string; description: string }): string {
+  if (!bundle.settings.showEnglish) return '';
+  const { siteUrl, siteName } = bundle.settings;
+  const url = `${siteUrl}${lang === 'en' ? EN_HOME : '/'}`;
+  return jsonLdTag({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: meta.title,
+    description: meta.description,
+    inLanguage: lang,
+    isPartOf: { '@type': 'WebSite', url: `${siteUrl}/`, name: siteName },
+  });
+}
+
 function fillHtml(html: string, bundle: ContentBundle | undefined, meta: ImageMeta = {}, services: ServicePageSummary[] = [], kabar: KabarSummary[] = [], now = Date.now()): string {
   if (!bundle) return html;
   const { siteUrl, siteName } = bundle.settings;
+  // Template per bahasa: en/index.html memakai <html lang="en">; semua template lain Indonesia
+  const lang: Lang = /<html[^>]*\slang="en"/.test(html) ? 'en' : 'id';
+  const content = localizeBundle(bundle, lang);
+  const homeUrl = `${siteUrl}${lang === 'en' ? EN_HOME : '/'}`;
+  const home = homeMeta(bundle, lang);
   const allBranches = jsonLdTag(bundle.branches.map((b) => branchJsonLd(b, bundle, services)));
+  const faqLd = faqPageJsonLd(content.faq, homeUrl, bundle.settings.showEnglish ? lang : undefined);
   const out = html
     .replaceAll('%SITE_URL%', siteUrl)
+    .replaceAll('%HOME_URL%', homeUrl)
     .replaceAll('%BRAND%', esc(siteName))
     .replaceAll('%CITIES%', esc(citiesOf(bundle)))
+    .replaceAll('%HOME_TITLE%', esc(home.title))
     // Meta beranda dari kategori Daftar Harga yang punya item aktif, maks. 160 karakter
-    .replaceAll('%HOME_DESCRIPTION%', esc(homeDescription(siteName, citiesOf(bundle), activeCategoryNames(bundle.pricing))))
+    .replaceAll('%HOME_DESCRIPTION%', esc(home.description))
     .replaceAll('%OG_IMAGE%', `${siteUrl}${OG_IMAGE}`)
+    .replace('<!--cutless:hreflang-->', hreflangLinks(bundle))
+    .replace('<!--cutless:webpage-jsonld-->', webPageJsonLd(bundle, lang, home))
     .replace('<!--cutless:jsonld-->', allBranches)
     .replace('<!--cutless:org-jsonld-->', jsonLdTag(organizationJsonLd(bundle.settings)))
-    .replace('<!--cutless:faq-jsonld-->', faqPageJsonLd(bundle.faq, `${siteUrl}/`) ? jsonLdTag(faqPageJsonLd(bundle.faq, `${siteUrl}/`)) : '')
-    .replace('<!--cutless:home-body-->', homeBody(bundle, kabar, now))
+    .replace('<!--cutless:faq-jsonld-->', faqLd ? jsonLdTag(faqLd) : '')
+    .replace('<!--cutless:home-body-->', homeBody(content, kabar, now, viewFor(lang)))
     // Saringan pra-paint kotak cabang & banner: di <head> sebelum stylesheet (lihat kabarPrepaintScript)
     .replace('<!--cutless:kabar-prepaint-->', kabarVisible(bundle.settings) ? kabarPrepaintTag() : '')
     .replace('<!--cutless:hero-preload-->', heroPreload(bundle.hero, meta));
@@ -763,6 +869,8 @@ const HEAD_REGION = /<!--cutless:head-start-->[\s\S]*?<!--cutless:head-end-->/;
 function sitePages(bundle: ContentBundle, tips: TipSummary[], services: ServicePageSummary[] = [], kabar: KabarSummary[] = []): (string | { path: string; lastmod?: string })[] {
   return [
     '/',
+    // Versi Inggris beranda: hanya saat Tampilkan versi bahasa Inggris aktif (mati = 301 ke beranda, tidak ada di sitemap)
+    ...(bundle.settings.showEnglish ? [EN_HOME] : []),
     '/cabang/',
     PRIVACY_PATH,
     ...bundle.branches.map((b) => `/cabang/${b.slug}/`),
@@ -811,6 +919,7 @@ function toggledPages(bundle: ContentBundle): { dir: string; rules: string[]; no
     { dir: 'layanan', rules: servicePagesRedirects(servicePagesVisible(bundle.settings)), note: 'Halaman layanan mati (Pages CMS → Pengaturan Situs → Tampilkan halaman layanan)' },
     { dir: 'review', rules: reviewPageRedirects(reviewPageVisible(bundle.settings)), note: 'Halaman Review mati (Pages CMS → Pengaturan Situs → Tampilkan halaman Review)' },
     { dir: 'kabar', rules: kabarRedirects(kabarVisible(bundle.settings)), note: 'Halaman Kabar mati (Pages CMS → Pengaturan Situs → Tampilkan Kabar)' },
+    { dir: 'en', rules: englishRedirects(Boolean(bundle.settings.showEnglish)), note: 'Versi bahasa Inggris mati (Pages CMS → Pengaturan Situs → Tampilkan versi bahasa Inggris)' },
   ];
 }
 
@@ -818,7 +927,7 @@ function toggledPages(bundle: ContentBundle): { dir: string; rules: string[]; no
 export function withDisabledRedirects(current: string, bundle: ContentBundle): string {
   let out = current;
   for (const p of toggledPages(bundle)) {
-    if (p.rules.length && !out.includes(`/${p.dir}`)) out = `${out.trimEnd()}\n# ${p.note}\n${p.rules.join('\n')}\n`;
+    if (p.rules.length && !out.includes(p.rules[0])) out = `${out.trimEnd()}\n# ${p.note}\n${p.rules.join('\n')}\n`;
   }
   return out;
 }

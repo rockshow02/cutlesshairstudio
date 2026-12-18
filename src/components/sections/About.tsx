@@ -54,7 +54,7 @@ function AboutBody({ about }: { about: AboutContent }) {
             data-playing={show.playing}
             style={{ '--slide-ms': `${intervalMs}ms`, '--slide-fade': `${SLIDE_FADE_MS}ms` } as CSSProperties}
             {...(show.multi
-              ? { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Foto studio Cutless', ...show.frameHandlers, ...swipe }
+              ? { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': about.slideshowLabel, ...show.frameHandlers, ...swipe }
               : {})}
           >
             <Parallax className={styles.photo} innerClassName={styles.photoMove} speed={PARALLAX.editorialPhoto}>

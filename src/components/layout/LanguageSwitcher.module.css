@@ -1,0 +1,71 @@
+/* Saklar bahasa: pil berisi ikon globe + ID | EN. Latar pil buram (bukan transparan) agar kontras teks tidak bergantung
+   pada foto di belakang navbar. Target sentuh 44 px (--touch). Pilihan aktif = isi penuh. */
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  height: calc(var(--touch) + 2px);
+  padding-left: var(--space-3);
+  padding-right: 2px;
+  border: 1px solid var(--c-line-light);
+  border-radius: 999px;
+  background: var(--c-ink-2);
+  color: var(--c-bone);
+}
+.switcher svg {
+  flex: none;
+  color: var(--c-sand);
+}
+.switcher ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.switcher a {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  height: var(--touch);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  color: var(--c-bone);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.switcher a:hover {
+  background: var(--c-line-light);
+}
+.switcher a[aria-current='true'] {
+  background: var(--c-bone);
+  color: var(--c-ink);
+}
+.switcher a:focus-visible {
+  outline: 2px solid var(--c-sand);
+  outline-offset: 2px;
+}
+
+/* Navbar di atas section terang */
+:global(header[data-tone='light']) .switcher {
+  border-color: var(--c-line-dark);
+  background: var(--c-bone);
+  color: var(--c-ink);
+}
+:global(header[data-tone='light']) .switcher svg {
+  color: var(--c-taupe-dark);
+}
+:global(header[data-tone='light']) .switcher a {
+  color: var(--c-ink);
+}
+:global(header[data-tone='light']) .switcher a:hover {
+  background: var(--c-line-dark);
+}
+:global(header[data-tone='light']) .switcher a[aria-current='true'] {
+  background: var(--c-ink);
+  color: var(--c-bone);
+}
+:global(header[data-tone='light']) .switcher a:focus-visible {
+  outline-color: var(--c-taupe-dark);
+}

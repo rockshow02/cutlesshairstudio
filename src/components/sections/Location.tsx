@@ -279,7 +279,7 @@ export function BranchPanel({
               {branch.hours.map((h) => (
                 <tr key={h.day} data-today={h.day === today || undefined}>
                   <th scope="row">
-                    {h.label}
+                    {labels.dayNames[h.day]}
                     {h.day === today && <span className={styles.today}>{labels.today}</span>}
                   </th>
                   <td>{h.closed || !h.open || !h.close ? labels.closed : `${formatTime(h.open)} – ${formatTime(h.close)}`}</td>

@@ -13,7 +13,7 @@ export const pageUrl = (path: string): string => `${BASE}/${path.replace(/^\//, 
 export function isHomePage(): boolean {
   if (typeof window === 'undefined') return true;
   const path = window.location.pathname.replace(BASE, '') || '/';
-  return path === '/' || path === '/index.html';
+  return path === '/' || path === '/index.html' || path === '/en' || path === '/en/' || path === '/en/index.html';
 }
 
 /** Link ke section di halaman utama, dari halaman mana pun */

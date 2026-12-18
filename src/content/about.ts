@@ -6,6 +6,7 @@ import type { AboutCopy } from '@/types';
  * dari data aktif, angka lain (pelanggan, tahun berdiri, rating, ulasan) dari Pengaturan Situs.
  */
 export const aboutCopy: AboutCopy = {
+  slideshowLabel: 'Foto studio Cutless',
   statLabels: {
     branches: 'Cabang',
     barbers: 'Hairstylist',
