@@ -4,6 +4,7 @@ dist/
 dist-e2e-uniform/
 dist-e2e-review-kosong/
 dist-e2e-testimoni/
+dist-e2e-en/
 
 # Env: .env.development/.env.staging/.env.production/.env.example DI-COMMIT (tanpa rahasia).
 # Override pribadi tidak di-commit.

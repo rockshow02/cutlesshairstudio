@@ -772,6 +772,12 @@ content:
         description: "Contoh: Signature Haircut. Maksimal 80 karakter."
         options:
           maxlength: 80
+      - name: nameEn
+        label: "[EN] Nama layanan"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 80 karakter."
+        options:
+          maxlength: 80
       - name: category
         label: Kategori
         type: select
@@ -796,6 +802,12 @@ content:
         label: Keterangan
         type: text
         description: "Opsional. Untuk kategori Paket, tulis isi paket satu baris per poin. Maksimal 300 karakter."
+        options:
+          maxlength: 300
+      - name: descriptionEn
+        label: "[EN] Keterangan"
+        type: text
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 300 karakter."
         options:
           maxlength: 300
       - name: badge
@@ -1043,11 +1055,23 @@ content:
         description: "Opsional, mis. FAQ. Maksimal 40 karakter."
         options:
           maxlength: 40
+      - name: kickerEn
+        label: "[EN] Teks kecil di atas judul"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 40 karakter."
+        options:
+          maxlength: 40
       - name: title
         label: Judul bagian
         type: string
         required: true
         description: "Mis. Pertanyaan yang sering ditanyakan. Maksimal 80 karakter."
+        options:
+          maxlength: 80
+      - name: titleEn
+        label: "[EN] Judul bagian"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 80 karakter."
         options:
           maxlength: 80
       - name: items
@@ -1067,10 +1091,22 @@ content:
             description: "Tulis seperti pertanyaan pelanggan, mis. Jam berapa Cutless buka? Maksimal 120 karakter."
             options:
               maxlength: 120
+          - name: questionEn
+            label: "[EN] Pertanyaan"
+            type: string
+            description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 120 karakter."
+            options:
+              maxlength: 120
           - name: answer
             label: Jawaban
             type: text
             description: "Jawaban singkat dan jelas. Kosong = pertanyaan tidak tampil. Maksimal 500 karakter."
+            options:
+              maxlength: 500
+          - name: answerEn
+            label: "[EN] Jawaban"
+            type: text
+            description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 500 karakter."
             options:
               maxlength: 500
           - name: isActive
@@ -1101,11 +1137,23 @@ content:
         description: "Mis. Coloring. Juga dipakai di pesan WhatsApp tombol Booking. Maksimal 40 karakter."
         options:
           maxlength: 40
+      - name: nameEn
+        label: "[EN] Judul kartu"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 40 karakter."
+        options:
+          maxlength: 40
       - name: description
         label: Deskripsi
         type: text
         required: true
         description: "Kartu deskriptif bebas (tanpa harga). Sebutkan layanan yang memang tersedia, mis. Cornrow, braids box, dan dreadlock. Maksimal 160 karakter."
+        options:
+          maxlength: 160
+      - name: descriptionEn
+        label: "[EN] Deskripsi"
+        type: text
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 160 karakter."
         options:
           maxlength: 160
       - name: icon
@@ -1501,6 +1549,12 @@ content:
         description: "{cities} diganti otomatis dengan kota cabang, mis. Hair Studio · {cities} → Hair Studio · Bogor & Cibubur. Maksimal 80 karakter."
         options:
           maxlength: 80
+      - name: kickerEn
+        label: "[EN] Teks kecil di atas judul"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 80 karakter."
+        options:
+          maxlength: 80
       - name: titleLines
         label: Judul (per baris)
         type: string
@@ -1511,11 +1565,24 @@ content:
         description: "Satu isian = satu baris judul besar. Pendek saja. Maksimal 40 karakter per isian."
         options:
           maxlength: 40
+      - name: titleLinesEn
+        label: "[EN] Judul (per baris)"
+        type: string
+        list: true
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Satu isian per baris, urutannya sama dengan versi Indonesia. Maksimal 40 karakter per isian."
+        options:
+          maxlength: 40
       - name: subtitle
         label: Subjudul
         type: text
         required: true
         description: "1–2 kalimat. Maksimal 240 karakter."
+        options:
+          maxlength: 240
+      - name: subtitleEn
+        label: "[EN] Subjudul"
+        type: text
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 240 karakter."
         options:
           maxlength: 240
       - name: primaryCtaLabel
@@ -1525,11 +1592,23 @@ content:
         description: "Tombol ini membuka WhatsApp cabang yang dipilih. Contoh: Booking via WhatsApp. Maksimal 30 karakter."
         options:
           maxlength: 30
+      - name: primaryCtaLabelEn
+        label: "[EN] Label tombol utama"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 30 karakter."
+        options:
+          maxlength: 30
       - name: secondaryCtaLabel
         label: Label tombol kedua
         type: string
         required: true
         description: "Menuju daftar layanan. Contoh: Lihat Layanan. Maksimal 30 karakter."
+        options:
+          maxlength: 30
+      - name: secondaryCtaLabelEn
+        label: "[EN] Label tombol kedua"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 30 karakter."
         options:
           maxlength: 30
       - name: image
@@ -1554,6 +1633,12 @@ content:
         description: "Wajib. Jelaskan isi foto untuk pembaca layar & Google. Maksimal 150 karakter."
         options:
           maxlength: 150
+      - name: imageAltEn
+        label: "[EN] Deskripsi foto"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 150 karakter."
+        options:
+          maxlength: 150
       - name: marquee
         label: Teks berjalan
         type: string
@@ -1562,6 +1647,13 @@ content:
           max: 8
         required: true
         description: "Kata-kata pendek di strip berjalan di bawah hero. Maksimal 40 karakter per isian."
+        options:
+          maxlength: 40
+      - name: marqueeEn
+        label: "[EN] Teks berjalan"
+        type: string
+        list: true
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Satu isian per baris, urutannya sama dengan versi Indonesia. Maksimal 40 karakter per isian."
         options:
           maxlength: 40
 
@@ -1579,6 +1671,12 @@ content:
         options:
           maxlength: 40
         description: Maksimal 40 karakter.
+      - name: kickerEn
+        label: "[EN] Teks kecil di atas judul"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 40 karakter."
+        options:
+          maxlength: 40
       - name: title
         label: Judul (tampil di atas foto)
         type: string
@@ -1586,6 +1684,12 @@ content:
         options:
           maxlength: 80
         description: Maksimal 80 karakter.
+      - name: titleEn
+        label: "[EN] Judul (tampil di atas foto)"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 80 karakter."
+        options:
+          maxlength: 80
       - name: paragraphs
         label: Paragraf
         type: text
@@ -1594,6 +1698,13 @@ content:
           max: 4
         required: true
         description: "Paragraf pertama tampil lebih besar. Maksimal 600 karakter per isian."
+        options:
+          maxlength: 600
+      - name: paragraphsEn
+        label: "[EN] Paragraf"
+        type: text
+        list: true
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Satu isian per baris, urutannya sama dengan versi Indonesia. Maksimal 600 karakter per isian."
         options:
           maxlength: 600
       - name: values
@@ -1610,6 +1721,12 @@ content:
             options:
               maxlength: 40
             description: Maksimal 40 karakter.
+          - name: titleEn
+            label: "[EN] Judul poin"
+            type: string
+            description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 40 karakter."
+            options:
+              maxlength: 40
           - name: description
             label: Keterangan
             type: string
@@ -1617,10 +1734,22 @@ content:
             options:
               maxlength: 120
             description: Maksimal 120 karakter.
+          - name: descriptionEn
+            label: "[EN] Keterangan"
+            type: string
+            description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 120 karakter."
+            options:
+              maxlength: 120
       - name: caption
         label: Keterangan di bawah foto
         type: string
         description: "Contoh: Studio Cutless, Bogor. Maksimal 80 karakter."
+        options:
+          maxlength: 80
+      - name: captionEn
+        label: "[EN] Keterangan di bawah foto"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 80 karakter."
         options:
           maxlength: 80
       - name: images
@@ -1645,6 +1774,12 @@ content:
             type: string
             required: true
             description: "Wajib. Jelaskan isi foto, mis. Hairstylist merapikan fade pelanggan. Maksimal 150 karakter."
+            options:
+              maxlength: 150
+          - name: altEn
+            label: "[EN] Deskripsi foto"
+            type: string
+            description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 150 karakter."
             options:
               maxlength: 150
           - name: focalPoint
@@ -1689,6 +1824,12 @@ content:
         description: "Wajib bila foto diisi. Maksimal 150 karakter."
         options:
           maxlength: 150
+      - name: imageAltEn
+        label: "[EN] Deskripsi foto"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 150 karakter."
+        options:
+          maxlength: 150
       - name: taglines
         label: Tagline
         type: string
@@ -1697,6 +1838,13 @@ content:
           max: 5
         required: true
         description: "Kalimat pendek yang berganti di atas foto. Maksimal 60 karakter per isian."
+        options:
+          maxlength: 60
+      - name: taglinesEn
+        label: "[EN] Tagline"
+        type: string
+        list: true
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Satu isian per baris, urutannya sama dengan versi Indonesia. Maksimal 60 karakter per isian."
         options:
           maxlength: 60
 
@@ -1714,11 +1862,23 @@ content:
         description: "Maksimal 60 karakter."
         options:
           maxlength: 60
+      - name: kickerEn
+        label: "[EN] Teks kecil di atas judul"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 60 karakter."
+        options:
+          maxlength: 60
       - name: title
         label: Judul
         type: string
         required: true
         description: "Kalimat pendek, tampil sangat besar. Maksimal 60 karakter."
+        options:
+          maxlength: 60
+      - name: titleEn
+        label: "[EN] Judul"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 60 karakter."
         options:
           maxlength: 60
       - name: description
@@ -1728,11 +1888,23 @@ content:
         description: "1–2 kalimat ajakan booking. Maksimal 240 karakter."
         options:
           maxlength: 240
+      - name: descriptionEn
+        label: "[EN] Deskripsi"
+        type: text
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 240 karakter."
+        options:
+          maxlength: 240
       - name: ctaLabel
         label: Label tombol
         type: string
         required: true
         description: "Tombol selalu membuka WhatsApp cabang yang dipilih pengunjung (tujuannya tidak bisa diubah). Contoh: Booking via WhatsApp. Maksimal 40 karakter."
+        options:
+          maxlength: 40
+      - name: ctaLabelEn
+        label: "[EN] Label tombol"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 40 karakter."
         options:
           maxlength: 40
       - name: image
@@ -1746,6 +1918,12 @@ content:
         label: Deskripsi foto
         type: string
         description: "Wajib bila foto latar diisi. Maksimal 150 karakter."
+        options:
+          maxlength: 150
+      - name: imageAltEn
+        label: "[EN] Deskripsi foto"
+        type: string
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 150 karakter."
         options:
           maxlength: 150
 
@@ -2411,6 +2589,12 @@ content:
         description: "Boleh pakai {brand} dan {branch} (nama cabang). Contoh: Halo {brand} cabang {branch}, saya mau booking haircut untuk [hari/jam]. Maksimal 500 karakter."
         options:
           maxlength: 500
+      - name: defaultWaMessageEn
+        label: "[EN] Pesan booking default"
+        type: text
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 500 karakter."
+        options:
+          maxlength: 500
       - name: barberWaMessage
         label: Template pesan booking kapster
         type: text
@@ -2448,6 +2632,12 @@ content:
         type: text
         default: "Hair studio di {cities}. Goodstyle, goodmood."
         description: "Kalimat singkat di bawah logo footer. {cities} diganti otomatis dengan kota cabang aktif, mis. Bogor & Cibubur. Maksimal 160 karakter."
+        options:
+          maxlength: 160
+      - name: footerTaglineEn
+        label: "[EN] Tagline footer"
+        type: text
+        description: "Versi bahasa Inggris. Kosongkan sampai teksnya disetujui pemilik dan klien; jangan diterjemahkan sendiri. Maksimal 160 karakter."
         options:
           maxlength: 160
       - name: stats
@@ -2506,6 +2696,11 @@ content:
         type: boolean
         default: false
         description: "Nyalakan setelah ada ulasan asli di menu Testimoni. Beranda menampilkan maksimal 5 ulasan (menurut Urutan) dalam carousel; tombol di bawahnya ke halaman /review/ bila Tampilkan halaman Review aktif dan ID widget terisi, selain itu ke link Google."
+      - name: showEnglish
+        label: Tampilkan versi bahasa Inggris (/en/)
+        type: boolean
+        default: false
+        description: "Mati (bawaan) = halaman /en/ tidak ada, alamat /en/... dialihkan ke beranda, tidak ada saklar ID | EN. Nyalakan hanya setelah semua teks versi Inggris terisi (kolom bertanda [EN] di Hero, Tentang Kami, Kartu Studio, Kartu Layanan, Daftar Harga, FAQ, CTA Penutup, Pengaturan Situs, dan teks antarmuka di src/content/copyEn.json). Tahap 1 hanya beranda; Kabar, Tips, Galeri, dan halaman lain tetap Indonesia."
       - name: showProducts
         label: Tampilkan Produk
         type: boolean

@@ -9,6 +9,7 @@ import type { NavItem } from '@/types';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Icon } from '@/components/ui/Icon';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import styles from './Navbar.module.css';
 
 const MENU_ID = 'mobile-menu';
@@ -27,6 +28,8 @@ export function Navbar() {
     isCurrentPage(item) ? 'page' : item.sectionId && active === item.sectionId ? 'true' : undefined;
   const { selected, copy: branchCopy, openPicker } = useBranch();
   const book = useBooking();
+  // Di /en/ halaman lain (Produk, Tips, Kabar, ...) tetap Indonesia: tautannya diberi hreflang="id"
+  const otherLangPage = (item: NavItem) => (site.lang === 'en' && item.href ? 'id' : undefined);
   // "Booking Sekarang" & tombol hijau WhatsApp di menu HP: WhatsApp cabang terpilih
   const booking = book();
   const whatsapp = booking;
@@ -117,7 +120,7 @@ export function Navbar() {
             <ul>
               {site.nav.filter((item) => item.desktop !== false).map((item) => (
                 <li key={navKey(item)}>
-                  <a href={navHref(item)} aria-current={current(item)}>
+                  <a href={navHref(item)} hrefLang={otherLangPage(item)} aria-current={current(item)}>
                     {item.label}
                   </a>
                 </li>
@@ -126,6 +129,7 @@ export function Navbar() {
           </nav>
 
           <div className={styles.actions}>
+            <LanguageSwitcher className={styles.langHeader} />
             <button
               type="button"
               className={styles.branchBtn}
@@ -175,13 +179,14 @@ export function Navbar() {
           <ul className={styles.panelList}>
             {site.nav.map((item) => (
               <li key={navKey(item)}>
-                <a href={navHref(item)} onClick={() => close(false)} aria-current={current(item)}>
+                <a href={navHref(item)} hrefLang={otherLangPage(item)} onClick={() => close(false)} aria-current={current(item)}>
                   {item.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
+        <LanguageSwitcher className={styles.langPanel} />
         <div className={styles.panelFoot}>
           <Button
             href={whatsapp.href}

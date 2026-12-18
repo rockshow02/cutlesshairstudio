@@ -39,6 +39,8 @@ export default defineConfig({
         layanan: fileURLToPath(new URL('./layanan/index.html', import.meta.url)),
         // Template Kabar, Promo & Acara: diprerender ke /kabar/ & /kabar/<slug>/ (dihapus bila dimatikan di CMS)
         kabar: fileURLToPath(new URL('./kabar/index.html', import.meta.url)),
+        // Versi bahasa Inggris beranda (/en/): dihapus & dialihkan 301 ke beranda saat "Tampilkan versi bahasa Inggris" mati
+        en: fileURLToPath(new URL('./en/index.html', import.meta.url)),
         // Halaman Review (widget Google Reviews SociableKIT): hanya ringkasan statis + ReviewPage; dihapus & dialihkan 301 bila dimatikan di CMS
         review: fileURLToPath(new URL('./review/index.html', import.meta.url)),
         // Kebijakan Privasi (wajib untuk Google OAuth consent screen): selalu tampil, tanpa toggle

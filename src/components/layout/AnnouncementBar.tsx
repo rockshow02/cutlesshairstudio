@@ -74,7 +74,8 @@ export function AnnouncementBar() {
     <div ref={ref} className={styles.bar} data-type={current.type} role="region" aria-label={site.ui.announcementRegion}>
       <p className={styles.message}>
         <Icon name={ICON[current.type]} size={16} strokeWidth={1.8} />
-        <span>
+        {/* Isi pengumuman ditulis admin dalam bahasa Indonesia */}
+        <span lang={site.lang === 'en' ? 'id' : undefined}>
           {current.branchNames.length > 0 && !effective && <strong>{joinIndonesian(current.branchNames)}: </strong>}
           {current.message}
         </span>

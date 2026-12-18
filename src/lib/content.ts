@@ -12,7 +12,7 @@
  *
  * Filter tanggal promo/pengumuman dievaluasi di browser saat dipanggil (WIB), tanpa build ulang.
  */
-import * as local from '@/content';
+import * as local0 from '@/content';
 import branchesJson from '@/content/branches.json';
 import pricingJson from '@/content/pricing.json';
 import barbersJson from '@/content/barbers.json';
@@ -32,6 +32,10 @@ import servicesJson from '@/content/services.json';
 import faqJson from '@/content/faq.json';
 import videosJson from '@/content/videos.json';
 import { videosCopy } from '@/content/videos';
+import copyEnJson from '@/content/copyEn.json';
+import { currentLang } from '@/i18n/lang';
+import { localizeFile } from '@/i18n/enContent';
+import { copyFor } from '@/i18n/sources';
 import { getServicePages } from './servicePages';
 import type {
   AboutEntry,
@@ -107,8 +111,11 @@ import {
  */
 export const FATAL_ERROR_MESSAGE = 'Website sedang tidak bisa dimuat. Silakan coba lagi beberapa saat lagi.';
 
+/** Bahasa halaman ini (<html lang>: / = id, /en/ = en). Indonesia = data & salinan apa adanya, tanpa perubahan. */
+const lang = currentLang();
+
 /** JSON sudah divalidasi skema Zod saat build (scripts/vite-content-plugin.ts). */
-const data = {
+const rawData = {
   branches: branchesJson as unknown as BranchEntry[],
   pricing: pricingJson as unknown as PricingEntry[],
   barbers: barbersJson as unknown as BarberEntry[],
@@ -128,6 +135,39 @@ const data = {
   videos: videosJson as unknown as VideosEntry,
   services: servicesJson as unknown as ServiceCardEntry[],
 };
+
+/**
+ * Bahasa Inggris: teks Inggris yang terisi menggantikan teks Indonesia (kolom kosong = tetap Indonesia; produksi tidak
+ * pernah sampai ke sini karena cek siap tayang strict menolaknya). Pesan WhatsApp default Indonesia tidak ikut ke /en/.
+ */
+const data: typeof rawData =
+  lang === 'id'
+    ? rawData
+    : {
+        ...rawData,
+        pricing: localizeFile('pricing.json', rawData.pricing, lang),
+        hero: localizeFile('hero.json', rawData.hero, lang),
+        about: localizeFile('about.json', rawData.about, lang),
+        studio: localizeFile('studio.json', rawData.studio, lang),
+        cta: localizeFile('cta.json', rawData.cta, lang),
+        faq: localizeFile('faq.json', rawData.faq, lang),
+        services: localizeFile('services.json', rawData.services, lang),
+        settings: { ...localizeFile('settings.json', rawData.settings, lang), defaultWaMessage: rawData.settings.defaultWaMessageEn?.trim() || undefined },
+      };
+
+/** Salinan antarmuka di bahasa halaman ini (hanya sumber yang punya padanan Inggris; sisanya apa adanya) */
+const copy = copyFor(lang, copyEnJson as Record<string, string>);
+const local = {
+  ...(local0 as object),
+  site: copy.site,
+  heroExtras: copy.hero,
+  aboutCopy: copy.about,
+  servicesCopy: copy.services,
+  pricingCopy: copy.pricing,
+  branchesCopy: copy.branches,
+  ctaBannerCopy: copy.cta,
+  showcaseCopy: copy.showcase,
+} as typeof local0;
 
 /** Default Zod (jeda 5 detik, crossfade) juga diterapkan di browser karena Pages CMS bisa tidak menulis field kosong */
 function normalizeAbout(a: AboutEntry): AboutEntry {
@@ -151,6 +191,7 @@ function normalizeSettings(s: SettingsEntry): SettingsEntry {
       showReviewCount: Boolean(s.stats?.showReviewCount),
     },
     showTestimonials: Boolean(s.showTestimonials),
+    showEnglish: Boolean(s.showEnglish),
     showProducts: Boolean(s.showProducts),
     showTips: Boolean(s.showTips),
     showKabar: Boolean(s.showKabar),
@@ -189,7 +230,7 @@ export const getCitiesLabel = (): Promise<string> => resolve(() => joinIndonesia
 const shoeCare = () =>
   buildShoeCare(data.shoeCare, branchList(), local.shoeCareCopy, buildCtaBanner(data.cta, local.ctaBannerCopy).backgroundImage);
 export const getSite = (): Promise<SiteContent> =>
-  resolve(() => buildSite(data.settings, local.site, branchList(), { shoeCare: shoeCare() !== null, servicePages: getServicePages().length > 0 }));
+  resolve(() => buildSite(data.settings, local.site, branchList(), { shoeCare: shoeCare() !== null, servicePages: getServicePages().length > 0, lang }));
 export const getSocials = (): Promise<SocialLink[]> => resolve(() => buildSocials(data.settings, local.socials));
 
 /* ---------- Per cabang (branchSlug opsional) ---------- */

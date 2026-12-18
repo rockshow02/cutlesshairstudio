@@ -23,6 +23,7 @@ export const branchesCopy: BranchCopy = {
     selected: 'Cabang pilihanmu',
     viewPage: 'Lihat halaman cabang',
     allBranches: 'Semua cabang',
+    dayNames: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
     statusBadge: {
       Aktif: 'Buka',
       'Segera Dibuka': 'Segera dibuka',

@@ -10,6 +10,7 @@ import type { SiteContent } from '@/types';
  * Ubah nilai-nilai itu lewat Pages CMS, bukan di file ini.
  */
 export const site: SiteContent = {
+  lang: 'id',
   brandName: 'Cutless Hair Studio',
   logo: {
     horizontal: { src: '/images/brand/cutless-logo-horizontal-white.png', alt: 'Cutless Hair Studio', width: 432, height: 120 },
@@ -59,7 +60,7 @@ export const site: SiteContent = {
   email: '',
   // Diisi dari Pengaturan Situs (siteUrl & toggle section)
   siteUrl: '',
-  features: { testimonials: false, products: false, beforeAfter: false, shoeCare: false, tips: false, servicePages: false, kabar: false, kabarBanner: false, kabarPromoPanel: false, reviewPage: false },
+  features: { testimonials: false, products: false, beforeAfter: false, shoeCare: false, tips: false, servicePages: false, kabar: false, kabarBanner: false, kabarPromoPanel: false, reviewPage: false, english: false },
   review: { widgetId: '' },
   intro: { enabled: true },
   // TODO: sesuaikan dengan rentang harga asli
@@ -101,6 +102,7 @@ export const site: SiteContent = {
     socialLinks: 'Sosial media',
     dismissAnnouncement: 'Tutup pengumuman',
     announcementRegion: 'Pengumuman',
+    languageSwitcher: 'Pilih bahasa',
   },
   footer: {
     // Bawaan bila Pengaturan Situs → Tagline footer kosong; {cities} = kota cabang aktif
