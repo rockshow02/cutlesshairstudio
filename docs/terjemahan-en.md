@@ -12,154 +12,154 @@ Berkas `copyEn.json` berisi pasangan `"<kunci>": "<teks Inggris>"` (JSON). Salin
 
 | Kunci | Lokasi | Indonesia | Inggris | Batas karakter |
 |---|---|---|---|---|
-| `site.nav.0.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Layanan |  |  – |
-| `site.nav.1.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Harga |  |  – |
-| `site.nav.2.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Cuci Sepatu |  |  – |
-| `site.nav.3.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Hairstylist |  |  – |
-| `site.nav.4.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Galeri |  |  – |
-| `site.nav.5.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Produk |  |  – |
-| `site.nav.6.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tips |  |  – |
-| `site.nav.7.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Kabar |  |  – |
-| `site.nav.8.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Ulasan |  |  – |
-| `site.nav.9.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Lokasi |  |  – |
-| `site.nav.10.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Kontak |  |  – |
-| `site.whatsapp.templates.general` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau booking haircut untuk [hari/jam]. |  |  – |
-| `site.whatsapp.templates.service` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau booking {service} untuk [hari/jam]. |  |  – |
-| `site.whatsapp.templates.barber` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo Kak! Untuk reservasi di {brand} cabang {branch}, mohon isi formulir berikut ya:<br>Nama Lengkap:<br>Nomor HP / WA:<br>Hari & Tanggal:<br>Jam Kedatangan:<br>Pilihan Layanan: (mis. Haircut / Treatment / Coloring)<br>Kapster Pilihan: {barber}<br>Kirim kembali format ini jika sudah diisi, kami akan segera mengonfirmasi jadwalnya. 😊<br>Catatan: Toleransi keterlambatan maks. 15 menit. Lewat dari itu, slot dialihkan ke antrean berikutnya. Terima kasih telah memilih {brand}! |  |  – |
-| `site.whatsapp.templates.branch` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau booking haircut untuk [hari/jam]. |  |  – |
-| `site.whatsapp.templates.package` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau ambil paket {package}. Bisa dibantu? |  |  – |
-| `site.whatsapp.templates.question` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand}, saya mau tanya-tanya dulu. |  |  – |
-| `site.whatsapp.templates.priceQuestion` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau tanya harga {service}. |  |  – |
-| `site.whatsapp.templates.product` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau pesan {product} untuk diambil di studio. Masih ada stoknya? |  |  – |
-| `site.whatsapp.templates.productRestock` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, kapan {product} ready lagi? Saya mau pesan. |  |  – |
-| `site.seo.title` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | {brand} \| Barbershop & Hair Studio di {cities} |  |  70 (setelah {brand} & {cities} terisi) |
-| `site.seo.description` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | {brand}, hair studio di {cities} untuk haircut, fade, pompadour, shaving, hair coloring, perming, dan hair spa. Pilih cabang terdekat & booking via WhatsApp. |  |  160 (setelah {brand} & {cities} terisi) |
-| `site.ui.skipToContent` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Langsung ke konten |  |  – |
-| `site.ui.mainNavigation` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Menu utama |  |  – |
-| `site.ui.openMenu` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Buka menu |  |  – |
-| `site.ui.closeMenu` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tutup menu |  |  – |
-| `site.ui.bookNow` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking Sekarang |  |  – |
-| `site.ui.bookNowShort` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking |  |  – |
-| `site.ui.book` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking |  |  – |
-| `site.ui.bookWithBarber` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking {name} |  |  – |
-| `site.ui.floatingWhatsApp` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking via WhatsApp |  |  – |
-| `site.ui.floatingWhatsAppLabel` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking |  |  – |
-| `site.ui.loading` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Memuat… |  |  – |
-| `site.ui.empty` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Konten belum tersedia. Hubungi kami via WhatsApp untuk info terbaru. |  |  – |
-| `site.ui.error` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Konten gagal dimuat. Coba muat ulang halaman. |  |  – |
-| `site.ui.askPrice` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tanya harga |  |  – |
-| `site.ui.viewPrice` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Lihat harga |  |  – |
-| `site.ui.priceFrom` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | mulai |  |  – |
-| `site.ui.previous` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Sebelumnya |  |  – |
-| `site.ui.next` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Berikutnya |  |  – |
-| `site.ui.close` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tutup |  |  – |
-| `site.ui.opensInNewTab` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | (membuka tab baru) |  |  – |
-| `site.ui.goToSlide` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Ke ulasan {{index}} |  |  – |
-| `site.ui.scrollHint` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Geser untuk melihat lainnya |  |  – |
-| `site.ui.socialLinks` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Sosial media |  |  – |
-| `site.ui.dismissAnnouncement` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tutup pengumuman |  |  – |
-| `site.ui.announcementRegion` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Pengumuman |  |  – |
-| `site.ui.languageSwitcher` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Pilih bahasa |  |  – |
-| `site.footer.description` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Hair studio di {cities}. Goodstyle, goodmood. |  |  – |
-| `site.footer.contactTitle` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Kontak |  |  – |
-| `site.footer.exploreTitle` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Jelajahi |  |  – |
-| `site.footer.branchesTitle` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Cabang |  |  – |
-| `site.footer.copyright` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | © {year} {brand}. Semua hak dilindungi. |  |  – |
-| `hero.secondaryHref` | Hero: teks bawaan (hero.ts) | #layanan |  |  – |
-| `hero.scrollHint` | Hero: teks bawaan (hero.ts) | Scroll |  |  – |
-| `about.slideshowLabel` | Tentang Kami: label statistik (about.ts) | Foto studio Cutless |  |  – |
-| `about.statLabels.branches` | Tentang Kami: label statistik (about.ts) | Cabang |  |  – |
-| `about.statLabels.barbers` | Tentang Kami: label statistik (about.ts) | Hairstylist |  |  – |
-| `about.statLabels.customers` | Tentang Kami: label statistik (about.ts) | Pelanggan dilayani |  |  – |
-| `about.statLabels.foundedYear` | Tentang Kami: label statistik (about.ts) | Tahun berdiri |  |  – |
-| `about.statLabels.rating` | Tentang Kami: label statistik (about.ts) | Rating Google |  |  – |
-| `about.statLabels.reviewCount` | Tentang Kami: label statistik (about.ts) | Ulasan Google |  |  – |
-| `services.heading.kicker` | Layanan: judul bagian & tautan (services.ts) | Layanan |  |  – |
-| `services.heading.title` | Layanan: judul bagian & tautan (services.ts) | Semua yang kepalamu butuhin. |  |  – |
-| `services.heading.intro` | Layanan: judul bagian & tautan (services.ts) | Dari haircut harian sampai ganti warna total. Pilih layanannya, sisanya biar kami yang urus. |  |  – |
-| `pricing.heading.kicker` | Daftar Harga: judul, kategori, label (pricing.ts) | Daftar Harga |  |  – |
-| `pricing.heading.title` | Daftar Harga: judul, kategori, label (pricing.ts) | Harga jelas, tanpa kejutan. |  |  – |
-| `pricing.heading.intro` | Daftar Harga: judul, kategori, label (pricing.ts) | Semua harga sudah termasuk konsultasi dan styling. Harga chemical tergantung panjang & ketebalan rambut. |  |  – |
-| `pricing.categoryLabels.Haircut` | Daftar Harga: judul, kategori, label (pricing.ts) | Haircut |  |  – |
-| `pricing.categoryLabels.Special Treatment` | Daftar Harga: judul, kategori, label (pricing.ts) | Special Treatment |  |  – |
-| `pricing.categoryLabels.Woman Haircut & Treatment` | Daftar Harga: judul, kategori, label (pricing.ts) | Woman Haircut & Treatment |  |  – |
-| `pricing.categoryLabels.Haircut & Grooming` | Daftar Harga: judul, kategori, label (pricing.ts) | Haircut & Grooming |  |  – |
-| `pricing.categoryLabels.Wanita` | Daftar Harga: judul, kategori, label (pricing.ts) | Wanita |  |  – |
-| `pricing.categoryLabels.Treatment` | Daftar Harga: judul, kategori, label (pricing.ts) | Treatment |  |  – |
-| `pricing.categoryLabels.Coloring` | Daftar Harga: judul, kategori, label (pricing.ts) | Coloring |  |  – |
-| `pricing.categoryLabels.Perming` | Daftar Harga: judul, kategori, label (pricing.ts) | Perming |  |  – |
-| `pricing.categoryLabels.Braids & Dreadlock` | Daftar Harga: judul, kategori, label (pricing.ts) | Braids & Dreadlock |  |  – |
-| `pricing.categoryLabels.Shaving` | Daftar Harga: judul, kategori, label (pricing.ts) | Shaving & Beard |  |  – |
-| `pricing.categoryLabels.Kids` | Daftar Harga: judul, kategori, label (pricing.ts) | Kids |  |  – |
-| `pricing.priceFromLabel` | Daftar Harga: judul, kategori, label (pricing.ts) | Start from |  |  – |
-| `pricing.packagesTitle` | Daftar Harga: judul, kategori, label (pricing.ts) | Paket & Membership |  |  – |
-| `pricing.packageCtaLabel` | Daftar Harga: judul, kategori, label (pricing.ts) | Ambil Paket |  |  – |
-| `pricing.packageDefaultTag` | Daftar Harga: judul, kategori, label (pricing.ts) | Paket |  |  – |
-| `branches.heading.kicker` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lokasi & Jam Buka |  |  – |
-| `branches.heading.title` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Mampir ke cabang terdekat. |  |  – |
-| `branches.indexHeading.kicker` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang |  |  – |
-| `branches.indexHeading.title` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Semua cabang Cutless. |  |  – |
-| `branches.indexHeading.intro` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang terdekat untuk lihat jam buka, harga, hairstylist, dan booking langsung via WhatsApp. |  |  – |
-| `branches.labels.hoursCaption` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jam operasional |  |  – |
-| `branches.labels.today` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Hari ini |  |  – |
-| `branches.labels.closed` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup |  |  – |
-| `branches.labels.directions` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Petunjuk Arah |  |  – |
-| `branches.labels.book` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Booking cabang ini |  |  – |
-| `branches.labels.branchTabs` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang |  |  – |
-| `branches.labels.selectThis` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jadikan cabang saya |  |  – |
-| `branches.labels.selected` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang pilihanmu |  |  – |
-| `branches.labels.viewPage` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lihat halaman cabang |  |  – |
-| `branches.labels.allBranches` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Semua cabang |  |  – |
-| `branches.labels.dayNames.0` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Minggu |  |  – |
-| `branches.labels.dayNames.1` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Senin |  |  – |
-| `branches.labels.dayNames.2` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Selasa |  |  – |
-| `branches.labels.dayNames.3` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Rabu |  |  – |
-| `branches.labels.dayNames.4` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Kamis |  |  – |
-| `branches.labels.dayNames.5` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jumat |  |  – |
-| `branches.labels.dayNames.6` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Sabtu |  |  – |
-| `branches.labels.statusBadge.Aktif` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka |  |  – |
-| `branches.labels.statusBadge.Segera Dibuka` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Segera dibuka |  |  – |
-| `branches.labels.statusBadge.Tutup Sementara` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup sementara |  |  – |
-| `branches.labels.openNow` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka hari ini {open} – {close} |  |  – |
-| `branches.labels.opensLaterToday` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka hari ini {open} – {close} |  |  – |
-| `branches.labels.closedToday` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup hari ini |  |  – |
-| `branches.labels.opensTomorrow` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka besok {open} |  |  – |
-| `branches.labels.opensOn` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka {day} {open} |  |  – |
-| `branches.labels.specialHours` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jam khusus: {message} |  |  – |
-| `branches.labels.comingSoonNote` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Segera dibuka. Booking belum tersedia. |  |  – |
-| `branches.labels.temporarilyClosedNote` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Sedang tutup sementara. Booking belum tersedia. |  |  – |
-| `branches.labels.summary` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | {count} cabang · {cities} |  |  – |
-| `branches.labels.pickBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih Cabang |  |  – |
-| `branches.labels.changeBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Ganti |  |  – |
-| `branches.labels.yourBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang {branch} |  |  – |
-| `branches.labels.priceFor` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Harga cabang {branch} |  |  – |
-| `branches.labels.priceAllBranches` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Berlaku di semua cabang |  |  – |
-| `branches.labels.pricePicker` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang untuk melihat harga |  |  – |
-| `branches.labels.barbersFor` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Hairstylist di cabang {branch}. |  |  – |
-| `branches.labels.noBarbers` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Belum ada data hairstylist untuk cabang ini. |  |  – |
-| `branches.labels.servicesTitle` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Layanan |  |  – |
-| `branches.labels.galleryMarquee` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Foto hasil karya Cutless |  |  – |
-| `branches.labels.pauseMotion` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jeda animasi foto |  |  – |
-| `branches.labels.playMotion` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Putar animasi foto |  |  – |
-| `branches.labels.promoFor` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Berlaku di cabang {branches} |  |  – |
-| `branches.labels.notFoundTitle` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang tidak ditemukan |  |  – |
-| `branches.labels.notFoundText` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Halaman cabang ini tidak ada atau sudah dipindah. |  |  – |
-| `branches.labels.backToBranches` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lihat semua cabang |  |  – |
-| `branches.picker.title` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang |  |  – |
-| `branches.picker.subtitle` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Booking & harga akan menyesuaikan cabang yang kamu pilih. |  |  – |
-| `branches.picker.chooseCity` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih kota |  |  – |
-| `branches.picker.chooseBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang |  |  – |
-| `branches.picker.nearest` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang terdekat |  |  – |
-| `branches.picker.nearestLoading` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Mencari lokasimu… |  |  – |
-| `branches.picker.nearestDenied` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Izin lokasi tidak diberikan. Pilih cabang secara manual. |  |  – |
-| `branches.picker.nearestUnavailable` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lokasi tidak bisa dideteksi. Pilih cabang secara manual. |  |  – |
-| `branches.picker.nearestFound` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Terdekat: {branch} (±{distance} km) |  |  – |
-| `branches.picker.back` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Kembali |  |  – |
-| `branches.picker.close` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup |  |  – |
-| `branches.picker.unavailableBadge` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Belum bisa booking |  |  – |
-| `cta.fallbackImage.alt` | CTA Penutup: teks bawaan (cta.ts) | Suasana studio Cutless Hair Studio saat hairstylist melayani pelanggan |  |  – |
-| `showcase.heading` | Kartu Studio: teks bawaan (showcase.ts) | Suasana studio Cutless |  |  – |
-| `showcase.fallbackImage.alt` | Kartu Studio: teks bawaan (showcase.ts) | Suasana studio Cutless Hair Studio saat hairstylist melayani pelanggan |  |  – |
+| `site.nav.0.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Layanan | Services |  – |
+| `site.nav.1.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Harga | Prices |  – |
+| `site.nav.2.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Cuci Sepatu | Shoe Cleaning |  – |
+| `site.nav.3.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Hairstylist | Hairstylists |  – |
+| `site.nav.4.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Galeri | Gallery |  – |
+| `site.nav.5.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Produk | Products |  – |
+| `site.nav.6.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tips | Tips |  – |
+| `site.nav.7.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Kabar | News |  – |
+| `site.nav.8.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Ulasan | Reviews |  – |
+| `site.nav.9.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Lokasi | Location |  – |
+| `site.nav.10.label` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Kontak | Contact |  – |
+| `site.whatsapp.templates.general` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau booking haircut untuk [hari/jam]. | Hi {brand} {branch} branch, I'd like to book a haircut for [day/time]. |  – |
+| `site.whatsapp.templates.service` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau booking {service} untuk [hari/jam]. | Hi {brand} {branch} branch, I'd like to book {service} for [day/time]. |  – |
+| `site.whatsapp.templates.barber` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo Kak! Untuk reservasi di {brand} cabang {branch}, mohon isi formulir berikut ya:<br>Nama Lengkap:<br>Nomor HP / WA:<br>Hari & Tanggal:<br>Jam Kedatangan:<br>Pilihan Layanan: (mis. Haircut / Treatment / Coloring)<br>Kapster Pilihan: {barber}<br>Kirim kembali format ini jika sudah diisi, kami akan segera mengonfirmasi jadwalnya. 😊<br>Catatan: Toleransi keterlambatan maks. 15 menit. Lewat dari itu, slot dialihkan ke antrean berikutnya. Terima kasih telah memilih {brand}! | Hi! To reserve at {brand} {branch} branch, please fill in this form:<br>Full name:<br>Phone / WhatsApp number:<br>Day & date:<br>Arrival time:<br>Service: (e.g. Haircut / Treatment / Coloring)<br>Preferred barber: {barber}<br>Send this format back once it's filled in and we'll confirm your slot shortly. 😊<br>Note: We allow up to 15 minutes of lateness. After that, your slot goes to the next person in the queue. Thank you for choosing {brand}! |  – |
+| `site.whatsapp.templates.branch` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau booking haircut untuk [hari/jam]. | Hi {brand} {branch} branch, I'd like to book a haircut for [day/time]. |  – |
+| `site.whatsapp.templates.package` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau ambil paket {package}. Bisa dibantu? | Hi {brand} {branch} branch, I'd like to get the {package} package. Could you help? |  – |
+| `site.whatsapp.templates.question` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand}, saya mau tanya-tanya dulu. | Hi {brand}, I have a few questions first. |  – |
+| `site.whatsapp.templates.priceQuestion` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau tanya harga {service}. | Hi {brand} {branch} branch, I'd like to ask about the price of {service}. |  – |
+| `site.whatsapp.templates.product` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, saya mau pesan {product} untuk diambil di studio. Masih ada stoknya? | Hi {brand} {branch} branch, I'd like to order {product} for pickup at the studio. Is it still in stock? |  – |
+| `site.whatsapp.templates.productRestock` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Halo {brand} cabang {branch}, kapan {product} ready lagi? Saya mau pesan. | Hi {brand} {branch} branch, when will {product} be back in stock? I'd like to order. |  – |
+| `site.seo.title` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | {brand} \| Barbershop & Hair Studio di {cities} | {brand} \| Barbershop & Hair Studio in {cities} |  70 (setelah {brand} & {cities} terisi) |
+| `site.seo.description` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | {brand}, hair studio di {cities} untuk haircut, fade, pompadour, shaving, hair coloring, perming, dan hair spa. Pilih cabang terdekat & booking via WhatsApp. | {brand}, hair studio in {cities} for haircuts, fades, shaving, coloring, perming, and hair spa. Book your nearest branch via WhatsApp. |  160 (setelah {brand} & {cities} terisi) |
+| `site.ui.skipToContent` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Langsung ke konten | Skip to content |  – |
+| `site.ui.mainNavigation` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Menu utama | Main menu |  – |
+| `site.ui.openMenu` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Buka menu | Open menu |  – |
+| `site.ui.closeMenu` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tutup menu | Close menu |  – |
+| `site.ui.bookNow` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking Sekarang | Book Now |  – |
+| `site.ui.bookNowShort` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking | Book |  – |
+| `site.ui.book` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking | Book |  – |
+| `site.ui.bookWithBarber` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking {name} | Book {name} |  – |
+| `site.ui.floatingWhatsApp` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking via WhatsApp | Book via WhatsApp |  – |
+| `site.ui.floatingWhatsAppLabel` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Booking | Book |  – |
+| `site.ui.loading` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Memuat… | Loading… |  – |
+| `site.ui.empty` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Konten belum tersedia. Hubungi kami via WhatsApp untuk info terbaru. | Content isn't available yet. Message us on WhatsApp for the latest info. |  – |
+| `site.ui.error` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Konten gagal dimuat. Coba muat ulang halaman. | Couldn't load the content. Try reloading the page. |  – |
+| `site.ui.askPrice` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tanya harga | Ask for price |  – |
+| `site.ui.viewPrice` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Lihat harga | See price |  – |
+| `site.ui.priceFrom` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | mulai | from |  – |
+| `site.ui.previous` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Sebelumnya | Previous |  – |
+| `site.ui.next` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Berikutnya | Next |  – |
+| `site.ui.close` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tutup | Close |  – |
+| `site.ui.opensInNewTab` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | (membuka tab baru) | (opens in a new tab) |  – |
+| `site.ui.goToSlide` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Ke ulasan {{index}} | Go to review {{index}} |  – |
+| `site.ui.scrollHint` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Geser untuk melihat lainnya | Swipe to see more |  – |
+| `site.ui.socialLinks` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Sosial media | Social media |  – |
+| `site.ui.dismissAnnouncement` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Tutup pengumuman | Close announcement |  – |
+| `site.ui.announcementRegion` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Pengumuman | Announcement |  – |
+| `site.ui.languageSwitcher` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Pilih bahasa | Choose language |  – |
+| `site.footer.description` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Hair studio di {cities}. Goodstyle, goodmood. | Hair studio in {cities}. Goodstyle, goodmood. |  – |
+| `site.footer.contactTitle` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Kontak | Contact |  – |
+| `site.footer.exploreTitle` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Jelajahi | Explore |  – |
+| `site.footer.branchesTitle` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | Cabang | Branches |  – |
+| `site.footer.copyright` | Menu, tombol & label umum, footer, SEO (src/content/site.ts) | © {year} {brand}. Semua hak dilindungi. | © {year} {brand}. All rights reserved. |  – |
+| `hero.secondaryHref` | Hero: teks bawaan (hero.ts) | #layanan | #layanan |  – |
+| `hero.scrollHint` | Hero: teks bawaan (hero.ts) | Scroll | Scroll |  – |
+| `about.slideshowLabel` | Tentang Kami: label statistik (about.ts) | Foto studio Cutless | Cutless studio photos |  – |
+| `about.statLabels.branches` | Tentang Kami: label statistik (about.ts) | Cabang | Branches |  – |
+| `about.statLabels.barbers` | Tentang Kami: label statistik (about.ts) | Hairstylist | Hairstylists |  – |
+| `about.statLabels.customers` | Tentang Kami: label statistik (about.ts) | Pelanggan dilayani | Customers served |  – |
+| `about.statLabels.foundedYear` | Tentang Kami: label statistik (about.ts) | Tahun berdiri | Year founded |  – |
+| `about.statLabels.rating` | Tentang Kami: label statistik (about.ts) | Rating Google | Google rating |  – |
+| `about.statLabels.reviewCount` | Tentang Kami: label statistik (about.ts) | Ulasan Google | Google reviews |  – |
+| `services.heading.kicker` | Layanan: judul bagian & tautan (services.ts) | Layanan | Services |  – |
+| `services.heading.title` | Layanan: judul bagian & tautan (services.ts) | Semua yang kepalamu butuhin. | Everything your head needs. |  – |
+| `services.heading.intro` | Layanan: judul bagian & tautan (services.ts) | Dari haircut harian sampai ganti warna total. Pilih layanannya, sisanya biar kami yang urus. | From everyday haircuts to a full color change. Pick your service and we'll handle the rest. |  – |
+| `pricing.heading.kicker` | Daftar Harga: judul, kategori, label (pricing.ts) | Daftar Harga | Price List |  – |
+| `pricing.heading.title` | Daftar Harga: judul, kategori, label (pricing.ts) | Harga jelas, tanpa kejutan. | Clear prices, no surprises. |  – |
+| `pricing.heading.intro` | Daftar Harga: judul, kategori, label (pricing.ts) | Semua harga sudah termasuk konsultasi dan styling. Harga chemical tergantung panjang & ketebalan rambut. | All prices include a consultation and styling. Chemical service prices depend on hair length and thickness. |  – |
+| `pricing.categoryLabels.Haircut` | Daftar Harga: judul, kategori, label (pricing.ts) | Haircut | Haircut |  – |
+| `pricing.categoryLabels.Special Treatment` | Daftar Harga: judul, kategori, label (pricing.ts) | Special Treatment | Special Treatment |  – |
+| `pricing.categoryLabels.Woman Haircut & Treatment` | Daftar Harga: judul, kategori, label (pricing.ts) | Woman Haircut & Treatment | Woman Haircut & Treatment |  – |
+| `pricing.categoryLabels.Haircut & Grooming` | Daftar Harga: judul, kategori, label (pricing.ts) | Haircut & Grooming | Haircut & Grooming |  – |
+| `pricing.categoryLabels.Wanita` | Daftar Harga: judul, kategori, label (pricing.ts) | Wanita | Women |  – |
+| `pricing.categoryLabels.Treatment` | Daftar Harga: judul, kategori, label (pricing.ts) | Treatment | Treatment |  – |
+| `pricing.categoryLabels.Coloring` | Daftar Harga: judul, kategori, label (pricing.ts) | Coloring | Coloring |  – |
+| `pricing.categoryLabels.Perming` | Daftar Harga: judul, kategori, label (pricing.ts) | Perming | Perming |  – |
+| `pricing.categoryLabels.Braids & Dreadlock` | Daftar Harga: judul, kategori, label (pricing.ts) | Braids & Dreadlock | Braids & Dreadlock |  – |
+| `pricing.categoryLabels.Shaving` | Daftar Harga: judul, kategori, label (pricing.ts) | Shaving & Beard | Shaving & Beard |  – |
+| `pricing.categoryLabels.Kids` | Daftar Harga: judul, kategori, label (pricing.ts) | Kids | Kids |  – |
+| `pricing.priceFromLabel` | Daftar Harga: judul, kategori, label (pricing.ts) | Start from | Starting from |  – |
+| `pricing.packagesTitle` | Daftar Harga: judul, kategori, label (pricing.ts) | Paket & Membership | Packages & Memberships |  – |
+| `pricing.packageCtaLabel` | Daftar Harga: judul, kategori, label (pricing.ts) | Ambil Paket | Get This Package |  – |
+| `pricing.packageDefaultTag` | Daftar Harga: judul, kategori, label (pricing.ts) | Paket | Package |  – |
+| `branches.heading.kicker` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lokasi & Jam Buka | Location & Hours |  – |
+| `branches.heading.title` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Mampir ke cabang terdekat. | Drop by your nearest branch. |  – |
+| `branches.indexHeading.kicker` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang | Branches |  – |
+| `branches.indexHeading.title` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Semua cabang Cutless. | All Cutless branches. |  – |
+| `branches.indexHeading.intro` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang terdekat untuk lihat jam buka, harga, hairstylist, dan booking langsung via WhatsApp. | Pick the nearest branch to see opening hours, prices, and hairstylists, and to book directly via WhatsApp. |  – |
+| `branches.labels.hoursCaption` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jam operasional | Opening hours |  – |
+| `branches.labels.today` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Hari ini | Today |  – |
+| `branches.labels.closed` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup | Closed |  – |
+| `branches.labels.directions` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Petunjuk Arah | Get Directions |  – |
+| `branches.labels.book` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Booking cabang ini | Book this branch |  – |
+| `branches.labels.branchTabs` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang | Choose a branch |  – |
+| `branches.labels.selectThis` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jadikan cabang saya | Make this my branch |  – |
+| `branches.labels.selected` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang pilihanmu | Your branch |  – |
+| `branches.labels.viewPage` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lihat halaman cabang | View branch page |  – |
+| `branches.labels.allBranches` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Semua cabang | All branches |  – |
+| `branches.labels.dayNames.0` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Minggu | Sunday |  – |
+| `branches.labels.dayNames.1` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Senin | Monday |  – |
+| `branches.labels.dayNames.2` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Selasa | Tuesday |  – |
+| `branches.labels.dayNames.3` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Rabu | Wednesday |  – |
+| `branches.labels.dayNames.4` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Kamis | Thursday |  – |
+| `branches.labels.dayNames.5` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jumat | Friday |  – |
+| `branches.labels.dayNames.6` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Sabtu | Saturday |  – |
+| `branches.labels.statusBadge.Aktif` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka | Open |  – |
+| `branches.labels.statusBadge.Segera Dibuka` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Segera dibuka | Opening soon |  – |
+| `branches.labels.statusBadge.Tutup Sementara` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup sementara | Temporarily closed |  – |
+| `branches.labels.openNow` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka hari ini {open} – {close} | Open today {open} – {close} |  – |
+| `branches.labels.opensLaterToday` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka hari ini {open} – {close} | Open today {open} – {close} |  – |
+| `branches.labels.closedToday` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup hari ini | Closed today |  – |
+| `branches.labels.opensTomorrow` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka besok {open} | Opens tomorrow at {open} |  – |
+| `branches.labels.opensOn` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Buka {day} {open} | Opens {day} at {open} |  – |
+| `branches.labels.specialHours` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jam khusus: {message} | Special hours: {message} |  – |
+| `branches.labels.comingSoonNote` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Segera dibuka. Booking belum tersedia. | Opening soon. Booking isn't available yet. |  – |
+| `branches.labels.temporarilyClosedNote` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Sedang tutup sementara. Booking belum tersedia. | Temporarily closed. Booking isn't available yet. |  – |
+| `branches.labels.summary` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | {count} cabang · {cities} | {count} branches · {cities} |  – |
+| `branches.labels.pickBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih Cabang | Choose Branch |  – |
+| `branches.labels.changeBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Ganti | Change |  – |
+| `branches.labels.yourBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang {branch} | {branch} branch |  – |
+| `branches.labels.priceFor` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Harga cabang {branch} | Prices at {branch} branch |  – |
+| `branches.labels.priceAllBranches` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Berlaku di semua cabang | Valid at all branches |  – |
+| `branches.labels.pricePicker` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang untuk melihat harga | Choose a branch to see prices |  – |
+| `branches.labels.barbersFor` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Hairstylist di cabang {branch}. | Hairstylists at {branch} branch. |  – |
+| `branches.labels.noBarbers` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Belum ada data hairstylist untuk cabang ini. | No hairstylist data for this branch yet. |  – |
+| `branches.labels.servicesTitle` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Layanan | Services |  – |
+| `branches.labels.galleryMarquee` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Foto hasil karya Cutless | Photos of Cutless work |  – |
+| `branches.labels.pauseMotion` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Jeda animasi foto | Pause photo animation |  – |
+| `branches.labels.playMotion` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Putar animasi foto | Play photo animation |  – |
+| `branches.labels.promoFor` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Berlaku di cabang {branches} | Valid at: {branches} |  – |
+| `branches.labels.notFoundTitle` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang tidak ditemukan | Branch not found |  – |
+| `branches.labels.notFoundText` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Halaman cabang ini tidak ada atau sudah dipindah. | This branch page doesn't exist or has moved. |  – |
+| `branches.labels.backToBranches` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lihat semua cabang | View all branches |  – |
+| `branches.picker.title` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang | Choose a branch |  – |
+| `branches.picker.subtitle` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Booking & harga akan menyesuaikan cabang yang kamu pilih. | Booking and prices will follow the branch you choose. |  – |
+| `branches.picker.chooseCity` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih kota | Choose a city |  – |
+| `branches.picker.chooseBranch` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Pilih cabang | Choose a branch |  – |
+| `branches.picker.nearest` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Cabang terdekat | Nearest branch |  – |
+| `branches.picker.nearestLoading` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Mencari lokasimu… | Finding your location… |  – |
+| `branches.picker.nearestDenied` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Izin lokasi tidak diberikan. Pilih cabang secara manual. | Location permission wasn't granted. Please choose a branch manually. |  – |
+| `branches.picker.nearestUnavailable` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Lokasi tidak bisa dideteksi. Pilih cabang secara manual. | Couldn't detect your location. Please choose a branch manually. |  – |
+| `branches.picker.nearestFound` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Terdekat: {branch} (±{distance} km) | Nearest: {branch} (~{distance} km) |  – |
+| `branches.picker.back` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Kembali | Back |  – |
+| `branches.picker.close` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Tutup | Close |  – |
+| `branches.picker.unavailableBadge` | Lokasi & cabang: judul, label jam buka, pemilih cabang (branches.ts) | Belum bisa booking | Booking unavailable |  – |
+| `cta.fallbackImage.alt` | CTA Penutup: teks bawaan (cta.ts) | Suasana studio Cutless Hair Studio saat hairstylist melayani pelanggan | Inside Cutless Hair Studio as a hairstylist works with a customer |  – |
+| `showcase.heading` | Kartu Studio: teks bawaan (showcase.ts) | Suasana studio Cutless | Inside Cutless |  – |
+| `showcase.fallbackImage.alt` | Kartu Studio: teks bawaan (showcase.ts) | Suasana studio Cutless Hair Studio saat hairstylist melayani pelanggan | Inside Cutless Hair Studio as a hairstylist works with a customer |  – |
 
 ## B. Teks konten (Pages CMS, kolom [EN])
 
