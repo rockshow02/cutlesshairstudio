@@ -10,6 +10,7 @@ export const service = (i: number, category: string) => ({ name: `Layanan Uji ${
 
 export const FIXTURE: BotConfig = {
   siteName: 'Studio Uji',
+  privacyUrl: 'https://situs-uji.example/kebijakan-privasi/',
   greeting: 'Halo dari Studio Uji!',
   received: 'Catatan uji: toleransi 10 menit.',
   confirmed: 'Sampai ketemu.',

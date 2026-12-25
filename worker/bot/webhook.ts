@@ -2,7 +2,7 @@ import { DEFAULT_RETENTION_DAYS, SESSION_TTL_MS, type BotConfig } from '../../sr
 import { nowOf } from '../clock';
 import type { Env } from '../env';
 import { loadBotConfig } from './config';
-import { claimMessage, getSession, insertRequest, purgeExpired, saveSession } from './db';
+import { claimMessage, countPending, getSession, insertRequest, purgeExpired, saveSession } from './db';
 import { EMPTY, handle, type Input } from './flow';
 import { SIGNATURE_HEADER, safeEqual, verifyMetaSignature } from './signature';
 import { sendAll, type SendOptions } from './whatsapp';
@@ -32,6 +32,8 @@ interface InboundMessage {
   id: string;
   from: string;
   input: Input;
+  /** contacts[].profile.name dari payload Meta (kosong bila tidak ada) */
+  profileName: string;
 }
 
 /** Pesan teks / pilihan tombol & daftar dari payload Meta; jenis lain (gambar, suara, dst.) dianggap teks kosong → menu */
@@ -43,9 +45,11 @@ export function parseMessages(body: unknown, phoneNumberId: string): InboundMess
     const changes = (entry as { changes?: unknown[] } | null)?.changes;
     if (!Array.isArray(changes)) continue;
     for (const change of changes) {
-      const value = (change as { value?: { metadata?: { phone_number_id?: string }; messages?: unknown[] } } | null)?.value;
+      const value = (change as { value?: { metadata?: { phone_number_id?: string }; messages?: unknown[]; contacts?: { wa_id?: unknown; profile?: { name?: unknown } }[] } } | null)?.value;
       // Hanya pesan ke nomor bot ini
       if (!value || (phoneNumberId && value.metadata?.phone_number_id !== phoneNumberId) || !Array.isArray(value.messages)) continue;
+      const names = new Map<string, string>();
+      for (const c of Array.isArray(value.contacts) ? value.contacts : []) if (typeof c?.wa_id === 'string' && typeof c.profile?.name === 'string') names.set(c.wa_id, c.profile.name);
       for (const m of value.messages as Record<string, unknown>[]) {
         const id = typeof m.id === 'string' ? m.id : '';
         const from = typeof m.from === 'string' ? m.from : '';
@@ -54,7 +58,7 @@ export function parseMessages(body: unknown, phoneNumberId: string): InboundMess
         const picked = interactive?.button_reply?.id ?? interactive?.list_reply?.id;
         const textBody = (m.text as { body?: unknown } | undefined)?.body;
         const input: Input = typeof picked === 'string' ? { kind: 'id', id: picked } : { kind: 'text', text: typeof textBody === 'string' ? textBody : '' };
-        out.push({ id, from, input });
+        out.push({ id, from, input, profileName: names.get(from) ?? '' });
       }
     }
   }
@@ -63,11 +67,11 @@ export function parseMessages(body: unknown, phoneNumberId: string): InboundMess
 
 /** Satu pesan: klaim wamid → muat sesi → mesin status → simpan → (permintaan) → balas */
 export async function processMessage(env: Env, config: BotConfig, msg: InboundMessage, now: number, options: SendOptions = {}): Promise<void> {
-  const db = env.DB;
+  const db = env.BOOKING_DB;
   if (!db || !(await claimMessage(db, msg.id, now))) return;
   const stored = await getSession(db, msg.from);
   const live = stored && now - stored.updatedAt <= SESSION_TTL_MS ? stored.session : null;
-  const result = handle(live, msg.input, config, now);
+  const result = handle(live, msg.input, config, now, { profileName: msg.profileName, firstContact: stored === null, pending: await countPending(db, msg.from) });
   await saveSession(db, msg.from, result.session ?? EMPTY, now);
   if (result.submit) {
     await insertRequest(db, msg.from, result.submit, now);

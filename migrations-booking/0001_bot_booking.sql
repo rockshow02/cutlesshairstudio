@@ -1,5 +1,5 @@
--- Bot booking WhatsApp (docs/bot-booking.md). Database yang sama dengan hitungan klik (cutless-analytics & -staging).
--- DATA PRIBADI di sini (tidak ada di tabel wa_clicks): nomor WhatsApp & nama pelanggan. Disimpan seperlunya dan dihapus
+-- Bot booking WhatsApp (docs/bot-booking.md). Database TERPISAH: cutless-booking (produksi) & cutless-booking-staging (binding BOOKING_DB).
+-- Berisi DATA PRIBADI: nomor WhatsApp & nama pelanggan (tidak bercampur dengan statistik klik). Disimpan seperlunya dan dihapus
 -- otomatis setelah bookingBot.retensiHari hari (default 90): permintaan & sesi lewat Cron Worker dan saat tulis.
 
 -- Sesi percakapan: langkah + pilihan sementara. updated_at > 30 menit = kedaluwarsa. last_inbound_at = pesan terakhir

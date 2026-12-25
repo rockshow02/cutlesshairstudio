@@ -27,6 +27,8 @@ export const REPLY_WINDOW_MS = 24 * 3_600_000;
 export const DAYS_AHEAD = 6;
 export const DEFAULT_RETENTION_DAYS = 90;
 export const NAME_MAX = 60;
+/** Permintaan berstatus Menunggu yang boleh dimiliki satu nomor; berikutnya dibalas agar menunggu konfirmasi staf */
+export const MAX_PENDING_PER_NUMBER = 3;
 
 export const REQUEST_STATUSES = ['Menunggu', 'Dikonfirmasi', 'Ditolak'] as const;
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
@@ -78,6 +80,8 @@ export interface BotNotice {
 
 export interface BotConfig {
   siteName: string;
+  /** Alamat Kebijakan Privasi (pemberitahuan di pesan pertama) */
+  privacyUrl: string;
   greeting: string;
   received: string;
   confirmed: string;

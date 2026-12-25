@@ -1085,6 +1085,8 @@ Hanya bila **bot booking WhatsApp** sudah dinyalakan pemilik (Pengaturan Situs �
 
 **Pelanggan minta bicara dengan staf.** Bot hanya mengirim tautan `wa.me` ke nomor WhatsApp cabang; percakapannya berlanjut di nomor cabang itu, bukan di halaman ini.
 
+**Nama dan kapster.** Nama di kartu diambil dari profil WhatsApp pelanggan (bisa nama panggilan, bukan nama asli). Kapster *Siapa saja* berarti pelanggan tidak memilih. **Batas:** satu nomor maksimal 3 permintaan *Menunggu*; permintaan berikutnya dijawab bot agar menunggu konfirmasi, jadi putuskan permintaan yang menumpuk.
+
 **Data pelanggan** (nama & nomor) dihapus otomatis setelah 90 hari (diatur *Simpan permintaan (hari)* di Pengaturan Situs). Permintaan yang penting dicatat dulu ke jadwal Anda sendiri.
 
 **Teks bot di CMS** (Pengaturan Situs → *Bot booking WhatsApp*): pesan sapaan, pesan permintaan diterima (berisi aturan toleransi keterlambatan), pesan konfirmasi, dan pesan penolakan. Kosongkan bila belum ada teks resmi dari klien; bot memakai kalimat bawaan singkat. Perubahan berlaku setelah website selesai dibangun (±3–5 menit). Harga, nama layanan, dan jam buka bot otomatis mengikuti **Daftar Harga**, **Barber**, dan **Cabang**; hari libur lewat **Pengumuman** berjenis *Tutup*.

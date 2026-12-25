@@ -31,11 +31,13 @@ const settle = async () => {
   await Promise.all(pending);
   pending = [];
 };
-const env = (config = FIXTURE as typeof FIXTURE | null): Env => ({ ...testEnv(config), DB: d.d1, WA_ACCESS_TOKEN: TOKEN, WA_APP_SECRET: SECRET, WA_VERIFY_TOKEN: VERIFY, WA_PHONE_NUMBER_ID: PHONE_ID });
+const env = (config = FIXTURE as typeof FIXTURE | null): Env => ({ ...testEnv(config), BOOKING_DB: d.d1, WA_GRAPH_VERSION: 'v26.0', WA_ACCESS_TOKEN: TOKEN, WA_APP_SECRET: SECRET, WA_VERIFY_TOKEN: VERIFY, WA_PHONE_NUMBER_ID: PHONE_ID });
 
+/** Nama profil WhatsApp pengirim di payload (contacts[].profile.name); '' = tanpa kontak */
+let profile = 'Budi Uji';
 const incoming = (wamid: string, message: Record<string, unknown>, phoneId = PHONE_ID) => ({
   object: 'whatsapp_business_account',
-  entry: [{ id: '1', changes: [{ field: 'messages', value: { messaging_product: 'whatsapp', metadata: { phone_number_id: phoneId }, messages: [{ id: wamid, from: CUSTOMER, timestamp: '1', ...message }] } }] }],
+  entry: [{ id: '1', changes: [{ field: 'messages', value: { messaging_product: 'whatsapp', metadata: { phone_number_id: phoneId }, ...(profile ? { contacts: [{ profile: { name: profile }, wa_id: CUSTOMER }] } : {}), messages: [{ id: wamid, from: CUSTOMER, timestamp: '1', ...message }] } }] }],
 });
 const text = (wamid: string, body: string) => incoming(wamid, { type: 'text', text: { body } });
 const pick = (wamid: string, id: string, kind: 'list_reply' | 'button_reply' = 'list_reply') => incoming(wamid, { type: 'interactive', interactive: { type: kind, [kind]: { id, title: 'x' } } });
@@ -48,13 +50,27 @@ async function post(body: unknown, e: Env = env(), over: { signature?: string | 
   return handleBot(new Request('https://situs-uji.example/api/wa-bot', { method: 'POST', headers, body: raw }), e, ctx, { now: over.now ?? NOW, fetcher });
 }
 const get = (query: string, e: Env = env()) => handleBot(new Request(`https://situs-uji.example/api/wa-bot?${query}`), e, ctx, { now: NOW, fetcher });
+let wamidSeq = 0;
+/** Satu pesan per langkah, ditunggu sampai selesai diproses (urutan pesan sama seperti pelanggan sungguhan) */
+async function say(body: unknown, e: Env = env()) {
+  const res = await post(body, e);
+  await settle();
+  return res;
+}
+/** Sapaan, pilihan-pilihan daftar, lalu tombol Kirim */
+async function converse(picks: string[], e: Env = env()) {
+  await say(text(`c.${wamidSeq++}`, 'halo'), e);
+  for (const id of picks) await say(pick(`c.${wamidSeq++}`, id), e);
+  await say(pick(`c.${wamidSeq++}`, 'ok', 'button_reply'), e);
+}
 const count = (table: string) => (d.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
 
 beforeEach(() => {
-  d = testD1();
+  d = testD1('migrations-booking');
   sent = [];
   pending = [];
   fail = false;
+  profile = 'Budi Uji';
   resetBotConfigCache();
 });
 
@@ -124,7 +140,7 @@ describe('POST: pemrosesan', () => {
     expect(pending).toHaveLength(1); // pemrosesan didaftarkan ke ctx.waitUntil, bukan ditunggu sebelum membalas
     await settle();
     expect(sent).toHaveLength(1);
-    expect(sent[0].url).toBe(`https://graph.facebook.com/v23.0/${PHONE_ID}/messages`);
+    expect(sent[0].url).toBe(`https://graph.facebook.com/v26.0/${PHONE_ID}/messages`);
     expect(sent[0].auth).toBe(`Bearer ${TOKEN}`);
     expect(sent[0].body).toMatchObject({ messaging_product: 'whatsapp', to: CUSTOMER, type: 'interactive' });
     expect(JSON.stringify(sent[0].body)).not.toContain(TOKEN);
@@ -149,15 +165,10 @@ describe('POST: pemrosesan', () => {
   });
 
   it('percakapan penuh lewat webhook → satu permintaan Menunggu di D1 + balasan diterima; nomor & nama tersimpan', async () => {
-    const steps = ['m:book', 'b:cabang-a', 'c:0', 's:0', 'k:any', 'd:2026-12-29', 't:0900-1030'];
-    let n = 1;
-    await post(text(`w.${n++}`, 'halo'));
-    for (const s of steps) await post(pick(`w.${n++}`, s));
-    await post(text(`w.${n++}`, 'Budi Uji'));
-    await post(pick(`w.${n}`, 'ok', 'button_reply'));
-    await settle();
+    await converse(['m:book', 'b:cabang-a', 'c:0', 's:0', 'd:2026-12-29', 't:0900-1030']);
     const rows = d.db.prepare('SELECT * FROM booking_requests').all() as Record<string, unknown>[];
     expect(rows).toHaveLength(1);
+    // nama dari profil WhatsApp (contacts[].profile.name), kapster = siapa saja, tanpa langkah nama/kapster
     expect(rows[0]).toMatchObject({ branch_slug: 'cabang-a', service: 'Layanan Uji 1', barber: '', day: '2026-12-29', time: '09.00–10.30', name: 'Budi Uji', wa_id: CUSTOMER, status: 'Menunggu', created_at: NOW });
     const final = sent[sent.length - 1].body as { text: { body: string } };
     expect(final.text.body).toContain('Permintaan booking kamu sudah kami terima');
@@ -207,6 +218,83 @@ describe('POST: pemrosesan', () => {
     spy.mockRestore();
     expect(logged).toContain('500');
     for (const secret of [TOKEN, SECRET, VERIFY, CUSTOMER]) expect(logged).not.toContain(secret);
+  });
+});
+
+describe('nama profil, batas per nomor, pemberitahuan privasi (lewat webhook)', () => {
+  const seedPending = (n: number, status = 'Menunggu') => {
+    for (let i = 0; i < n; i++) d.db.prepare("INSERT INTO booking_requests (branch_slug, branch_name, service, barber, day, time, name, wa_id, status, created_at) VALUES ('cabang-a','A','S','','2026-12-29','09.00','N',?,?,?)").run(CUSTOMER, status, NOW - 1000 - i);
+  };
+  const lastText = () => JSON.stringify(sent.at(-1)!.body);
+
+  it('nama profil WhatsApp dipakai & tampil di ringkasan, tanpa langkah nama; profil kosong → nama ditanya', async () => {
+    await say(text('p.1', 'halo'));
+    for (const [i, id] of ['m:book', 'b:cabang-a', 'c:0', 's:0', 'd:2026-12-29', 't:0900-1030'].entries()) await say(pick(`p.${i + 2}`, id));
+    expect(lastText()).toContain('Nama: Budi Uji');
+    expect(sent.at(-1)!.body.type).toBe('interactive');
+    // profil kosong: setelah jam, bot menanyakan nama (teks), lalu ringkasan
+    sent = [];
+    profile = '';
+    d.db.prepare('DELETE FROM bot_sessions').run();
+    await say(pick('q.1', 'm:book'));
+    for (const [i, id] of ['b:cabang-a', 'c:0', 's:0', 'd:2026-12-29', 't:0900-1030'].entries()) await say(pick(`q.${i + 2}`, id));
+    expect(sent.at(-1)!.body.type).toBe('text');
+    expect(lastText()).toContain('tulis nama kamu');
+    await say(text('q.9', 'Nama Ketik'));
+    expect(lastText()).toContain('Nama: Nama Ketik');
+  });
+
+  it('Ganti nama & Pilih kapster hanya bila diminta, lalu Kirim memakai pilihan itu', async () => {
+    await say(text('g.1', 'halo'));
+    for (const [i, id] of ['m:book', 'b:cabang-a', 'c:0', 's:0', 'd:2026-12-29', 't:0900-1030', 'edit', 'e:name'].entries()) await say(pick(`g.${i + 2}`, id, id === 'edit' ? 'button_reply' : 'list_reply'));
+    await say(text('g.20', 'Nama Pilihan'));
+    await say(pick('g.21', 'edit', 'button_reply'));
+    await say(pick('g.22', 'e:barber'));
+    await say(pick('g.23', 'k:0'));
+    await say(pick('g.24', 'ok', 'button_reply'));
+    expect(d.db.prepare('SELECT name, barber FROM booking_requests').get()).toMatchObject({ name: 'Nama Pilihan', barber: 'Kapster Satu' });
+  });
+
+  it('batas 3 Menunggu per nomor: booking ke-4 dibalas sopan, tidak ada permintaan baru; yang sudah diputuskan tidak dihitung', async () => {
+    seedPending(3);
+    await say(text('l.1', 'halo'));
+    sent = [];
+    await say(pick('l.2', 'm:book'));
+    // pesan sopan + tautan staf + menu; tidak masuk ke pilihan cabang
+    expect(JSON.stringify(sent.map((m) => m.body))).toContain('menunggu konfirmasi staf');
+    expect(JSON.stringify(sent.map((m) => m.body))).not.toContain('Mau booking di cabang mana?');
+    expect(count('booking_requests')).toBe(3);
+    // 2 Menunggu + 5 Dikonfirmasi: masih boleh booking
+    d.db.prepare('DELETE FROM booking_requests').run();
+    seedPending(2);
+    seedPending(5, 'Dikonfirmasi');
+    sent = [];
+    await say(pick('l.3', 'm:book'));
+    expect(lastText()).toContain('Mau booking di cabang mana?');
+  });
+
+  it('pemberitahuan privasi hanya di pesan pertama pelanggan baru (satu pesan, bukan tambahan), memuat tautan Kebijakan Privasi', async () => {
+    await say(text('v.1', 'halo'));
+    expect(sent).toHaveLength(1);
+    expect(lastText()).toContain('Nama dan nomor WhatsApp kamu dipakai untuk memproses booking');
+    expect(lastText()).toContain('https://situs-uji.example/kebijakan-privasi/');
+    sent = [];
+    await say(text('v.2', 'halo lagi'));
+    expect(lastText()).not.toContain('Kebijakan Privasi');
+    // sesi kedaluwarsa tetapi nomor sudah pernah tercatat: tanpa pemberitahuan ulang
+    sent = [];
+    const res = await post(text('v.3', 'halo'), env(), { now: NOW + 3 * SESSION_TTL_MS });
+    expect(res.status).toBe(200);
+    await settle();
+    expect(lastText()).toContain('Halo dari Studio Uji!');
+    expect(lastText()).not.toContain('Kebijakan Privasi');
+  });
+
+  it('versi Graph API dari WA_GRAPH_VERSION (kosong → bawaan kode v26.0) dan basis alamat dari WA_API_BASE', async () => {
+    await say(text('x.1', 'halo'), { ...env(), WA_GRAPH_VERSION: 'v99.1' });
+    expect(sent.at(-1)!.url).toBe(`https://graph.facebook.com/v99.1/${PHONE_ID}/messages`);
+    await say(text('x.2', 'halo'), { ...env(), WA_GRAPH_VERSION: '', WA_API_BASE: 'http://127.0.0.1:9' });
+    expect(sent.at(-1)!.url).toBe(`http://127.0.0.1:9/v26.0/${PHONE_ID}/messages`);
   });
 });
 
@@ -263,14 +351,7 @@ describe('retensi data pribadi', () => {
   it('penghapusan saat tulis: permintaan baru menghapus yang lewat retensi (retensiHari dari konfigurasi)', async () => {
     seedRequest(NOW - 40 * DAY, '628000000001');
     const cfg = { ...FIXTURE, retentionDays: 30 };
-    const steps = ['m:book', 'b:cabang-a', 'c:0', 's:0', 'k:any', 'd:2026-12-29', 't:0900-1030'];
-    let n = 1;
-    const e = env(cfg);
-    await post(text(`w.${n++}`, 'halo'), e);
-    for (const s of steps) await post(pick(`w.${n++}`, s), e);
-    await post(text(`w.${n++}`, 'Budi'), e);
-    await post(pick(`w.${n}`, 'ok', 'button_reply'), e);
-    await settle();
+    await converse(['m:book', 'b:cabang-a', 'c:0', 's:0', 'd:2026-12-29', 't:0900-1030'], env(cfg));
     expect((d.db.prepare('SELECT wa_id FROM booking_requests').all() as { wa_id: string }[]).map((r) => r.wa_id)).toEqual([CUSTOMER]);
   });
 });

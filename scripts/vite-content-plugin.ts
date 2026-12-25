@@ -954,6 +954,7 @@ export function bookingBotConfig(bundle: ContentBundle): BotConfig | null {
   const rank = (category: string) => PRICE_CATEGORIES.indexOf(category as (typeof PRICE_CATEGORIES)[number]);
   return {
     siteName: bundle.settings.siteName,
+    privacyUrl: `${bundle.settings.siteUrl}${PRIVACY_PATH}`,
     greeting: bundle.settings.bookingBot.greetingMessage ?? '',
     received: bot.receivedMessage ?? '',
     confirmed: bot.confirmedMessage ?? '',

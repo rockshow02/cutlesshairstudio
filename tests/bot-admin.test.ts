@@ -39,7 +39,7 @@ const fetcher = async (_url: string, init: RequestInit) => {
   sent.push({ to: b.to, text: b.text.body });
   return new Response('{}');
 };
-const env = (over: Partial<Env> = {}): Env => ({ ...testEnv(FIXTURE), DB: d.d1, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, WA_ACCESS_TOKEN: TOKEN, WA_PHONE_NUMBER_ID: '1', ...over });
+const env = (over: Partial<Env> = {}): Env => ({ ...testEnv(FIXTURE), BOOKING_DB: d.d1, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD, WA_ACCESS_TOKEN: TOKEN, WA_PHONE_NUMBER_ID: '1', ...over });
 
 const request = async (path: string, init: RequestInit & { token?: string | null; origin?: string | null } = {}, e = env()) => {
   const token = init.token === undefined ? await jwt() : init.token;
@@ -60,7 +60,7 @@ const seed = async (over: { slug?: string; name?: string; inbound?: number | nul
 const status = (id: number) => d.db.prepare('SELECT status, decided_by FROM booking_requests WHERE id = ?').get(id) as { status: string; decided_by: string | null };
 
 beforeEach(() => {
-  d = testD1();
+  d = testD1('migrations-booking');
   sent = [];
   resetAccessCache();
   resetBotConfigCache();
@@ -196,7 +196,7 @@ describe('/booking/aksi: Konfirmasi & Tolak + jendela 24 jam', () => {
 describe('toggle mati: Worker meneruskan /booking* ke aset (301 ke beranda) dan 404 untuk konfigurasi', () => {
   const ctx = { waitUntil: () => {} };
   it('tanpa booking-bot.json → /booking/ & /booking diteruskan ke ASSETS (public/_redirects: 301 ke beranda)', async () => {
-    const off = { ...testEnv(null), DB: d.d1, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD };
+    const off = { ...testEnv(null), BOOKING_DB: d.d1, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUD };
     for (const path of ['/booking/', '/booking', '/booking/aksi']) {
       const res = await worker.fetch(new Request(`${ORIGIN}${path}`), off, ctx);
       expect(res.status).toBe(301);

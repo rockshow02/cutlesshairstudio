@@ -1,4 +1,5 @@
 import {
+  MAX_PENDING_PER_NUMBER,
   NAME_MAX,
   WA_LIMITS,
   clip,
@@ -27,7 +28,7 @@ export type Out =
   | { type: 'buttons'; body: string; buttons: { id: string; title: string }[] }
   | { type: 'list'; body: string; button: string; rows: { id: string; title: string; description?: string }[] };
 
-export type Step = 'menu' | 'branch' | 'category' | 'service' | 'barber' | 'day' | 'time' | 'name' | 'confirm';
+export type Step = 'menu' | 'branch' | 'category' | 'service' | 'barber' | 'day' | 'time' | 'name' | 'confirm' | 'edit';
 
 export interface Draft {
   branch?: string;
@@ -38,6 +39,8 @@ export interface Draft {
   date?: string;
   time?: string;
   name?: string;
+  /** true = sedang mengubah dari ringkasan (kapster/nama): setelah dipilih kembali ke ringkasan */
+  edit?: boolean;
 }
 
 export interface Session {
@@ -48,6 +51,16 @@ export interface Session {
 }
 
 export type Input = { kind: 'text'; text: string } | { kind: 'id'; id: string };
+
+/** Keadaan di luar sesi yang dimuat webhook per pesan */
+export interface Context {
+  /** Nama profil WhatsApp pengirim (contacts[].profile.name); kosong = tanyakan nama */
+  profileName?: string;
+  /** Belum pernah ada sesi untuk nomor ini: sapaan memuat pemberitahuan privasi */
+  firstContact?: boolean;
+  /** Jumlah permintaan berstatus Menunggu milik nomor ini */
+  pending?: number;
+}
 
 export interface BookingInput {
   branchSlug: string;
@@ -98,8 +111,17 @@ const waLink = (number: string) => `https://wa.me/${number}`;
 
 /* ---------- Menu & info ---------- */
 
-export function menu(cfg: BotConfig, greeting: boolean): Out {
-  const opening = greeting ? cfg.greeting || `Halo! Selamat datang di ${cfg.siteName} 👋` : 'Mau bantu apa lagi? Pilih dari menu ya 👇';
+/**
+ * Pemberitahuan privasi pada pesan pertama ke pelanggan baru.
+ * MENUNGGU PERSETUJUAN PEMILIK: teks ini usulan (docs/bot-booking.md); jangan dianggap final sebelum disetujui.
+ */
+export const privacyNotice = (cfg: BotConfig) =>
+  `Nama dan nomor WhatsApp kamu dipakai untuk memproses booking dan dihapus otomatis setelah ${cfg.retentionDays} hari. Kebijakan Privasi: ${cfg.privacyUrl}`;
+
+export function menu(cfg: BotConfig, greeting: boolean, notice = false): Out {
+  const opening = greeting
+    ? `${cfg.greeting || `Halo! Selamat datang di ${cfg.siteName} 👋`}${notice ? `\n\n${privacyNotice(cfg)}` : ''}`
+    : 'Mau bantu apa lagi? Pilih dari menu ya 👇';
   return list(opening, 'Buka menu', [row('m:book', 'Booking'), row('m:price', 'Harga & layanan'), row('m:loc', 'Lokasi & jam buka'), row('m:staff', 'Bicara dengan staf')]);
 }
 
@@ -200,9 +222,11 @@ function askTime(cfg: BotConfig, branch: BotBranch, date: string, now: number): 
   return list(body, 'Pilih jam', blocks.map((t) => row(`t:${t.id}`, t.title)));
 }
 
-const askName = (): Out => text('Terakhir, tulis nama kamu ya (nama untuk booking).');
+const askName = (change: boolean): Out => text(change ? 'Tulis nama yang mau dipakai untuk booking ya.' : 'Terakhir, tulis nama kamu ya (nama untuk booking).');
 
-function summary(cfg: BotConfig, d: Required<Draft>): string {
+type Full = Required<Omit<Draft, 'edit' | 'category'>>;
+
+function summary(cfg: BotConfig, d: Full): string {
   const branch = branchOf(cfg, d.branch)!;
   const service = cfg.services.find((s) => s.name === d.service);
   return [
@@ -218,16 +242,36 @@ function summary(cfg: BotConfig, d: Required<Draft>): string {
   ].join('\n');
 }
 
-const askConfirm = (cfg: BotConfig, d: Required<Draft>): Out =>
+const askConfirm = (cfg: BotConfig, d: Full): Out =>
   buttons(summary(cfg, d), [
     { id: 'ok', title: 'Kirim' },
-    { id: 'again', title: 'Ulangi' },
+    { id: 'edit', title: 'Ubah' },
     { id: 'cancel', title: 'Batal' },
   ]);
 
+/** Ubah dari ringkasan: nama & kapster hanya ditanya bila diminta */
+const askEdit = (cfg: BotConfig, branch: string): Out =>
+  list('Mau ubah apa?', 'Pilih', [
+    row('e:name', 'Ganti nama'),
+    ...(barbersAt(cfg, branch).length ? [row('e:barber', 'Pilih kapster')] : []),
+    row('again', 'Ulangi dari awal'),
+    row('e:back', 'Kembali'),
+  ]);
+
+/** Nama profil WhatsApp dibersihkan: spasi dirapikan, karakter kontrol dibuang; terlalu pendek/panjang = tidak dipakai */
+export function cleanName(raw: string | undefined): string {
+  const name = (raw ?? '').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/\s+/g, ' ').trim();
+  return name.length >= 2 && name.length <= NAME_MAX ? name : '';
+}
+
+const limitReached = (cfg: BotConfig): Out[] => [
+  text(`Kamu masih punya ${MAX_PENDING_PER_NUMBER} permintaan booking yang menunggu konfirmasi staf. Mohon tunggu konfirmasi staf dulu ya 🙏 Kalau ada yang mendesak, hubungi staf di nomor cabang.`),
+  staffInfo(cfg),
+];
+
 /* ---------- Pilihan id → langkah berikutnya ---------- */
 
-/** Tampilkan pertanyaan untuk `step` dari isi sesi; langkah tanpa pilihan (satu cabang, tanpa kapster) dilewati */
+/** Tampilkan pertanyaan untuk `step` dari isi sesi; langkah tanpa pilihan (satu cabang) dilewati */
 function enter(cfg: BotConfig, session: Session, now: number, prefix: Out[] = []): Result {
   const { draft } = session;
   const fail = (msg: string): Result => ({ session: EMPTY, out: [...prefix, text(msg), staffInfo(cfg), menu(cfg, false)] });
@@ -235,7 +279,7 @@ function enter(cfg: BotConfig, session: Session, now: number, prefix: Out[] = []
     case 'branch': {
       const branches = activeBranches(cfg);
       if (!branches.length) return fail('Maaf, belum ada cabang yang bisa dibooking lewat chat.');
-      if (branches.length === 1) return enter(cfg, { step: 'service', draft: { branch: branches[0].slug }, page: 0 }, now, [...prefix, text(`Cabang: ${branches[0].name}`)]);
+      if (branches.length === 1) return enter(cfg, { step: 'service', draft: { branch: branches[0].slug, ...(draft.name ? { name: draft.name } : {}) }, page: 0 }, now, prefix);
       return { session, out: [...prefix, askBranch(cfg)] };
     }
     case 'service': {
@@ -247,10 +291,8 @@ function enter(cfg: BotConfig, session: Session, now: number, prefix: Out[] = []
     }
     case 'category':
       return { session, out: [...prefix, askCategory(servicesAt(cfg, draft.branch!))] };
-    case 'barber': {
-      if (!barbersAt(cfg, draft.branch!).length) return enter(cfg, { step: 'day', draft: { ...draft, barber: '' }, page: 0 }, now, prefix);
+    case 'barber':
       return { session, out: [...prefix, askBarber(cfg, draft.branch!, session.page)] };
-    }
     case 'day': {
       const q = askDay(cfg, branchOf(cfg, draft.branch)!, now);
       if (!q) return fail('Maaf, tidak ada hari buka dalam seminggu ke depan.');
@@ -259,21 +301,30 @@ function enter(cfg: BotConfig, session: Session, now: number, prefix: Out[] = []
     case 'time':
       return { session, out: [...prefix, askTime(cfg, branchOf(cfg, draft.branch)!, draft.date!, now)] };
     case 'name':
-      return { session, out: [...prefix, askName()] };
+      return { session, out: [...prefix, askName(Boolean(draft.edit))] };
     case 'confirm':
-      return { session, out: [...prefix, askConfirm(cfg, draft as Required<Draft>)] };
+      return { session, out: [...prefix, askConfirm(cfg, draft as Full)] };
+    case 'edit':
+      return { session, out: [...prefix, askEdit(cfg, draft.branch!)] };
     default:
       return { session: EMPTY, out: [...prefix, menu(cfg, false)] };
   }
 }
 
-const startBooking = (cfg: BotConfig, now: number, prefix: Out[] = []) => enter(cfg, { step: 'branch', draft: {}, page: 0 }, now, prefix);
+/** Mulai booking; nama profil (bila ada) disimpan lebih dulu agar tidak perlu bertanya nama */
+function startBooking(cfg: BotConfig, now: number, ctx: Context): Result {
+  if ((ctx.pending ?? 0) >= MAX_PENDING_PER_NUMBER) return { session: EMPTY, out: [...limitReached(cfg), menu(cfg, false)] };
+  const name = cleanName(ctx.profileName);
+  return enter(cfg, { step: 'branch', draft: name ? { name } : {}, page: 0 }, now);
+}
 
 /**
  * Satu langkah percakapan. `session` null = sesi baru / kedaluwarsa (mulai dengan sapaan + menu).
+ * Alur standar: menu → cabang → (kategori) → layanan → hari → jam → ringkasan. Nama diambil dari profil WhatsApp dan
+ * kapster = "Siapa saja"; keduanya hanya ditanya bila pelanggan menekan Ubah (atau nama profil kosong).
  * Kata staf/admin atau tombol "Bicara dengan staf" kapan saja → tautan WhatsApp cabang; sesi tidak berubah.
  */
-export function handle(session: Session | null, input: Input, cfg: BotConfig, now: number): Result {
+export function handle(session: Session | null, input: Input, cfg: BotConfig, now: number, ctx: Context = {}): Result {
   const fresh = session === null;
   const s = session ?? EMPTY;
 
@@ -283,23 +334,29 @@ export function handle(session: Session | null, input: Input, cfg: BotConfig, no
   if (input.kind === 'text' && s.step === 'name' && /^(staf|staff|admin)$/i.test(input.text.trim())) return { session: s, out: [staffInfo(cfg)] };
 
   if (input.kind === 'id' && input.id === 'cancel') return { session: EMPTY, out: [text('Oke, dibatalkan.'), menu(cfg, false)] };
-  if (input.kind === 'id' && input.id === 'again' && s.step === 'confirm') return startBooking(cfg, now);
+  if (input.kind === 'id' && input.id === 'again' && (s.step === 'confirm' || s.step === 'edit')) return startBooking(cfg, now, ctx);
 
   const id = input.kind === 'id' ? input.id : '';
   const reprompt = (): Result => enter(cfg, s, now, [text(input.kind === 'text' ? chooseHint : 'Pilihan itu sudah tidak berlaku. Pilih lagi ya 🙏')]);
+  /** Ke ringkasan bila nama sudah ada (profil/ketikan), selain itu tanya nama dulu */
+  const toSummary = (draft: Draft): Result => {
+    const name = draft.name || cleanName(ctx.profileName);
+    const base = { ...draft, barber: draft.barber ?? '' };
+    return name ? enter(cfg, { step: 'confirm', draft: { ...base, name, edit: false }, page: 0 }, now) : enter(cfg, { step: 'name', draft: base, page: 0 }, now);
+  };
 
   switch (s.step) {
     case 'menu': {
-      if (id === 'm:book') return startBooking(cfg, now);
+      if (id === 'm:book') return startBooking(cfg, now, ctx);
       if (id === 'm:price') return { session: EMPTY, out: [...priceInfo(cfg), menu(cfg, false)] };
       if (id === 'm:loc') return { session: EMPTY, out: [...locationInfo(cfg), menu(cfg, false)] };
-      if (fresh) return { session: EMPTY, out: [menu(cfg, true)] };
+      if (fresh) return { session: EMPTY, out: [menu(cfg, true, Boolean(ctx.firstContact))] };
       return { session: EMPTY, out: [text('Maaf, aku belum paham maksudmu. Pilih dari menu ya 👇'), menu(cfg, false)] };
     }
     case 'branch': {
       const branch = id.startsWith('b:') ? branchOf(cfg, id.slice(2)) : undefined;
       if (!branch) return reprompt();
-      return enter(cfg, { step: 'service', draft: { branch: branch.slug }, page: 0 }, now);
+      return enter(cfg, { step: 'service', draft: { branch: branch.slug, ...(s.draft.name ? { name: s.draft.name } : {}) }, page: 0 }, now);
     }
     case 'category': {
       const items = servicesAt(cfg, s.draft.branch!);
@@ -313,14 +370,15 @@ export function handle(session: Session | null, input: Input, cfg: BotConfig, no
       const pool = s.draft.category ? items.filter((x) => x.category === s.draft.category) : items;
       const chosen = id.startsWith('s:') ? pool[Number(id.slice(2))] : undefined;
       if (!chosen) return reprompt();
-      return enter(cfg, { step: 'barber', draft: { ...s.draft, service: chosen.name }, page: 0 }, now);
+      // Kapster tidak ditanya: "Siapa saja" (dapat diganti dari ringkasan)
+      return enter(cfg, { step: 'day', draft: { ...s.draft, service: chosen.name, barber: '' }, page: 0 }, now);
     }
     case 'barber': {
       if (id === MORE) return enter(cfg, { ...s, page: s.page + 1 }, now);
       const barbers = barbersAt(cfg, s.draft.branch!);
       const chosen = id === 'k:any' ? { name: '' } : id.startsWith('k:') ? barbers[Number(id.slice(2))] : undefined;
       if (!chosen) return reprompt();
-      return enter(cfg, { step: 'day', draft: { ...s.draft, barber: chosen.name }, page: 0 }, now);
+      return enter(cfg, { step: 'confirm', draft: { ...s.draft, barber: chosen.name, edit: false }, page: 0 }, now);
     }
     case 'day': {
       const date = id.startsWith('d:') ? id.slice(2) : '';
@@ -335,16 +393,24 @@ export function handle(session: Session | null, input: Input, cfg: BotConfig, no
       const blocks = timeBlocks(hoursOn(branch, date) ?? { open: '', close: '' }, date === today.date ? today.minutes : -1);
       const block = id.startsWith('t:') ? blocks.find((b) => b.id === id.slice(2)) : undefined;
       if (!block) return reprompt();
-      return enter(cfg, { step: 'name', draft: { ...s.draft, time: block.title }, page: 0 }, now);
+      return toSummary({ ...s.draft, time: block.title });
     }
     case 'name': {
       const name = input.kind === 'text' ? input.text.replace(/\s+/g, ' ').trim() : '';
       if (name.length < 2 || name.length > NAME_MAX) return enter(cfg, s, now, [text(`Namanya ditulis 2–${NAME_MAX} huruf ya.`)]);
-      return enter(cfg, { step: 'confirm', draft: { ...s.draft, name }, page: 0 }, now);
+      return enter(cfg, { step: 'confirm', draft: { ...s.draft, name, edit: false }, page: 0 }, now);
+    }
+    case 'edit': {
+      if (id === 'e:back') return enter(cfg, { step: 'confirm', draft: s.draft, page: 0 }, now);
+      if (id === 'e:name') return enter(cfg, { step: 'name', draft: { ...s.draft, edit: true }, page: 0 }, now);
+      if (id === 'e:barber' && barbersAt(cfg, s.draft.branch!).length) return enter(cfg, { step: 'barber', draft: { ...s.draft, edit: true }, page: 0 }, now);
+      return reprompt();
     }
     case 'confirm': {
+      if (id === 'edit') return enter(cfg, { step: 'edit', draft: s.draft, page: 0 }, now);
       if (id !== 'ok') return reprompt();
-      const d = s.draft as Required<Draft>;
+      if ((ctx.pending ?? 0) >= MAX_PENDING_PER_NUMBER) return { session: EMPTY, out: limitReached(cfg) };
+      const d = s.draft as Full;
       const branch = branchOf(cfg, d.branch);
       if (!branch) return { session: EMPTY, out: [text('Maaf, cabang itu sudah tidak tersedia. Mulai lagi dari menu ya.'), menu(cfg, false)] };
       return {

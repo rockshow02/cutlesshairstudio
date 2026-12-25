@@ -27,8 +27,8 @@ import { handleWaClick } from './waClicks';
 export async function runScheduled(env: Env, now = Date.now()): Promise<void> {
   // Retensi data pribadi bot booking (hanya bila bot aktif)
   try {
-    const bot = env.DB ? await loadBotConfig(env, now) : null;
-    if (bot && env.DB) await purgeExpired(env.DB, bot.retentionDays, now);
+    const bot = env.BOOKING_DB ? await loadBotConfig(env, now) : null;
+    if (bot && env.BOOKING_DB) await purgeExpired(env.BOOKING_DB, bot.retentionDays, now);
   } catch {
     console.error('bot: penghapusan retensi gagal');
   }

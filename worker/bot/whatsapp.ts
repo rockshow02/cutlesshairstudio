@@ -6,7 +6,9 @@ import type { Out } from './flow';
  * Pengirim pesan WhatsApp Cloud API (POST /{phone-number-id}/messages). Token & ID nomor hanya dari env Worker.
  * `fetcher` bisa diganti di tes (tanpa memanggil Meta); WA_API_BASE hanya untuk Worker uji e2e (--var), tidak ada di wrangler.jsonc.
  */
-export const DEFAULT_API_BASE = 'https://graph.facebook.com/v23.0';
+export const DEFAULT_API_BASE = 'https://graph.facebook.com';
+/** Dipakai bila WA_GRAPH_VERSION kosong (wrangler.jsonc vars selalu mengisinya) */
+export const DEFAULT_GRAPH_VERSION = 'v26.0';
 
 export function payload(to: string, out: Out): Record<string, unknown> {
   const base = { messaging_product: 'whatsapp', recipient_type: 'individual', to };
@@ -42,7 +44,7 @@ export async function sendOut(env: Env, to: string, out: Out, options: SendOptio
   if (!env.WA_ACCESS_TOKEN || !env.WA_PHONE_NUMBER_ID) return false;
   const fetcher = options.fetcher ?? ((url, init) => fetch(url, init));
   try {
-    const res = await fetcher(`${env.WA_API_BASE || DEFAULT_API_BASE}/${env.WA_PHONE_NUMBER_ID}/messages`, {
+    const res = await fetcher(`${env.WA_API_BASE || DEFAULT_API_BASE}/${env.WA_GRAPH_VERSION || DEFAULT_GRAPH_VERSION}/${env.WA_PHONE_NUMBER_ID}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.WA_ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload(to, out)),

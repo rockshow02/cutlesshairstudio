@@ -83,8 +83,10 @@ test.describe('bot booking', () => {
   const mine = (wa: string) => outbox.filter((m) => m.to === wa);
   let counter = 0;
 
-  const webhook = (body: unknown) => JSON.stringify({ object: 'whatsapp_business_account', entry: [{ id: '1', changes: [{ field: 'messages', value: { messaging_product: 'whatsapp', metadata: { phone_number_id: PHONE_ID }, ...(body as object) } }] }] });
-  const inbound = (wa: string, message: Record<string, unknown>) => webhook({ messages: [{ id: `wamid.e2e.${Date.now()}.${counter++}`, from: wa, timestamp: '1', ...message }] });
+  /** Nama profil WhatsApp pengirim di payload (contacts[].profile.name) */
+  let profile = '';
+  const webhook = (wa: string, body: unknown) => JSON.stringify({ object: 'whatsapp_business_account', entry: [{ id: '1', changes: [{ field: 'messages', value: { messaging_product: 'whatsapp', metadata: { phone_number_id: PHONE_ID }, ...(profile ? { contacts: [{ profile: { name: profile }, wa_id: wa }] } : {}), ...(body as object) } }] }] });
+  const inbound = (wa: string, message: Record<string, unknown>) => webhook(wa, { messages: [{ id: `wamid.e2e.${Date.now()}.${counter++}`, from: wa, timestamp: '1', ...message }] });
 
   async function send(request: import('@playwright/test').APIRequestContext, raw: string, at?: number) {
     return request.post('/api/wa-bot', { data: raw, headers: { 'Content-Type': 'application/json', 'X-Hub-Signature-256': await signMeta(raw, APP_SECRET), ...(at ? { [E2E_NOW_HEADER]: String(at) } : {}) } });
@@ -102,22 +104,21 @@ test.describe('bot booking', () => {
     return mine(wa).at(-1)!;
   }
 
-  /** Percakapan penuh sampai tombol Kirim ditekan; pilih baris pertama di tiap daftar */
+  /** Percakapan standar: baris pertama tiap daftar; nama dari profil WhatsApp, kapster "Siapa saja"; sampai Kirim */
   async function book(request: import('@playwright/test').APIRequestContext, wa: string, name: string, at?: number) {
+    profile = name;
     await say(request, wa, { text: 'halo' }, at);
     let m = await say(request, wa, { id: 'm:book' }, at);
-    for (let guard = 0; guard < 12 && m.type === 'list'; guard++) {
-      const next = m.rows![0].id;
-      if (m.text?.startsWith('Pilih jam')) {
-        await say(request, wa, { id: next }, at, 'text'); // minta nama
-        break;
-      }
-      m = await say(request, wa, { id: next }, at);
-    }
-    const summary = await say(request, wa, { text: name }, at); // ringkasan + tombol
-    expect(summary.type).toBe('button');
-    expect(summary.buttons!.map((b) => b.title)).toEqual(['Kirim', 'Ulangi', 'Batal']);
-    expect(summary.text).toContain(name);
+    let steps = 0;
+    while (m.type === 'list' && steps++ < 12) m = await say(request, wa, { id: m.rows![0].id }, at); // cabang → (kategori) → layanan → hari → jam
+    // ringkasan: tombol Kirim / Ubah / Batal, nama profil, kapster siapa saja
+    expect(m.type).toBe('button');
+    expect(m.buttons!.map((b) => b.title)).toEqual(['Kirim', 'Ubah', 'Batal']);
+    expect(m.text).toContain(`Nama: ${name}`);
+    expect(m.text).toContain('Kapster: Siapa saja');
+    return sendOk(request, wa, at);
+  }
+  async function sendOk(request: import('@playwright/test').APIRequestContext, wa: string, at?: number) {
     const done = await say(request, wa, { raw: inbound(wa, { type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: 'ok', title: 'Kirim' } } }) }, at, 'text');
     expect(done.text).toContain('Permintaan booking kamu sudah kami terima');
     expect(done.text).toContain('Catatan uji: toleransi keterlambatan berlaku.');
@@ -145,9 +146,14 @@ test.describe('bot booking', () => {
 
   test('percakapan penuh → permintaan di /booking/ → Konfirmasi mengirim balasan; sapaan CMS; idempotensi', async ({ request, page }, testInfo) => {
     const { wa, name } = unique(testInfo.project.name, '1');
+    profile = name;
     const greeting = await say(request, wa, { text: 'halo' });
     expect(greeting.text).toContain('Halo dari bot uji!');
+    // pelanggan baru: pemberitahuan privasi di pesan yang sama (menunggu persetujuan pemilik)
+    expect(greeting.text).toContain('Nama dan nomor WhatsApp kamu dipakai untuk memproses booking');
+    expect(greeting.text).toContain('/kebijakan-privasi/');
     expect(greeting.rows!.map((r) => r.title)).toEqual(['Booking', 'Harga & layanan', 'Lokasi & jam buka', 'Bicara dengan staf']);
+    // pelanggan yang sama sudah menyapa di atas: lanjut booking tanpa pemberitahuan ulang
     await book(request, wa, name);
 
     // kiriman ulang pesan yang sama tidak menggandakan permintaan
@@ -179,6 +185,65 @@ test.describe('bot booking', () => {
     expect(mine(wa).at(-1)!.text).toContain('Sampai jumpa (uji).');
     // tidak bisa diputuskan dua kali
     await expect(page.locator('[data-request]', { hasText: name }).getByRole('button')).toHaveCount(0);
+  });
+
+  test('Ubah → Ganti nama & Pilih kapster hanya bila diminta; nama profil kosong → nama ditanya sekali', async ({ request, page }, testInfo) => {
+    const { wa, name } = unique(testInfo.project.name, '4');
+    profile = name;
+    await say(request, wa, { text: 'halo' });
+    let m = await say(request, wa, { id: 'm:book' });
+    let steps = 0;
+    while (m.type === 'list' && steps++ < 12) m = await say(request, wa, { id: m.rows![0].id });
+    expect(m.type).toBe('button');
+    const press = (id: string, kind: 'button_reply' | 'list_reply') =>
+      say(request, wa, { raw: inbound(wa, { type: 'interactive', interactive: { type: kind, [kind]: { id, title: 'x' } } }) }, undefined, 'interactive');
+    const edit = await press('edit', 'button_reply');
+    expect(edit.rows!.map((r) => r.title)).toEqual(expect.arrayContaining(['Ganti nama', 'Ulangi dari awal', 'Kembali']));
+    const ask = await say(request, wa, { raw: inbound(wa, { type: 'interactive', interactive: { type: 'list_reply', list_reply: { id: 'e:name', title: 'x' } } }) }, undefined, 'text');
+    expect(ask.text).toContain('Tulis nama');
+    const newName = `${name} Baru`;
+    m = await say(request, wa, { text: newName });
+    expect(m.text).toContain(`Nama: ${newName}`);
+    if (edit.rows!.some((r) => r.title === 'Pilih kapster')) {
+      await press('edit', 'button_reply');
+      const barbers = await press('e:barber', 'list_reply');
+      expect(barbers.rows!.at(-1)!.title).toBe('Siapa saja');
+      m = await press(barbers.rows![0].id, 'list_reply');
+      expect(m.text).not.toContain('Kapster: Siapa saja');
+    }
+    await sendOk(request, wa);
+    await page.setExtraHTTPHeaders({ 'Cf-Access-Jwt-Assertion': await accessJwt() });
+    await page.goto('/booking/');
+    await expect(page.locator('[data-request]', { hasText: newName })).toHaveCount(1);
+  });
+
+  test('profil WhatsApp tanpa nama: bot menanyakan nama sekali setelah jam, lalu ringkasan', async ({ request }, testInfo) => {
+    const { wa } = unique(testInfo.project.name, '5');
+    profile = '';
+    await say(request, wa, { text: 'halo' });
+    let m = await say(request, wa, { id: 'm:book' });
+    let steps = 0;
+    while (m.type === 'list' && steps++ < 12) m = await say(request, wa, { id: m.rows![0].id }, undefined, m.text?.startsWith('Pilih jam') ? 'text' : 'interactive');
+    // setelah memilih jam, tanpa nama profil bot meminta nama (teks)
+    expect(m.type).toBe('text');
+    expect(m.text).toContain('tulis nama kamu');
+    const summary = await say(request, wa, { text: 'Nama Ketik Uji' });
+    expect(summary.text).toContain('Nama: Nama Ketik Uji');
+  });
+
+  test('batas 3 permintaan Menunggu per nomor: permintaan ke-4 dibalas sopan dan tidak masuk daftar', async ({ request, page }, testInfo) => {
+    const { wa, name } = unique(testInfo.project.name, '6');
+    for (let i = 0; i < 3; i++) await book(request, wa, `${name}-${i}`);
+    profile = name;
+    const before = mine(wa).length;
+    const res = await send(request, inbound(wa, { type: 'interactive', interactive: { type: 'list_reply', list_reply: { id: 'm:book', title: 'x' } } }));
+    expect(res.status()).toBe(200);
+    await expect.poll(() => mine(wa).length).toBeGreaterThan(before);
+    await expect.poll(() => mine(wa).slice(before).some((m) => m.text?.includes('menunggu konfirmasi staf'))).toBe(true);
+    expect(mine(wa).slice(before).some((m) => m.text?.includes('Mau booking di cabang mana?'))).toBe(false);
+    await page.setExtraHTTPHeaders({ 'Cf-Access-Jwt-Assertion': await accessJwt() });
+    await page.goto('/booking/');
+    await expect(page.locator('[data-request]', { hasText: wa })).toHaveCount(3);
   });
 
   test('pesan terakhir pelanggan > 24 jam: status berubah, tidak ada pesan terkirim, peringatan jelas', async ({ request, page }, testInfo) => {

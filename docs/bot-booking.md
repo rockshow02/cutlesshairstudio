@@ -1,8 +1,8 @@
 # Bot booking WhatsApp, tahap 1 (Owner)
 
-Bot menu di **nomor WhatsApp khusus bot**: pelanggan memilih cabang, layanan, kapster, hari, dan jam lewat tombol dan daftar. Hasilnya **permintaan** yang muncul di halaman admin `/booking/`; staf yang memutuskan Konfirmasi atau Tolak.
+Bot menu di **nomor WhatsApp khusus bot**: pelanggan memilih cabang, layanan, hari, dan jam lewat tombol dan daftar. Nama diambil dari profil WhatsApp pelanggan dan kapster default "Siapa saja"; keduanya hanya ditanya bila pelanggan menekan **Ubah** di ringkasan. Hasilnya **permintaan** yang muncul di halaman admin `/booking/`; staf yang memutuskan Konfirmasi atau Tolak.
 
-- **Tanpa AI** dan tanpa layanan berbayar selain tier gratis Cloudflare (Worker + D1). Lihat catatan biaya Meta di bawah.
+- **Tanpa AI** dan tanpa layanan berbayar selain tier gratis Cloudflare (Worker + D1). Lihat bagian **Biaya Meta** di bawah.
 - Bot **tidak mengecek ketersediaan slot dan tidak menjanjikan slot**. Setiap ringkasan menyebut bahwa ini baru permintaan.
 - Nama layanan, harga, jam buka, cabang, dan kapster diambil dari konten situs (Pages CMS) saat build (`dist/booking-bot.json`). Tidak ada yang ditulis ulang di kode.
 - **Default MATI**: Pages CMS → Pengaturan Situs → **Bot booking WhatsApp** → *Aktifkan bot booking* (`bookingBot.enabled`).
@@ -12,20 +12,28 @@ Bot menu di **nomor WhatsApp khusus bot**: pelanggan memilih cabang, layanan, ka
 
 ## Yang dilakukan pemilik sendiri
 
-Kode sudah siap di branch `feat/bot-booking-wa`. Langkah di bawah memakai akun Meta dan Cloudflare milik pemilik; agen coding tidak membuat atau memakai kredensial apa pun. Urutan: 1 → 6, lalu nyalakan toggle (langkah 7).
+Kode sudah siap di branch `feat/bot-booking-wa`. Langkah di bawah memakai akun Meta dan Cloudflare milik pemilik; agen coding tidak membuat atau memakai kredensial apa pun. Urutan: 1 → 6, lalu nyalakan toggle (langkah 7). Untuk uji di staging dulu, ikuti bagian **Uji coba di staging** di bawah.
 
 > Langkah di dashboard Meta dan Cloudflare dapat berubah. Bila tampilan berbeda, ikuti dokumentasi resmi Meta *WhatsApp Cloud API → Get started* dan *Webhooks*.
 
 ### 1. Migrasi database D1
 
-Tabel bot (`bot_sessions`, `booking_requests`, `bot_messages`) ada di [`migrations/0002_bot_booking.sql`](../migrations/0002_bot_booking.sql) dan dipasang di database yang sama dengan hitungan klik (`cutless-analytics`, staging: `cutless-analytics-staging`).
+Data bot ada di **database D1 terpisah** (binding `BOOKING_DB`), tidak bercampur dengan statistik klik (`DB`) maupun ulasan (`REVIEWS_DB`). Tabel (`bot_sessions`, `booking_requests`, `bot_messages`) ada di [`migrations-booking/0001_bot_booking.sql`](../migrations-booking/0001_bot_booking.sql).
+
+1. Buat dua database di Cloudflare (Workers & Pages → D1, atau `npx wrangler d1 create cutless-booking` dan `npx wrangler d1 create cutless-booking-staging`).
+2. Salin **database_id** masing-masing ke [`wrangler.jsonc`](../wrangler.jsonc), mengganti placeholder:
+   - produksi: `ISI-DATABASE-ID-cutless-booking` (nama `cutless-booking`)
+   - staging: `ISI-DATABASE-ID-cutless-booking-staging` (nama `cutless-booking-staging`)
+
+   > **Penting:** selama placeholder belum diganti, deploy gagal (ID tidak valid). Isi kedua ID sebelum branch ini dirilis. Yang mengisi: pemilik; agen tidak punya akses ke akun Cloudflare.
+3. Pasang migrasi:
 
 ```
-npx wrangler d1 migrations apply DB --remote               # produksi
-npx wrangler d1 migrations apply DB --env staging --remote  # staging
+npx wrangler d1 migrations apply BOOKING_DB --remote               # produksi (cutless-booking)
+npx wrangler d1 migrations apply BOOKING_DB --env staging --remote  # staging (cutless-booking-staging)
 ```
 
-(Atau tempel isi file SQL di D1 → Console, seperti langkah 1 di [statistik-klik-wa.md](statistik-klik-wa.md).) Aman diulang: semua `CREATE ... IF NOT EXISTS`.
+(Atau tempel isi file SQL di D1 → Console database yang sesuai.) Aman diulang: semua `CREATE ... IF NOT EXISTS`. Tabel bot **tidak** dipasang di `cutless-analytics`.
 
 ### 2. App dan nomor di Meta
 
@@ -37,7 +45,7 @@ npx wrangler d1 migrations apply DB --env staging --remote  # staging
 
 ### 3. Mengisi secret lewat wrangler
 
-Empat nama variabel (dicatat di [`.dev.vars.example`](../.dev.vars.example), tanpa nilai). **Jangan** menulis nilainya di repo, chat, log, atau berkas uji.
+Empat nama rahasia (dicatat di [`.dev.vars.example`](../.dev.vars.example), tanpa nilai). Versi Graph API **bukan rahasia**: variabel biasa `WA_GRAPH_VERSION` di `wrangler.jsonc` (saat ini `v26.0`, versi terbaru di tabel versi resmi Meta per penulisan ini; bila kosong, kode memakai `v26.0`). Ganti nilainya di sana bila Meta merilis versi baru atau menghentikan versi ini. **Jangan** menulis nilainya di repo, chat, log, atau berkas uji.
 
 ```
 npx wrangler secret put WA_ACCESS_TOKEN
@@ -83,9 +91,12 @@ Isi dulu teks di Pages CMS (Pesan sapaan, konfirmasi, penolakan: lihat *Pertanya
 | Pengiriman Cloud API | `worker/bot/whatsapp.ts` |
 | Halaman admin | `worker/bot/page.ts` |
 | Data situs untuk bot | `dist/booking-bot.json` (`bookingBotConfig` di `scripts/vite-content-plugin.ts`, tipe di `src/content/bookingBot.ts`) |
-| Tabel D1 | `migrations/0002_bot_booking.sql` |
+| Tabel D1 (database `cutless-booking`, binding `BOOKING_DB`) | `migrations-booking/0001_bot_booking.sql` |
 
 - Balas `200` cepat; pemrosesan lewat `ctx.waitUntil`. Id pesan masuk (`wamid`) disimpan, kiriman ulang Meta diabaikan.
+- **Alur standar** (satu pesan bot per langkah): sapaan + menu → cabang → (kategori, hanya bila layanan > 10 butir) → layanan → hari → jam → ringkasan → *diterima*. Ringkasan: tombol **Kirim / Ubah / Batal**. **Ubah** membuka daftar *Ganti nama* (isian teks hanya muncul bila ditekan), *Pilih kapster* (hanya bila cabang punya kapster; bawaan "Siapa saja"), *Ulangi dari awal*, *Kembali*. Bila profil WhatsApp tidak punya nama, bot menanyakan nama sekali setelah jam. Hitungan pesan bot: **6 sampai ringkasan, 7 dengan balasan "diterima"** (8 bila layanan > 10 butir dan perlu langkah kategori).
+- **Batas per nomor:** paling banyak **3 permintaan berstatus Menunggu** per nomor WhatsApp. Permintaan ke-4 dijawab sopan agar menunggu konfirmasi staf (plus tautan staf) dan tidak dicatat. Setelah staf memutuskan, hitungan turun lagi.
+- **Pemberitahuan privasi:** pesan pertama ke pelanggan baru (nomor yang belum pernah tercatat) memuat satu kalimat bahwa nama dan nomor dipakai memproses booking, dihapus otomatis setelah `retensiHari`, dengan tautan Kebijakan Privasi. Ikut di pesan sapaan yang sama (bukan pesan tambahan). **Teks ini menunggu persetujuan pemilik** (sama seperti usulan kalimat Kebijakan Privasi di bawah); ubah di `privacyNotice` pada `worker/bot/flow.ts` bila diminta.
 - Sesi kedaluwarsa setelah **30 menit** tanpa balasan. Kata *staf* / *admin* atau tombol **Bicara dengan staf** kapan saja mengirim tautan `wa.me` nomor WhatsApp cabang (dari konten).
 - Pesan interaktif mengikuti batas Meta: tombol maks. 3 (judul ≤ 20 karakter); daftar maks. 10 baris (judul ≤ 24, deskripsi ≤ 72, tombol ≤ 20, isi ≤ 1.024). Daftar lebih panjang dipecah per kategori atau halaman "Lainnya".
 - Hari yang ditawarkan: hari ini sampai 6 hari ke depan, menurut zona waktu cabang. Hari tutup (jadwal cabang atau pengumuman berjenis **Tutup** yang aktif) tidak ditawarkan. Pengumuman berjenis **Jam Khusus** tampil sebagai catatan di langkah jam (jam khusus per hari di jadwal cabang ikut otomatis). Jam ditawarkan sebagai **blok** dalam jam buka (maks. 10 baris; panjang blok naik 30 menit sampai muat), blok hari ini yang sudah lewat tidak ditawarkan.
@@ -101,7 +112,7 @@ Tabel `wa_clicks` (statistik klik) tetap tanpa data pribadi. Bot menambah data b
 | `bot_sessions` | nomor WhatsApp, langkah percakapan & pilihan sementara, waktu pesan terakhir | otomatis setelah `retensiHari` (sejak pesan terakhir) |
 | `bot_messages` | hanya id pesan (`wamid`) & waktu terima, untuk idempotensi | setelah 8 hari |
 
-Penghapusan: Cron Worker (tiap jam, bila bot aktif) **dan** saat permintaan baru ditulis. Isi pesan bebas pelanggan **tidak** disimpan (hanya pilihan tombol, serta nama yang diketik pada langkah nama). Rahasia tidak masuk log; log Worker hanya mencatat status kegagalan kirim.
+Penghapusan: Cron Worker (tiap jam, bila bot aktif) **dan** saat permintaan baru ditulis. Isi pesan bebas pelanggan **tidak** disimpan (hanya pilihan tombol, serta nama yang diketik bila pelanggan menekan Ganti nama; selain itu nama diambil dari profil WhatsApp). Rahasia tidak masuk log; log Worker hanya mencatat status kegagalan kirim.
 
 ### Usulan kalimat Kebijakan Privasi (menunggu persetujuan pemilik)
 
@@ -109,11 +120,37 @@ Halaman `/kebijakan-privasi/` **tidak diubah** di branch ini. Teks sekarang meny
 
 > **Bot booking WhatsApp.** Bila Anda memesan lewat bot WhatsApp kami, kami menyimpan nomor WhatsApp, nama yang Anda ketik, dan pilihan booking Anda (cabang, layanan, kapster, hari, jam) untuk memproses permintaan dan membalas Anda. Data ini kami hapus otomatis 90 hari setelah permintaan dibuat. Percakapan tetap berlangsung di WhatsApp dan tunduk pada kebijakan privasi WhatsApp/Meta. Anda dapat meminta penghapusan lebih awal lewat kontak di halaman ini.
 
-## Biaya
+## Biaya Meta
 
-- **Cloudflare:** Worker dan D1 pada tier gratis; tanpa produk berbayar baru.
-- **Meta:** akun developer gratis. Tarif pesan WhatsApp Business ditetapkan Meta dan dapat berubah; menurut pemahaman saat ini balasan di dalam jendela 24 jam sejak pesan pelanggan tidak dikenai biaya per pesan. **Belum diverifikasi di sini**: cek halaman harga resmi Meta sebelum diaktifkan di produksi.
-- Tanpa LLM, tanpa dependensi baru.
+- **Cloudflare:** Worker dan D1 pada tier gratis; dua database D1 (`cutless-booking`, `cutless-booking-staging`) tetap dalam kuota gratis akun. Tanpa LLM, tanpa dependensi baru.
+- **Meta, per 1 Oktober 2026:** pesan layanan (*service messages*) yang dikirim bot **di dalam jendela 24 jam pun dikenai biaya per pesan** menurut Meta. Artinya setiap balasan bot (sapaan, tiap langkah, ringkasan, diterima, konfirmasi/tolak) bisa berbiaya, dan jumlah pesan per booking (lihat alur standar di atas) langsung memengaruhi tagihan.
+- **Tarif untuk Indonesia dan ada tidaknya kuota gratis harus dicek pemilik sendiri** di *Rate Card* resmi Meta (WhatsApp Business Platform → Pricing) sebelum bot dinyalakan di produksi. Dokumen ini sengaja **tidak memuat angka biaya**.
+- Menerima pesan dari pelanggan tidak ditagih per pesan oleh bot ini; yang perlu dicek adalah balasan keluar.
+
+## Uji coba di staging
+
+Tujuan: mencoba bot dengan nomor uji Meta tanpa menyentuh produksi. Semua langkah di akun Meta/Cloudflare dilakukan **pemilik**. Jangan menulis nilai rahasia di repo atau chat.
+
+1. **Database.** Selesaikan langkah 1 di atas untuk staging: buat `cutless-booking-staging`, isi `database_id` staging di `wrangler.jsonc`, jalankan `npx wrangler d1 migrations apply BOOKING_DB --env staging --remote`.
+2. **App Meta dan nomor uji.** Langkah 2 di atas: buat app Business + produk WhatsApp, catat Phone number ID dan App Secret dari **nomor uji Meta**, daftarkan nomor HP penguji sebagai penerima uji, siapkan access token dan verify token.
+3. **Secret staging** (nilai diketik di terminal, bukan di repo):
+   ```
+   npx wrangler secret put WA_ACCESS_TOKEN --env staging
+   npx wrangler secret put WA_APP_SECRET --env staging
+   npx wrangler secret put WA_VERIFY_TOKEN --env staging
+   npx wrangler secret put WA_PHONE_NUMBER_ID --env staging
+   ```
+4. **Daftarkan webhook staging di Meta:** Callback URL `https://<hostname-staging>/api/wa-bot` (hostname Worker staging milik pemilik), Verify token = `WA_VERIFY_TOKEN` staging, subscribe ke `messages`. Verifikasi hanya berhasil setelah toggle staging menyala dan build staging selesai (langkah 6).
+5. **Cloudflare Access.** Tambahkan hostname staging dan path `/booking` ke aplikasi Access (kebijakan yang sama dengan `/statistik/` dan `/ulasan/`). **Jangan** menaruh `/api/wa-bot` di balik Access. Lalu isi `ACCESS_TEAM_DOMAIN` dan `ACCESS_AUD` untuk staging di `wrangler.jsonc` (di staging nilainya kosong sehingga `/booking/` selalu 403; ini perubahan konfigurasi milik pemilik).
+6. **Nyalakan toggle di staging:** Pages CMS (branch staging) → Pengaturan Situs → Bot booking WhatsApp → *Aktifkan bot booking*, Save, tunggu build staging.
+7. **Skenario uji** (catat hasil untuk tiap butir):
+   - **Booking sampai Konfirmasi:** kirim *Hi* dari nomor penguji, ikuti menu sampai **Kirim**. Cek: sapaan memuat pemberitahuan privasi (hanya kali pertama), nama di ringkasan = nama profil WhatsApp, "Kapster: Siapa saja", jumlah pesan bot sesuai hitungan di atas. Buka `/booking/` (login Access): permintaan **Menunggu** → tekan **Konfirmasi** → pelanggan menerima pesan konfirmasi.
+   - **Tolak:** booking kedua → tekan **Tolak** → pelanggan menerima pesan penolakan.
+   - **Jendela 24 jam terlewat:** setelah booking, biarkan > 24 jam tanpa membalas (atau gunakan permintaan lama), lalu Konfirmasi. Harapan: status berubah, **tidak ada pesan terkirim**, peringatan kuning muncul.
+   - **Permintaan ke-4:** buat 3 permintaan Menunggu dari nomor yang sama, lalu mulai booking lagi. Harapan: balasan sopan agar menunggu konfirmasi staf, tidak ada permintaan baru.
+   - **Ubah:** di ringkasan tekan Ubah → Ganti nama dan Pilih kapster; ringkasan ikut berubah.
+   - **Toggle mati:** matikan *Aktifkan bot booking*, Save, tunggu build. Harapan: `/booking/` dialihkan ke beranda, webhook membalas 200 tanpa menjawab pelanggan.
+8. Tulis hasil dan temuan; staging boleh dibiarkan menyala untuk uji berikutnya, tetapi **jangan** menyalakan toggle di produksi sebelum teks pemberitahuan privasi dan Kebijakan Privasi disetujui dan tarif Meta dicek.
 
 ## Memecahkan masalah
 

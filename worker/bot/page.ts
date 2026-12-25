@@ -103,7 +103,7 @@ function filterLink(label: string, params: { cabang?: string; status?: string },
 }
 
 async function listPage(env: Env, config: BotConfig, url: URL, code: string): Promise<Response> {
-  const db = env.DB!;
+  const db = env.BOOKING_DB!;
   const branchSlugs = config.branches.map((b) => b.slug);
   const cabang = branchSlugs.includes(url.searchParams.get('cabang') ?? '') ? url.searchParams.get('cabang')! : '';
   const statusParam = url.searchParams.get('status') ?? '';
@@ -146,7 +146,7 @@ async function handleAction(request: Request, env: Env, config: BotConfig, now: 
   const id = Number(form.get('id'));
   const action = form.get('aksi') ?? '';
   if (!Number.isInteger(id) || id < 1 || !['konfirmasi', 'tolak'].includes(action)) return message(400, 'Permintaan tidak valid', 'Aksi atau permintaan tidak dikenal.');
-  const db = env.DB!;
+  const db = env.BOOKING_DB!;
   const to = (code: string) => redirect(`${BOOKING_PATH}?s=${code}#r-${id}`);
   const row = await getRequest(db, id);
   if (!row || !(await decideRequest(db, id, action === 'konfirmasi' ? 'Dikonfirmasi' : 'Ditolak', accessEmail(request), now))) return to('sudah');
@@ -167,7 +167,7 @@ export async function handleBooking(request: Request, env: Env, options: Booking
   const now = options.now ?? Date.now();
   if (url.pathname === '/booking') return new Response(null, { status: 301, headers: { ...PAGE_HEADERS, Location: `${BOOKING_PATH}${url.search}` } });
   if (url.pathname !== BOOKING_PATH && url.pathname !== ACTION_PATH) return message(404, 'Tidak ditemukan', 'Halaman tidak ada.');
-  if (!env.DB) return message(503, 'Bot booking belum aktif', 'Database cutless-analytics belum terhubung ke website (lihat docs/bot-booking.md).');
+  if (!env.BOOKING_DB) return message(503, 'Bot booking belum aktif', 'Database cutless-booking belum terhubung ke website (lihat docs/bot-booking.md).');
   if (url.pathname === ACTION_PATH) {
     if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...PAGE_HEADERS, Allow: 'POST' } });
     return handleAction(request, env, config, now, options);

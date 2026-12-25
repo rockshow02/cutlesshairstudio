@@ -3,7 +3,7 @@
  * sitemap/llms.txt), isi booking-bot.json diambil dari konten situs, skema pengaturan, wrangler.jsonc, dan tidak ada rahasia di repo.
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bookingBotConfig, llmsTxt, sitemap } from '../scripts/vite-content-plugin';
 import { settingsSchema } from '../src/content/schema';
@@ -46,7 +46,7 @@ describe('isi dist/booking-bot.json (dari konten situs, bukan ditulis ulang di k
     expect(cfg.branches[0]).toMatchObject({ name: 'Bogor Bantarjati', whatsapp: '6281100000101', timezone: 'Asia/Jakarta' });
     expect(cfg.branches[0].hours[0]).toEqual({ day: 'Senin', open: '09:00', close: '21:00', closed: false });
     expect(cfg.services.map((s) => [s.name, s.price, s.priceFrom])).toEqual([['Haircut Uji', 100000, false], ['Coloring Uji', 400000, true]]);
-    expect(cfg).toMatchObject({ greeting: 'Sapa uji', received: 'Terima uji', retentionDays: 30, siteName: 'Cutless Uji' });
+    expect(cfg).toMatchObject({ greeting: 'Sapa uji', received: 'Terima uji', retentionDays: 30, siteName: 'Cutless Uji', privacyUrl: 'https://cutlesshairstudio.com/kebijakan-privasi/' });
   });
 
   it('layanan nonaktif tidak ikut; harga khusus cabang & ketersediaan terbawa; pengumuman Tutup/Jam Khusus aktif saja', () => {
@@ -82,8 +82,9 @@ describe('skema pengaturan bookingBot', () => {
 describe('wrangler.jsonc & rahasia', () => {
   const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, '')) as {
     vars: Record<string, unknown>;
+    d1_databases: { binding: string; database_name: string; database_id: string; migrations_dir?: string }[];
     assets: { run_worker_first: string[] };
-    env: { staging: { vars: Record<string, unknown>; assets: { run_worker_first: string[] } } };
+    env: { staging: { vars: Record<string, unknown>; assets: { run_worker_first: string[] }; d1_databases: { binding: string; database_name: string; database_id: string; migrations_dir?: string }[] } };
   };
 
   it('/api/wa-bot dan /booking* dijalankan Worker di produksi & staging', () => {
@@ -94,12 +95,29 @@ describe('wrangler.jsonc & rahasia', () => {
     }
   });
 
-  it('rahasia WA_* TIDAK ada di vars wrangler.jsonc (hanya lewat wrangler secret); WA_API_BASE hanya uji e2e', () => {
+  it('rahasia WA_* TIDAK ada di vars wrangler.jsonc (hanya lewat wrangler secret); satu-satunya WA_* adalah WA_GRAPH_VERSION; WA_API_BASE hanya uji e2e', () => {
     for (const vars of [config.vars, config.env.staging.vars]) {
-      expect(Object.keys(vars).filter((k) => k.startsWith('WA_'))).toEqual([]);
+      expect(Object.keys(vars).filter((k) => k.startsWith('WA_'))).toEqual(['WA_GRAPH_VERSION']);
+      expect(vars.WA_GRAPH_VERSION).toMatch(/^v\d+\.\d+$/);
     }
     const scripts = (JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }).scripts;
     expect(Object.entries(scripts).filter(([, cmd]) => cmd.includes('WA_API_BASE')).map(([n]) => n)).toEqual(['e2e:server']);
+  });
+
+  it('database D1 bot terpisah: BOOKING_DB cutless-booking (produksi) & cutless-booking-staging, ID placeholder untuk diisi pemilik, migrasi di migrations-booking', () => {
+    const prod = config.d1_databases.find((d) => d.binding === 'BOOKING_DB');
+    const staging = config.env.staging.d1_databases.find((d) => d.binding === 'BOOKING_DB');
+    expect(prod).toMatchObject({ database_name: 'cutless-booking', database_id: 'ISI-DATABASE-ID-cutless-booking', migrations_dir: 'migrations-booking' });
+    expect(staging).toMatchObject({ database_name: 'cutless-booking-staging', database_id: 'ISI-DATABASE-ID-cutless-booking-staging', migrations_dir: 'migrations-booking' });
+    // bukan database statistik klik / ulasan
+    expect(config.d1_databases.filter((d) => d.database_id.includes('cutless-booking'))).toHaveLength(1);
+    expect(readdirSync('migrations-booking')).toEqual(['0001_bot_booking.sql']);
+    const sql = readFileSync('migrations-booking/0001_bot_booking.sql', 'utf8');
+    expect(sql).toContain('booking_requests');
+    // tabel bot tidak ikut di database statistik klik
+    for (const f of readdirSync('migrations')) expect(readFileSync(`migrations/${f}`, 'utf8')).not.toMatch(/booking_requests|bot_sessions|bot_messages/);
+    // e2e: migrasi lokal BOOKING_DB dijalankan
+    expect((JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> }).scripts['e2e:db']).toContain('migrations apply BOOKING_DB');
   });
 
   it('.dev.vars.example memuat 4 nama variabel tanpa nilai; berkas rahasia (.dev.vars) di-ignore git', () => {
@@ -109,7 +127,8 @@ describe('wrangler.jsonc & rahasia', () => {
   });
 
   it('kode & dokumen bot tidak memuat nilai rahasia (token Meta berawalan EAA…, atau WA_*= berisi nilai)', () => {
-    const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'worker', 'tests', 'e2e', 'docs', 'src/content', 'wrangler.jsonc', '.dev.vars.example'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+    const walk = (path: string): string[] => (statSync(path).isDirectory() ? readdirSync(path).flatMap((f) => walk(`${path}/${f}`)) : [path]);
+    const files = ['worker', 'tests', 'e2e', 'docs', 'src/content', 'migrations-booking', 'wrangler.jsonc', '.dev.vars.example'].flatMap(walk);
     for (const f of files) {
       if (!/\.(ts|tsx|md|json|jsonc|example|sql)$/.test(f)) continue;
       const text = readFileSync(f, 'utf8');

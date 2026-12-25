@@ -44,9 +44,19 @@
       // Antrean balasan ulasan Google (docs/balasan-ulasan.md). Bukan rahasia; migrasi di migrations-ulasan/.
       "database_id": "b7a5775e-39f0-427a-824c-2a1f5fbedc35",
       "migrations_dir": "migrations-ulasan"
+    },
+    {
+      "binding": "BOOKING_DB",
+      "database_name": "cutless-booking",
+      // Bot booking WhatsApp (docs/bot-booking.md): nomor & nama pelanggan, dihapus otomatis. PLACEHOLDER: pemilik mengisi
+      // Database ID setelah membuat database (docs/bot-booking.md, langkah 1). Selama belum diisi, deploy ditolak Cloudflare.
+      "database_id": "ISI-DATABASE-ID-cutless-booking",
+      "migrations_dir": "migrations-booking"
     }
   ],
   "vars": {
+    // Versi Graph API untuk Cloud API WhatsApp (bot booking); ganti di sini saat Meta menghentikan versi lama
+    "WA_GRAPH_VERSION": "v26.0",
     // Origin yang boleh mengirim klik ke /api/klik-wa (dipisah koma)
     "ALLOWED_ORIGINS": "https://cutlesshairstudio.com,https://www.cutlesshairstudio.com",
     // Cloudflare Access untuk /statistik/ (docs/statistik-klik-wa.md, langkah 3): team domain & AUD tag aplikasi
@@ -89,9 +99,17 @@
           // Antrean balasan ulasan Google untuk staging (docs/balasan-ulasan.md).
           "database_id": "33dad48e-965c-4e82-94f5-ebd0ce164652",
           "migrations_dir": "migrations-ulasan"
+        },
+        {
+          "binding": "BOOKING_DB",
+          "database_name": "cutless-booking-staging",
+          // PLACEHOLDER: pemilik mengisi Database ID staging (docs/bot-booking.md, langkah 1)
+          "database_id": "ISI-DATABASE-ID-cutless-booking-staging",
+          "migrations_dir": "migrations-booking"
         }
       ],
       "vars": {
+        "WA_GRAPH_VERSION": "v26.0",
         "ALLOWED_ORIGINS": "https://cutlesshairstudio-staging.adi-yansyaaah.workers.dev",
         // Sengaja kosong: /statistik/ di staging selalu 403 (statistik hanya dilihat di website utama)
         "ACCESS_TEAM_DOMAIN": "",

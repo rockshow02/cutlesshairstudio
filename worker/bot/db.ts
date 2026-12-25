@@ -78,6 +78,11 @@ export async function listRequests(db: D1Database, filter: { branch?: string; st
   return (await db.prepare(sql).bind(...params, limit).all<RequestRow>()).results;
 }
 
+/** Permintaan Menunggu milik satu nomor (batas MAX_PENDING_PER_NUMBER) */
+export async function countPending(db: D1Database, waId: string): Promise<number> {
+  return (await db.prepare("SELECT COUNT(*) AS n FROM booking_requests WHERE wa_id = ? AND status = 'Menunggu'").bind(waId).all<{ n: number }>()).results[0]?.n ?? 0;
+}
+
 export async function countByStatus(db: D1Database): Promise<Record<string, number>> {
   const { results } = await db.prepare('SELECT status, COUNT(*) AS n FROM booking_requests GROUP BY status').all<{ status: string; n: number }>();
   return Object.fromEntries(results.map((r) => [r.status, r.n]));
