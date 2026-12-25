@@ -114,8 +114,10 @@ test('halaman /cabang/:slug: tombol booking selalu ke cabang halaman itu (bukan 
   expect(apiCalls).toEqual([]);
 });
 
-test('rute fitur yang dicabut: /booking & /shop → beranda, lainnya 404', async ({ page }) => {
-  for (const path of ['/booking', '/booking/saya', '/shop', '/shop/beard-oil']) {
+test('rute fitur yang dicabut: /booking/saya & /shop → beranda, lainnya 404', async ({ page }) => {
+  // /booking & /booking/ = halaman admin bot booking bila bot aktif (build uji ini aktif; 403 tanpa Access: e2e/bot-booking.spec.ts).
+  // Bot mati: /booking → 301 ke beranda (tests/bot-admin.test.ts). Rute lama di bawahnya selalu ke beranda.
+  for (const path of ['/booking/saya', '/shop', '/shop/beard-oil']) {
     const r = await page.goto(path, { waitUntil: 'domcontentloaded' });
     expect(new URL(page.url()).pathname, path).toBe('/');
     expect(r?.status()).toBe(200);

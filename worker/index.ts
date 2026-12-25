@@ -48,7 +48,8 @@ export default {
     // Konfigurasi bot hanya dibaca Worker sendiri (lewat env.ASSETS), tidak disajikan ke publik
     if (pathname === BOT_CONFIG_PATH) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     if (pathname === BOT_ENDPOINT) return handleBot(request, env, ctx);
-    if (pathname === '/booking' || pathname.startsWith('/booking/')) {
+    // Hanya halaman admin bot; rute lama (mis. /booking/saya) tetap diteruskan ke aset → public/_redirects (301 ke beranda)
+    if (pathname === '/booking' || pathname === '/booking/' || pathname === '/booking/aksi') {
       // Bot mati (tidak ada dist/booking-bot.json): lewat ke aset → public/_redirects mengalihkan 301 ke beranda
       return (await loadBotConfig(env)) ? handleBooking(request, env) : env.ASSETS.fetch(request);
     }

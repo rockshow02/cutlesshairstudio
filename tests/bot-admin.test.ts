@@ -207,5 +207,7 @@ describe('toggle mati: Worker meneruskan /booking* ke aset (301 ke beranda) dan 
     const on = { ...env(), ASSETS: testEnv(FIXTURE).ASSETS };
     expect((await worker.fetch(new Request(`${ORIGIN}/booking/`), on, ctx)).status).toBe(403);
     expect((await worker.fetch(new Request(`${ORIGIN}/booking-bot.json`), on, ctx)).status).toBe(404);
+    // rute lama di bawah /booking/ tidak ditangani bot: diteruskan ke aset (dan _redirects: 301 ke beranda)
+    expect((await worker.fetch(new Request(`${ORIGIN}/booking/saya`), on, ctx)).status).toBe(404);
   });
 });
