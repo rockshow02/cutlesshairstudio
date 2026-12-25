@@ -371,6 +371,22 @@ export const settingsSchema = z.object({
   reviewWidgetBranch: z.string().trim().max(60, 'maksimal 60 karakter').nullish(),
   /** Balasan ulasan Google (Worker /ulasan/). Mati = ulasan tidak diambil; Uji = semua masuk antrean, tidak ada yang terkirim ke Google; Aktif = bintang 5 tanpa kata keluhan dibalas otomatis */
   reviewReplyMode: z.enum(['Mati', 'Uji', 'Aktif'], { error: 'mode balasan ulasan harus salah satu: Mati, Uji, Aktif' }).default('Mati'),
+  /** Bot booking WhatsApp (Worker /api/wa-bot, admin /booking/). Mati (bawaan) = webhook tidak berbuat apa-apa, /booking/ dialihkan 301 ke beranda */
+  bookingBot: z
+    .object({
+      enabled: z.boolean().default(false),
+      /** Kalimat sapaan di awal percakapan; kosong = sapaan bawaan singkat */
+      greetingMessage: optionalText(300),
+      /** Ditambahkan setelah permintaan diterima (mis. aturan toleransi keterlambatan) */
+      receivedMessage: optionalText(500),
+      /** Ditambahkan setelah staf mengonfirmasi */
+      confirmedMessage: optionalText(500),
+      /** Ditambahkan setelah staf menolak */
+      rejectedMessage: optionalText(500),
+      /** Permintaan booking (nama & nomor pelanggan) dihapus otomatis setelah sekian hari */
+      retensiHari: z.number({ message: 'retensi harus angka' }).int('retensi harus bilangan bulat').min(1, 'minimal 1 hari').max(365, 'maksimal 365 hari').default(90),
+    })
+    .default({ enabled: false, retensiHari: 90 }),
   showBeforeAfter: z.boolean().default(false),
   /** Animasi pembuka (sekali per sesi; otomatis dilewati bila pengunjung memilih "kurangi gerakan") */
   enablePreloader: z.boolean().default(true),

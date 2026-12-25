@@ -15,6 +15,7 @@
  * 7. Tips & Trik (scripts/tips.ts): validasi src/content/tips/*.md, modul `virtual:tips`, prerender /tips/,
  *    /tips/halaman/<n>/, /tips/kategori/<slug>/(halaman/<n>/) & /tips/<slug>/ (atau 301 ke beranda bila
  *    dimatikan), entri sitemap & llms.txt.
+ * 7b. dist/booking-bot.json (hanya bila Bot booking WhatsApp aktif): data untuk worker/bot/.
  * 8. dist/klik-wa.json: cabang, kapster, & halaman yang boleh dicatat hitungan klik WhatsApp (worker/waClicks.ts).
  *    dist/ulasan-config.json: mode, nama cabang, & template balasan ulasan Google (worker/ulasan/).
  * 9. Halaman Layanan (scripts/layanan.ts): validasi src/content/layanan/*.md, modul `virtual:layanan`, prerender
@@ -52,6 +53,7 @@ import { shoeCareCopy } from '../src/content/shoeCare';
 import { PRIVACY_EFFECTIVE, PRIVACY_LABEL, PRIVACY_PATH, privacyDescription, privacySections, privacyTitle } from '../src/content/privacyPolicy';
 import { barberKey, WA_CLICK_ALLOWLIST_PATH, type WaClickAllowlist } from '../src/content/waClicks';
 import { REVIEW_CONFIG_PATH, type ReviewConfig } from '../src/content/reviewReplies';
+import { BOT_CONFIG_PATH, DEFAULT_RETENTION_DAYS, type BotConfig } from '../src/content/bookingBot';
 import { TIPS_PATH, parseTipsPath, tipsPageCount, tipsPagePath, tipsRedirects, tipsVisible, type TipSummary, type TipsRoute } from '../src/content/tipsSeo';
 import { processTips, readTipFiles, summaryOf, tipBody, tipCategoriesOf, tipDataTag, tipHead, tipsIndexBody, tipsIndexHead, tipsLlmsLines, tipsSitemapEntries, type TipsResult } from './tips';
 import { SERVICES_PATH, parseServicesPath, servicePagesRedirects, servicePagesVisible, sortFacilities, type ServicePageSummary, type ServicesRoute } from '../src/content/servicePages';
@@ -940,6 +942,53 @@ export function reviewConfig(bundle: ContentBundle): ReviewConfig {
   return { mode: bundle.settings.reviewReplyMode, branches: Object.fromEntries(bundle.branches.map((b) => [b.slug, b.name])), reply: bundle.reviewReplies };
 }
 
+/**
+ * dist/booking-bot.json: data situs untuk bot booking WhatsApp (cabang Aktif, layanan & harga, kapster, jam buka, pengumuman
+ * Tutup/Jam Khusus, teks CMS). null = toggle Bot booking WhatsApp mati: berkas TIDAK dibuat, Worker menganggap bot mati.
+ */
+export function bookingBotConfig(bundle: ContentBundle): BotConfig | null {
+  const bot = bundle.settings.bookingBot;
+  if (!bot.enabled) return null;
+  const byOrder = <T extends { order?: number | null }>(a: T, b: T) => (a.order ?? 0) - (b.order ?? 0);
+  const branches = bundle.branches.filter((b) => b.status === 'Aktif').sort(byOrder);
+  const rank = (category: string) => PRICE_CATEGORIES.indexOf(category as (typeof PRICE_CATEGORIES)[number]);
+  return {
+    siteName: bundle.settings.siteName,
+    greeting: bundle.settings.bookingBot.greetingMessage ?? '',
+    received: bot.receivedMessage ?? '',
+    confirmed: bot.confirmedMessage ?? '',
+    rejected: bot.rejectedMessage ?? '',
+    retentionDays: bot.retensiHari || DEFAULT_RETENTION_DAYS,
+    branches: branches.map((b) => ({
+      slug: b.slug,
+      name: b.name,
+      address: b.address ?? '',
+      mapsUrl: b.googleMapsUrl ?? '',
+      whatsapp: b.whatsappNumber,
+      timezone: b.timezone,
+      hours: b.openingHours.map((h) => ({ day: h.day, open: h.openTime ?? '', close: h.closeTime ?? '', closed: Boolean(h.isClosed) })),
+    })),
+    services: bundle.pricing
+      .filter((p) => p.isActive !== false)
+      .sort((a, b) => rank(a.category) - rank(b.category) || byOrder(a, b))
+      .map((p) => ({
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        priceFrom: Boolean(p.priceFrom),
+        branchSlugs: p.branchSlugs ?? [],
+        branchPrices: Object.fromEntries((p.branchPrices ?? []).map((x) => [x.branchSlug, x.price])),
+      })),
+    barbers: bundle.barbers
+      .filter((b) => b.isActive !== false)
+      .sort(byOrder)
+      .map((b) => ({ name: b.name, branchSlug: b.branchSlug })),
+    notices: bundle.announcements
+      .filter((a) => a.isActive !== false && (a.type === 'Tutup' || a.type === 'Jam Khusus'))
+      .map((a) => ({ type: a.type as 'Tutup' | 'Jam Khusus', message: a.message, start: a.startDate || null, end: a.endDate || null, branchSlugs: a.branchSlugs ?? [] })),
+  };
+}
+
 export const robots = (bundle: ContentBundle, indexable: boolean) =>
   indexable
     ? `User-agent: *\nAllow: /\n\nSitemap: ${bundle.settings.siteUrl}/sitemap.xml\n`
@@ -1279,6 +1328,9 @@ export function contentPlugin(): Plugin {
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(bundle, shownTips(), serviceList(), kabarList(), now()) });
       this.emitFile({ type: 'asset', fileName: WA_CLICK_ALLOWLIST_PATH.slice(1), source: JSON.stringify(waClickAllowlist(bundle, shownTips(), serviceList(), kabarList())) });
       this.emitFile({ type: 'asset', fileName: REVIEW_CONFIG_PATH.slice(1), source: JSON.stringify(reviewConfig(bundle)) });
+      // Bot booking: hanya bila toggle aktif; tanpa berkas ini webhook & /booking/ dianggap mati
+      const botConfig = bookingBotConfig(bundle);
+      if (botConfig) this.emitFile({ type: 'asset', fileName: BOT_CONFIG_PATH.slice(1), source: JSON.stringify(botConfig) });
     },
 
     /** Prerender halaman per cabang dari dist/cabang/index.html */

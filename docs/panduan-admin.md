@@ -1068,3 +1068,24 @@ Ulasan Google kedua cabang dibalas lewat satu halaman: **https://cutlesshairstud
 - Keputusan "kirim otomatis atau antre" dibuat **sekali**, saat ulasan pertama kali diambil. Ulasan yang sudah masuk antrean (saat mode *Uji*, atau sebelum daftar dikosongkan) **tidak akan terkirim otomatis** kemudian: kirim manual dengan tombol **Kirim**, atau tekan **Lewati**.
 - Pencocokan kata berbasis potongan kata: "lama" juga cocok di "selamat".
 - Salam (`{salam_waktu}`) diisi saat draf dibuat. Untuk ulasan di antrean yang dikirim belakangan, sesuaikan salam (pagi/siang/sore/malam) sebelum menekan **Kirim**.
+
+## Permintaan booking dari bot WhatsApp (/booking/)
+
+Hanya bila **bot booking WhatsApp** sudah dinyalakan pemilik (Pengaturan Situs → *Bot booking WhatsApp*, panduan pemilik: [docs/bot-booking.md](bot-booking.md)). Bot menerima pilihan pelanggan lewat WhatsApp dan mencatatnya sebagai **permintaan**. **Bot tidak mengecek jadwal dan tidak menjanjikan slot: Andalah yang memutuskan.**
+
+1. Buka **https://cutlesshairstudio.com/booking/** dan login (kode 6 digit dikirim ke email Anda, seperti `/statistik/`). Simpan sebagai bookmark.
+2. Daftar menampilkan permintaan **terbaru di atas**: nama, cabang, layanan, kapster (atau *Siapa saja*), hari, jam (blok jam kedatangan), dan nomor WhatsApp pelanggan (ketuk untuk membuka chat). Angka **Menunggu keputusan** dan judul tab menunjukkan jumlah yang belum diputuskan.
+3. Saring dengan tombol **cabang** dan **status** (Menunggu / Dikonfirmasi / Ditolak) di atas daftar.
+4. **Cek dulu jadwal kapster dan slot** di cabang, lalu tekan:
+   - **Konfirmasi**: status *Dikonfirmasi*; pelanggan menerima pesan konfirmasi di WhatsApp.
+   - **Tolak**: status *Ditolak*; pelanggan menerima pesan bahwa permintaannya belum bisa dipenuhi dan boleh mengirim permintaan lain.
+5. Setiap permintaan hanya bisa diputuskan **sekali**.
+
+**Peringatan "balasan TIDAK dikirim".** WhatsApp hanya mengizinkan bot membalas bebas bila pelanggan mengirim pesan **dalam 24 jam terakhir**. Bila lebih lama, status tetap berubah, tetapi tidak ada pesan terkirim dan muncul peringatan kuning. **Hubungi pelanggan langsung** lewat WhatsApp (tautan nomor di kartu) dari nomor cabang. Peringatan serupa muncul bila token WhatsApp belum diisi.
+
+**Pelanggan minta bicara dengan staf.** Bot hanya mengirim tautan `wa.me` ke nomor WhatsApp cabang; percakapannya berlanjut di nomor cabang itu, bukan di halaman ini.
+
+**Data pelanggan** (nama & nomor) dihapus otomatis setelah 90 hari (diatur *Simpan permintaan (hari)* di Pengaturan Situs). Permintaan yang penting dicatat dulu ke jadwal Anda sendiri.
+
+**Teks bot di CMS** (Pengaturan Situs → *Bot booking WhatsApp*): pesan sapaan, pesan permintaan diterima (berisi aturan toleransi keterlambatan), pesan konfirmasi, dan pesan penolakan. Kosongkan bila belum ada teks resmi dari klien; bot memakai kalimat bawaan singkat. Perubahan berlaku setelah website selesai dibangun (±3–5 menit). Harga, nama layanan, dan jam buka bot otomatis mengikuti **Daftar Harga**, **Barber**, dan **Cabang**; hari libur lewat **Pengumuman** berjenis *Tutup*.
+

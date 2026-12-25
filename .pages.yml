@@ -2762,6 +2762,48 @@ content:
         description: "Mati = ulasan tidak diambil. Uji = semua ulasan masuk antrean di /ulasan/ dan tidak ada yang terkirim ke Google (termasuk bintang 5 dan tombol Kirim admin). Aktif = bintang 5 tanpa kata keluhan dibalas otomatis; bintang 1–4 tetap menunggu persetujuan admin. Perubahan berlaku setelah website selesai dibangun (±3–5 menit)."
         options:
           values: [Mati, Uji, Aktif]
+      - name: bookingBot
+        label: Bot booking WhatsApp
+        type: object
+        description: "Bot menu di nomor WhatsApp khusus bot (tanpa AI). Pelanggan memilih cabang, layanan, kapster, hari, dan jam lewat tombol; permintaan masuk ke halaman admin /booking/ dan staf yang mengonfirmasi (bot tidak mengecek atau menjanjikan slot). Langkah pemasangan oleh pemilik: docs/bot-booking.md."
+        fields:
+          - name: enabled
+            label: Aktifkan bot booking
+            type: boolean
+            default: false
+            description: "Mati = bot tidak membalas apa pun dan /booking/ dialihkan ke beranda. Nyalakan hanya setelah pemasangan di Meta selesai (docs/bot-booking.md). Berlaku setelah website selesai dibangun (±3–5 menit)."
+          - name: greetingMessage
+            label: Pesan sapaan
+            type: text
+            description: "Kalimat pembuka sebelum menu. Kosong = sapaan bawaan singkat. Teks resmi dari klien; jangan mengarang. Maksimal 300 karakter."
+            options:
+              maxlength: 300
+          - name: receivedMessage
+            label: Pesan permintaan diterima
+            type: text
+            description: "Dikirim setelah pelanggan menekan Kirim, mis. aturan toleransi keterlambatan. Kosong = hanya kalimat bawaan bahwa permintaan diterima dan staf akan mengonfirmasi. Maksimal 500 karakter."
+            options:
+              maxlength: 500
+          - name: confirmedMessage
+            label: Pesan konfirmasi
+            type: text
+            description: "Ditambahkan di balasan saat staf menekan Konfirmasi. Kosong = hanya kalimat bawaan. Maksimal 500 karakter."
+            options:
+              maxlength: 500
+          - name: rejectedMessage
+            label: Pesan penolakan
+            type: text
+            description: "Ditambahkan di balasan saat staf menekan Tolak. Kosong = hanya kalimat bawaan. Maksimal 500 karakter."
+            options:
+              maxlength: 500
+          - name: retensiHari
+            label: Simpan permintaan (hari)
+            type: number
+            default: 90
+            description: "Nama & nomor pelanggan dihapus otomatis setelah sekian hari (1–365)."
+            options:
+              min: 1
+              max: 365
       - name: showBeforeAfter
         label: Tampilkan Before / After
         type: boolean

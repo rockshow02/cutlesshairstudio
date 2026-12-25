@@ -33,6 +33,14 @@ export interface Env {
   GBP_CLIENT_ID?: string;
   GBP_CLIENT_SECRET?: string;
   GBP_REFRESH_TOKEN?: string;
+  /** Bot booking WhatsApp (docs/bot-booking.md): SECRET lewat `wrangler secret put`, jangan ditulis di repo, log, atau fixture */
+  WA_ACCESS_TOKEN?: string;
+  WA_APP_SECRET?: string;
+  WA_VERIFY_TOKEN?: string;
+  /** ID nomor WhatsApp bot (bukan nomornya); bukan rahasia tetapi tetap hanya dari env */
+  WA_PHONE_NUMBER_ID?: string;
+  /** Hanya Worker uji e2e (--var): alamat Cloud API tiruan. Kosong = Graph API Meta. */
+  WA_API_BASE?: string;
   /** Hanya Worker uji e2e (npm run e2e:server): "1" = header x-e2e-now mengatur jam sekarang (worker/clock.ts). Tidak ada di produksi/staging. */
   E2E_CLOCK?: string;
 }

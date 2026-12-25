@@ -73,7 +73,7 @@
         "binding": "ASSETS",
         "html_handling": "auto-trailing-slash",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/api/klik-wa", "/statistik*", "/ulasan*"]
+        "run_worker_first": ["/api/klik-wa", "/api/wa-bot", "/statistik*", "/ulasan*", "/booking*"]
       },
       // d1_databases & vars TIDAK diwarisi dari atas: database & origin staging sendiri
       "d1_databases": [
