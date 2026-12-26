@@ -21,11 +21,7 @@ Kode sudah siap di branch `feat/bot-booking-wa`. Langkah di bawah memakai akun M
 Data bot ada di **database D1 terpisah** (binding `BOOKING_DB`), tidak bercampur dengan statistik klik (`DB`) maupun ulasan (`REVIEWS_DB`). Tabel (`bot_sessions`, `booking_requests`, `bot_messages`) ada di [`migrations-booking/0001_bot_booking.sql`](../migrations-booking/0001_bot_booking.sql).
 
 1. Buat dua database di Cloudflare (Workers & Pages → D1, atau `npx wrangler d1 create cutless-booking` dan `npx wrangler d1 create cutless-booking-staging`).
-2. Salin **database_id** masing-masing ke [`wrangler.jsonc`](../wrangler.jsonc), mengganti placeholder:
-   - produksi: `ISI-DATABASE-ID-cutless-booking` (nama `cutless-booking`)
-   - staging: `ISI-DATABASE-ID-cutless-booking-staging` (nama `cutless-booking-staging`)
-
-   > **Penting:** selama placeholder belum diganti, deploy gagal (ID tidak valid). Isi kedua ID sebelum branch ini dirilis. Yang mengisi: pemilik; agen tidak punya akses ke akun Cloudflare.
+2. **database_id** kedua database sudah diisi di [`wrangler.jsonc`](../wrangler.jsonc) (binding `BOOKING_DB`, produksi `cutless-booking`, staging `cutless-booking-staging`). ID bukan rahasia. Bila database dibuat ulang, ganti ID-nya di sana.
 3. Pasang migrasi:
 
 ```
@@ -131,7 +127,7 @@ Halaman `/kebijakan-privasi/` **tidak diubah** di branch ini. Teks sekarang meny
 
 Tujuan: mencoba bot dengan nomor uji Meta tanpa menyentuh produksi. Semua langkah di akun Meta/Cloudflare dilakukan **pemilik**. Jangan menulis nilai rahasia di repo atau chat.
 
-1. **Database.** Selesaikan langkah 1 di atas untuk staging: buat `cutless-booking-staging`, isi `database_id` staging di `wrangler.jsonc`, jalankan `npx wrangler d1 migrations apply BOOKING_DB --env staging --remote`.
+1. **Database.** Database `cutless-booking-staging` sudah ada dan ID-nya sudah di `wrangler.jsonc`; jalankan `npx wrangler d1 migrations apply BOOKING_DB --env staging --remote`.
 2. **App Meta dan nomor uji.** Langkah 2 di atas: buat app Business + produk WhatsApp, catat Phone number ID dan App Secret dari **nomor uji Meta**, daftarkan nomor HP penguji sebagai penerima uji, siapkan access token dan verify token.
 3. **Secret staging** (nilai diketik di terminal, bukan di repo):
    ```

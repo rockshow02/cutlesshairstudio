@@ -104,13 +104,18 @@ describe('wrangler.jsonc & rahasia', () => {
     expect(Object.entries(scripts).filter(([, cmd]) => cmd.includes('WA_API_BASE')).map(([n]) => n)).toEqual(['e2e:server']);
   });
 
-  it('database D1 bot terpisah: BOOKING_DB cutless-booking (produksi) & cutless-booking-staging, ID placeholder untuk diisi pemilik, migrasi di migrations-booking', () => {
+  it('database D1 bot terpisah: BOOKING_DB cutless-booking (produksi) & cutless-booking-staging, ID asli (bukan placeholder), migrasi di migrations-booking', () => {
     const prod = config.d1_databases.find((d) => d.binding === 'BOOKING_DB');
     const staging = config.env.staging.d1_databases.find((d) => d.binding === 'BOOKING_DB');
-    expect(prod).toMatchObject({ database_name: 'cutless-booking', database_id: 'ISI-DATABASE-ID-cutless-booking', migrations_dir: 'migrations-booking' });
-    expect(staging).toMatchObject({ database_name: 'cutless-booking-staging', database_id: 'ISI-DATABASE-ID-cutless-booking-staging', migrations_dir: 'migrations-booking' });
+    expect(prod).toMatchObject({ database_name: 'cutless-booking', database_id: '19d33487-85a6-4e23-9405-ecb71b7cecf1', migrations_dir: 'migrations-booking' });
+    expect(staging).toMatchObject({ database_name: 'cutless-booking-staging', database_id: '7b875b2f-61c0-4e92-b986-cf07f0dee9b5', migrations_dir: 'migrations-booking' });
     // bukan database statistik klik / ulasan
-    expect(config.d1_databases.filter((d) => d.database_id.includes('cutless-booking'))).toHaveLength(1);
+    const all = [...config.d1_databases, ...config.env.staging.d1_databases];
+    // tidak ada placeholder tersisa: semua database_id berupa UUID, dan ID bot tidak dipakai database lain
+    for (const d of all) expect(d.database_id, `${d.binding} ${d.database_name}`).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(readFileSync('wrangler.jsonc', 'utf8')).not.toContain('ISI-DATABASE-ID');
+    expect(all.filter((d) => d.database_id === prod!.database_id).map((d) => d.binding)).toEqual(['BOOKING_DB']);
+    expect(all.filter((d) => d.database_id === staging!.database_id).map((d) => d.binding)).toEqual(['BOOKING_DB']);
     expect(readdirSync('migrations-booking')).toEqual(['0001_bot_booking.sql']);
     const sql = readFileSync('migrations-booking/0001_bot_booking.sql', 'utf8');
     expect(sql).toContain('booking_requests');
