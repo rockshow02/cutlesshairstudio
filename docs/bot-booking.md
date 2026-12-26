@@ -88,6 +88,10 @@ Staging kini memakai `ACCESS_TEAM_DOMAIN` (sama dengan produksi) dan `ACCESS_AUD
 
 Isi dulu teks di Pages CMS (Pesan sapaan, konfirmasi, penolakan: lihat *Pertanyaan untuk klien*), centang **Aktifkan bot booking**, Save. Tunggu build selesai (±3–5 menit), lalu lakukan langkah 4 dan 6.
 
+## Rilis staging → main
+
+Nilai `bookingBot.enabled` ada di `src/content/settings.json` (diubah lewat Pages CMS), bukan di kode. Saat staging dirilis ke main, **nilainya ikut seperti di staging**: bila toggle dinyalakan di staging untuk uji coba, produksi ikut menyala begitu rilis masuk. Sebelum merilis, cek `bookingBot.enabled` di `settings.json` pada branch staging dan pastikan sesuai rencana rilis (matikan lebih dulu bila bot belum boleh aktif di produksi; prasyaratnya: secret, webhook, Access, dan persetujuan teks privasi, lihat langkah 1–7). Tes otomatis tidak memeriksa nilai ini karena memakai fixture.
+
 ## Cara kerja ringkas
 
 | Bagian | Berkas |

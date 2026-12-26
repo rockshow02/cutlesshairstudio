@@ -15,12 +15,10 @@ const on = (over: Record<string, unknown> = {}) => {
 };
 
 describe('toggle bookingBot.enabled', () => {
-  it('bawaan skema = mati, retensi 90 hari; settings.json asli juga mati', () => {
-    const parsed = settingsSchema.parse(structuredClone(rawFixture.settings));
-    expect(parsed.bookingBot).toMatchObject({ enabled: false, retensiHari: 90 });
-    const real = JSON.parse(readFileSync('src/content/settings.json', 'utf8')) as { bookingBot: { enabled: boolean } };
-    expect(real.bookingBot.enabled).toBe(false);
-    expect(settingsSchema.safeParse(real).success).toBe(true);
+  it('bawaan skema = mati, retensi 90 hari (dari skema, bukan isi CMS yang bisa diubah pemilik)', () => {
+    const { bookingBot: _tanpa, ...tanpaBot } = structuredClone(rawFixture.settings) as Record<string, unknown>;
+    expect(settingsSchema.parse(tanpaBot).bookingBot).toMatchObject({ enabled: false, retensiHari: 90 });
+    expect(settingsSchema.parse(structuredClone(rawFixture.settings)).bookingBot).toMatchObject({ enabled: false, retensiHari: 90 });
   });
 
   it('mati → tidak ada konfigurasi (berkas tidak dibuat); sitemap & llms.txt tanpa /booking', () => {
