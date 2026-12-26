@@ -21,7 +21,7 @@
     "reviewsUrl": "https://maps.app.goo.gl/7aYPRv1HzyUxaGP37"
   },
   "showTestimonials": true,
-  "showEnglish": true,
+  "showEnglish": false,
   "showProducts": false,
   "showTips": false,
   "showKabar": true,
@@ -34,10 +34,7 @@
   "reviewReplyMode": "Aktif",
   "bookingBot": {
     "enabled": false,
-    "greetingMessage": "",
     "receivedMessage": "Kami akan segera mengecek dan mengonfirmasi ketersediaan jadwal. Toleransi keterlambatan maks. 15 menit. Jika melebihi batas waktu, slot akan dialihkan ke antrean berikutnya demi kenyamanan bersama.",
-    "confirmedMessage": "",
-    "rejectedMessage": "",
     "retensiHari": 90
   },
   "showBeforeAfter": false,
