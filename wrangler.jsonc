@@ -44,9 +44,19 @@
       // Antrean balasan ulasan Google (docs/balasan-ulasan.md). Bukan rahasia; migrasi di migrations-ulasan/.
       "database_id": "b7a5775e-39f0-427a-824c-2a1f5fbedc35",
       "migrations_dir": "migrations-ulasan"
+    },
+    {
+      "binding": "BOOKING_DB",
+      "database_name": "cutless-booking",
+      // Bot booking WhatsApp (docs/bot-booking.md): nomor & nama pelanggan, dihapus otomatis. Database ID dari Cloudflare → D1 → cutless-booking (bukan rahasia);
+      // dibuat pemilik sesuai docs/bot-booking.md, langkah 1.
+      "database_id": "19d33487-85a6-4e23-9405-ecb71b7cecf1",
+      "migrations_dir": "migrations-booking"
     }
   ],
   "vars": {
+    // Versi Graph API untuk Cloud API WhatsApp (bot booking); ganti di sini saat Meta menghentikan versi lama
+    "WA_GRAPH_VERSION": "v26.0",
     // Origin yang boleh mengirim klik ke /api/klik-wa (dipisah koma)
     "ALLOWED_ORIGINS": "https://cutlesshairstudio.com,https://www.cutlesshairstudio.com",
     // Cloudflare Access untuk /statistik/ (docs/statistik-klik-wa.md, langkah 3): team domain & AUD tag aplikasi
@@ -73,7 +83,7 @@
         "binding": "ASSETS",
         "html_handling": "auto-trailing-slash",
         "not_found_handling": "404-page",
-        "run_worker_first": ["/api/klik-wa", "/statistik*", "/ulasan*"]
+        "run_worker_first": ["/api/klik-wa", "/api/wa-bot", "/statistik*", "/ulasan*", "/booking*"]
       },
       // d1_databases & vars TIDAK diwarisi dari atas: database & origin staging sendiri
       "d1_databases": [
@@ -89,9 +99,17 @@
           // Antrean balasan ulasan Google untuk staging (docs/balasan-ulasan.md).
           "database_id": "33dad48e-965c-4e82-94f5-ebd0ce164652",
           "migrations_dir": "migrations-ulasan"
+        },
+        {
+          "binding": "BOOKING_DB",
+          "database_name": "cutless-booking-staging",
+          // Database ID staging dari Cloudflare → D1 → cutless-booking-staging (bukan rahasia)
+          "database_id": "7b875b2f-61c0-4e92-b986-cf07f0dee9b5",
+          "migrations_dir": "migrations-booking"
         }
       ],
       "vars": {
+        "WA_GRAPH_VERSION": "v26.0",
         "ALLOWED_ORIGINS": "https://cutlesshairstudio-staging.adi-yansyaaah.workers.dev",
         // Sengaja kosong: /statistik/ di staging selalu 403 (statistik hanya dilihat di website utama)
         "ACCESS_TEAM_DOMAIN": "",

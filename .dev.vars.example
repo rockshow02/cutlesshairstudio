@@ -1,0 +1,7 @@
+# Contoh NAMA variabel rahasia bot booking WhatsApp (docs/bot-booking.md). TANPA nilai asli.
+# Lokal: salin ke .dev.vars (di-ignore git) dan isi sendiri. Produksi/staging: `npx wrangler secret put <NAMA>`
+# (tambahkan `--env staging` untuk staging). JANGAN menulis nilai asli di repo, log, atau fixture.
+WA_ACCESS_TOKEN=
+WA_APP_SECRET=
+WA_VERIFY_TOKEN=
+WA_PHONE_NUMBER_ID=

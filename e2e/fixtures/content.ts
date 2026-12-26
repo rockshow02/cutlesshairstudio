@@ -512,7 +512,7 @@ function applyBaseFixtures(file: string, data: unknown, variant?: string): unkno
   if (file === 'hero.json') return { ...(data as Json), primaryCtaLabel: E2E_HERO_CTA };
   if (file === 'settings.json') {
     // Toggle & nama usaha tetap (tata letak beranda & selector tidak ikut berubah saat admin mengubahnya di CMS)
-    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: showsTestimonials(variant), showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif', ...reviewPageSettings(variant), stats: { ...((data as Json).stats as Json), reviewsUrl: E2E_REVIEW.googleUrl, ...(showsTestimonials(variant) ? { showRating: false, showReviewCount: false } : {}) } };
+    return { ...(data as Json), siteName: E2E_SITE_NAME, showProducts: variant === 'uniform', showTips: variant === 'uniform', showServicePages: variant === 'uniform', showKabar: variant === 'uniform', showKabarBanner: variant === 'uniform', showKabarPromoPanel: variant === 'uniform', showTestimonials: showsTestimonials(variant), showEnglish: false, showBeforeAfter: false, enablePreloader: true, preloaderVideo: '', reviewReplyMode: variant === 'uniform' ? 'Mati' : 'Aktif', bookingBot: { enabled: variant !== 'uniform', ...E2E_BOT }, ...reviewPageSettings(variant), stats: { ...((data as Json).stats as Json), reviewsUrl: E2E_REVIEW.googleUrl, ...(showsTestimonials(variant) ? { showRating: false, showReviewCount: false } : {}) } };
   }
   // Promo bertanggal (tampil/tidak tergantung jam) → tidak ada di build uji. Pengumuman tanpa tanggal hanya di varian
   // uniform (e2e/announcement.spec.ts); build bawaan tanpa bar pengumuman.
@@ -595,6 +595,9 @@ export function e2eKabarFiles(): { file: string; source: string }[] {
 /* ---------- Varian "en": versi bahasa Inggris aktif (npm run e2e:server:en, :8791) ---------- */
 
 /** Penanda teks uji bahasa Inggris: setiap teks Inggris uji = "EN " + teks Indonesianya (bukan teks produksi) */
+/** Bot booking WhatsApp (Worker e2e): aktif di semua build kecuali varian "uniform" (build itu = saklar mati, e2e/bot-booking.spec.ts) */
+export const E2E_BOT = { greetingMessage: 'Halo dari bot uji!', receivedMessage: 'Catatan uji: toleransi keterlambatan berlaku.', confirmedMessage: 'Sampai jumpa (uji).', rejectedMessage: 'Mohon maaf (uji).', retensiHari: 90 };
+
 export const E2E_EN_MARK = 'EN ';
 const enMark = (text: string, max = Infinity) => `${E2E_EN_MARK}${text}`.slice(0, max);
 

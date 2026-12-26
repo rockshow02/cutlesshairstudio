@@ -38,8 +38,8 @@ describe('docs/balasan-ulasan.md', () => {
     for (const name of ['cutless-ulasan', 'cutless-ulasan-staging']) {
       const placeholder = `ISI-DATABASE-ID-${name}`;
       const inWrangler = wrangler.includes(`"${placeholder}"`);
-      // Setelah pemilik mengisi ID asli, placeholder hilang dari wrangler.jsonc dan tes ini tetap hijau
-      expect(inWrangler || !wrangler.includes('ISI-DATABASE-ID'), name).toBe(true);
+      // Setelah pemilik mengisi ID asli, placeholder database ini hilang dari wrangler.jsonc dan tes tetap hijau (placeholder database lain, mis. cutless-booking, tidak dihitung)
+      expect(inWrangler || !wrangler.includes(`ISI-DATABASE-ID-${name}`), name).toBe(true);
       expect(doc).toContain(placeholder);
     }
   });

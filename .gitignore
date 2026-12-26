@@ -16,6 +16,8 @@ dist-e2e-en/
 # Wrangler (wrangler dev)
 .wrangler/
 .dev.vars*
+# Contoh nama variabel (tanpa nilai) boleh masuk repo
+!.dev.vars.example
 
 # File sementara optimasi gambar
 *.tmp.webp

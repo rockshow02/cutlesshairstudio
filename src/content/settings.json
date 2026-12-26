@@ -32,6 +32,14 @@
   "reviewWidgetId": "25733790",
   "reviewWidgetBranch": "cibubur",
   "reviewReplyMode": "Aktif",
+  "bookingBot": {
+    "enabled": false,
+    "greetingMessage": "",
+    "receivedMessage": "Kami akan segera mengecek dan mengonfirmasi ketersediaan jadwal. Toleransi keterlambatan maks. 15 menit. Jika melebihi batas waktu, slot akan dialihkan ke antrean berikutnya demi kenyamanan bersama.",
+    "confirmedMessage": "",
+    "rejectedMessage": "",
+    "retensiHari": 90
+  },
   "showBeforeAfter": false,
   "enablePreloader": true
 }
