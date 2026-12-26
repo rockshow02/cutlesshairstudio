@@ -76,7 +76,7 @@ Di `wrangler.jsonc` (edit di GitHub seperti langkah 2):
 
 dan di bagian `"staging"` → `"vars"`: team domain yang sama + *AUD staging*. Commit.
 
-> **Sudah dikerjakan** (30 Okt 2026) untuk website utama: team domain `wild-voice-c787.cloudflareaccess.com` + AUD aplikasi *Statistik Cutless*. **Staging sengaja dibiarkan kosong**: `/statistik/` di staging selalu 403 (statistik dilihat di website utama saja); langkah 3c tidak perlu dikerjakan.
+> **Sudah dikerjakan** (30 Okt 2026) untuk website utama: team domain `wild-voice-c787.cloudflareaccess.com` + AUD aplikasi *Statistik Cutless*. **Staging semula dibiarkan kosong**; kini `ACCESS_TEAM_DOMAIN` (sama dengan produksi) dan `ACCESS_AUD` aplikasi Access staging sudah terisi di `wrangler.jsonc` (untuk uji bot booking). `/statistik/` di staging terbuka hanya bila hostname staging ada di aplikasi Access staging itu.
 
 Isi di **file ini**, bukan di dashboard Cloudflare (Variables): setiap deploy menimpa variabel dashboard dengan isi `wrangler.jsonc`.
 

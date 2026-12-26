@@ -69,7 +69,7 @@ Database ID tidak rahasia.
 2. Pada **Public hostname** pilih **Add public hostname**: Domain `cutlesshairstudio.com`, **Path** `ulasan`. (Mencakup `/ulasan/` dan semua di bawahnya.)
 3. Pastikan policy *Allow* berisi email admin yang boleh meninjau ulasan. Simpan.
 
-Worker juga memverifikasi JWT Access sendiri: bila aturan ini lupa dipasang, `/ulasan/` tetap **403**. Di staging halaman ini selalu 403 (Access staging sengaja kosong, seperti `/statistik/`); staging diuji lewat tes otomatis.
+Worker juga memverifikasi JWT Access sendiri: bila aturan ini lupa dipasang, `/ulasan/` tetap **403**. Di staging, `ACCESS_*` kini terisi (aplikasi Access staging, lihat `wrangler.jsonc`); halaman terbuka hanya setelah hostname staging ditambahkan ke aplikasi Access itu, selain itu tetap 403.
 
 ## Langkah 4. Menguji dengan data tiruan (tanpa API Google)
 

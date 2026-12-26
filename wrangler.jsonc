@@ -111,9 +111,10 @@
       "vars": {
         "WA_GRAPH_VERSION": "v26.0",
         "ALLOWED_ORIGINS": "https://cutlesshairstudio-staging.adi-yansyaaah.workers.dev",
-        // Sengaja kosong: /statistik/ di staging selalu 403 (statistik hanya dilihat di website utama)
-        "ACCESS_TEAM_DOMAIN": "",
-        "ACCESS_AUD": "",
+        // Cloudflare Access staging: team domain sama dengan produksi, AUD = aplikasi Access staging (bukan rahasia).
+        // Berlaku untuk /statistik/, /ulasan/ dan /booking/ di staging.
+        "ACCESS_TEAM_DOMAIN": "wild-voice-c787.cloudflareaccess.com",
+        "ACCESS_AUD": "a21a214ea539897fff7920c75ae8f733643d9453f0193739862a6b2ae483d506",
         // Data contoh (MockGbpClient): staging tidak pernah menghubungi Google
         "GBP_CLIENT": "mock",
         "GBP_LOCATIONS": "{\"cibubur\":\"mock/cibubur\",\"bogor-bantarjati\":\"mock/bogor\"}"
