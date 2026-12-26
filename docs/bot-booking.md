@@ -61,11 +61,21 @@ Untuk staging tambahkan `--env staging` di setiap perintah. Wrangler menanyakan 
 
 ### 5. Cloudflare Access untuk /booking/
 
-Di Zero Trust → Access → Applications, **tambahkan path `booking`** pada aplikasi yang sama dengan `/statistik/` dan `/ulasan/` (atau buat aplikasi baru, kebijakan sama): hostname `cutlesshairstudio.com`, path `booking`. Worker memverifikasi JWT Access sendiri, jadi tanpa langkah ini `/booking/` tetap 403 untuk semua orang (aman, tetapi staf tidak bisa masuk). Agen **tidak** mengubah pengaturan Access.
+Worker melayani halaman dan API admin bot hanya di path berikut (semua di bawah `/booking`):
+
+| Path | Metode | Fungsi |
+| --- | --- | --- |
+| `/booking/` | `GET`, `HEAD` | daftar permintaan (filter `?cabang=`, `?status=`) |
+| `/booking/aksi` | `POST` | tombol Konfirmasi / Tolak (formulir halaman) |
+| `/booking` | semua → `301` ke `/booking/` | pengalihan, setelah cek Access |
+
+Metode lain mendapat `405`; path lain di bawah `/booking/…` tidak dilayani Worker bot (`/booking/saya` dst. tetap `301` ke beranda). Worker membaca token Access **hanya dari header `Cf-Access-Jwt-Assertion`**, yang disisipkan Cloudflare Access setelah login; cookie `CF_Authorization` tidak dibaca. Endpoint `/booking/aksi` berada di bawah `/booking`, jadi satu path Access `booking` sudah menutup halaman dan API-nya. Tidak ada API admin lain. Di luar itu, Worker bot hanya melayani webhook publik `/api/wa-bot` (`GET` verifikasi Meta, `POST` pesan; diamankan tanda tangan, bukan Access).
+
+Di Zero Trust → Access → Applications, **tambahkan path `booking`** (mencakup `/booking/` dan `/booking/aksi`) pada aplikasi yang sama dengan `/statistik/` dan `/ulasan/` (atau buat aplikasi baru, kebijakan sama): hostname `cutlesshairstudio.com`, path `booking`. Worker memverifikasi JWT Access sendiri, jadi tanpa langkah ini `/booking/` tetap 403 untuk semua orang (aman, tetapi staf tidak bisa masuk). Agen **tidak** mengubah pengaturan Access.
 
 > **Jangan** menaruh `/api/wa-bot` di belakang Access: Meta tidak bisa login. Webhook diamankan oleh tanda tangan.
 
-Staging memakai `ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` kosong (`wrangler.jsonc`), jadi `/booking/` di staging selalu 403. Halaman admin diuji lewat e2e dan produksi; mengubah ini adalah keputusan pemilik.
+Staging kini memakai `ACCESS_TEAM_DOMAIN` (sama dengan produksi) dan `ACCESS_AUD` **terisi** (aplikasi Access staging) di `wrangler.jsonc`, jadi `/booking/` di staging bisa dibuka setelah hostname staging dan path `booking` ditambahkan ke aplikasi Access staging itu. Selama belum ditambahkan, atau JWT tidak cocok, hasilnya tetap `403`.
 
 ### 6. Menguji dengan nomor uji Meta
 
@@ -77,6 +87,10 @@ Staging memakai `ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` kosong (`wrangler.jsonc`), jad
 ### 7. Menyalakan di produksi
 
 Isi dulu teks di Pages CMS (Pesan sapaan, konfirmasi, penolakan: lihat *Pertanyaan untuk klien*), centang **Aktifkan bot booking**, Save. Tunggu build selesai (±3–5 menit), lalu lakukan langkah 4 dan 6.
+
+## Rilis staging → main
+
+Nilai `bookingBot.enabled` ada di `src/content/settings.json` (diubah lewat Pages CMS), bukan di kode. Saat staging dirilis ke main, **nilainya ikut seperti di staging**: bila toggle dinyalakan di staging untuk uji coba, produksi ikut menyala begitu rilis masuk. Sebelum merilis, cek `bookingBot.enabled` di `settings.json` pada branch staging dan pastikan sesuai rencana rilis (matikan lebih dulu bila bot belum boleh aktif di produksi; prasyaratnya: secret, webhook, Access, dan persetujuan teks privasi, lihat langkah 1–7). Tes otomatis tidak memeriksa nilai ini karena memakai fixture.
 
 ## Cara kerja ringkas
 
@@ -137,7 +151,7 @@ Tujuan: mencoba bot dengan nomor uji Meta tanpa menyentuh produksi. Semua langka
    npx wrangler secret put WA_PHONE_NUMBER_ID --env staging
    ```
 4. **Daftarkan webhook staging di Meta:** Callback URL `https://<hostname-staging>/api/wa-bot` (hostname Worker staging milik pemilik), Verify token = `WA_VERIFY_TOKEN` staging, subscribe ke `messages`. Verifikasi hanya berhasil setelah toggle staging menyala dan build staging selesai (langkah 6).
-5. **Cloudflare Access.** Tambahkan hostname staging dan path `/booking` ke aplikasi Access (kebijakan yang sama dengan `/statistik/` dan `/ulasan/`). **Jangan** menaruh `/api/wa-bot` di balik Access. Lalu isi `ACCESS_TEAM_DOMAIN` dan `ACCESS_AUD` untuk staging di `wrangler.jsonc` (di staging nilainya kosong sehingga `/booking/` selalu 403; ini perubahan konfigurasi milik pemilik).
+5. **Cloudflare Access.** Tambahkan hostname staging dan path `/booking` ke aplikasi Access (kebijakan yang sama dengan `/statistik/` dan `/ulasan/`). **Jangan** menaruh `/api/wa-bot` di balik Access. `ACCESS_TEAM_DOMAIN` dan `ACCESS_AUD` staging sudah terisi di `wrangler.jsonc` (lihat langkah 5 di atas).
 6. **Nyalakan toggle di staging:** Pages CMS (branch staging) → Pengaturan Situs → Bot booking WhatsApp → *Aktifkan bot booking*, Save, tunggu build staging.
 7. **Skenario uji** (catat hasil untuk tiap butir):
    - **Booking sampai Konfirmasi:** kirim *Hi* dari nomor penguji, ikuti menu sampai **Kirim**. Cek: sapaan memuat pemberitahuan privasi (hanya kali pertama), nama di ringkasan = nama profil WhatsApp, "Kapster: Siapa saja", jumlah pesan bot sesuai hitungan di atas. Buka `/booking/` (login Access): permintaan **Menunggu** → tekan **Konfirmasi** → pelanggan menerima pesan konfirmasi.
@@ -155,6 +169,6 @@ Tujuan: mencoba bot dengan nomor uji Meta tanpa menyentuh produksi. Semua langka
 | Meta menolak verifikasi webhook | toggle masih mati / belum dibangun; `WA_VERIFY_TOKEN` tidak sama; URL salah |
 | Bot tidak membalas, webhook diterima `200` | token akses kedaluwarsa/salah (`wrangler tail` menampilkan *kirim ditolak Meta, status 401/403*), nomor penerima belum didaftarkan (nomor uji) |
 | Meta menerima `401` | `WA_APP_SECRET` salah |
-| `/booking/` 403 | path `booking` belum ditambahkan di Cloudflare Access (langkah 5), atau staging |
+| `/booking/` 403 | path `booking` belum ditambahkan di Cloudflare Access (langkah 5; staging: hostname staging di aplikasi Access staging), atau `ACCESS_AUD` tidak cocok dengan aplikasinya |
 | Konfirmasi tidak terkirim | pelanggan terakhir membalas > 24 jam (peringatan di halaman), atau token WhatsApp belum diisi |
 | Permintaan hilang | otomatis dihapus setelah `retensiHari` |

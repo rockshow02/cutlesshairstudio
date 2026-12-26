@@ -20,9 +20,10 @@ describe('wrangler.jsonc', () => {
     expect(config.vars.ALLOWED_ORIGINS.split(',')).toEqual(['https://cutlesshairstudio.com', 'https://www.cutlesshairstudio.com']);
   });
 
-  it('staging: Access sengaja kosong (/statistik/ selalu 403)', () => {
-    expect(config.env.staging.vars.ACCESS_TEAM_DOMAIN).toBe('');
-    expect(config.env.staging.vars.ACCESS_AUD).toBe('');
+  it('staging: Access terisi: team domain sama dengan produksi, AUD milik aplikasi Access staging (berbeda dari produksi)', () => {
+    expect(config.env.staging.vars.ACCESS_TEAM_DOMAIN).toBe(config.vars.ACCESS_TEAM_DOMAIN);
+    expect(config.env.staging.vars.ACCESS_AUD).toMatch(/^[0-9a-f]{64}$/);
+    expect(config.env.staging.vars.ACCESS_AUD).not.toBe(config.vars.ACCESS_AUD);
   });
 
   it('E2E_CLOCK (jam uji e2e, worker/clock.ts) TIDAK ada di vars wrangler.jsonc: produksi, staging, maupun env lain', () => {
